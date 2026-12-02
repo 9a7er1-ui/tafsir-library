@@ -575,22 +575,38 @@ $('#sform').addEventListener('submit',async e=>{e.preventDefault();const q=$('#s
   if(st.mode==='ref'){const r=q?parseRef(q):null;if(r)return go(r.s,r.a);if(q&&!r){toast('اكتب اسم السورة ثم رقم الآية، مثل: الفلق ١');return}
     return go(+$('#ssurah').value,Math.max(1,+fromAr($('#sayah').value||1)))}
   if(!q)return; if(st.mode==='word')searchQuran(q);else searchTafsir(q)});
-function hl(text,q){const nq=norm(q);if(!nq)return esc(text);
-  const words=text.split(' ');const nw=words.map(norm);const out=[];
-  for(let i=0;i<words.length;i++){let hit=false;for(let j=i;j<Math.min(words.length,i+8);j++){if(nw.slice(i,j+1).join(' ').includes(nq)){hit=true;break}}out.push(hit&&nw[i].length?`<mark>${esc(words[i])}</mark>`:esc(words[i]))}
+function hl(text,q){const nq=norm(q),lq=LOOSE(q);if(!nq)return esc(text);
+  const words=text.split(' ');const nw=words.map(norm),lw=words.map(LOOSE);const out=[];
+  for(let i=0;i<words.length;i++){let hit=false;for(let j=i;j<Math.min(words.length,i+8);j++){if(nw.slice(i,j+1).join(' ').includes(nq)||(lq.length>1&&lw.slice(i,j+1).join(' ').includes(lq))){hit=true;break}}out.push(hit&&nw[i].length?`<mark>${esc(words[i])}</mark>`:esc(words[i]))}
   return out.join(' ')}
-function hlTok(text,q){const nq=NA(norm(q));const c={};if(!nq)return c;const words=text.split(' ');const nw=words.map(w=>NA(norm(w)));
-  for(let i=0;i<words.length;i++){for(let j=i;j<Math.min(words.length,i+8);j++){if(nw.slice(i,j+1).join(' ').includes(nq)){if(!nw.slice(i+1,j+1).join(' ').includes(nq)){for(let x=i;x<=j;x++)if(nw[x].length)c[x+1]='mk'}break}}}return c}
-const NA=t=>t.replace(/ا/g,'');let QNA=null;
+function hlTok(text,q){const nq=NA(norm(q)),lq=LOOSE(q);const c={};if(!nq)return c;const words=text.split(' ');const nw=words.map(w=>NA(norm(w))),lw=words.map(LOOSE);const m=(a,b)=>nw.slice(a,b+1).join(' ').includes(nq)||(lq.length>1&&lw.slice(a,b+1).join(' ').includes(lq));
+  for(let i=0;i<words.length;i++){for(let j=i;j<Math.min(words.length,i+8);j++){if(m(i,j)){if(!m(i+1,j)){for(let x=i;x<=j;x++)if(nw[x].length)c[x+1]='mk'}break}}}return c}
+const NA=t=>t.replace(/ا/g,'');let QNA=null,QLO=null;
+const LOOSE=t=>String(t).replace(/ٱ/g,'ا').replace(DIAC,'').replace(/[ءأإآؤئا]/g,'').replace(/ى/g,'ي').replace(/ة/g,'ه').replace(/\s+/g,' ').trim();
 function searchQuran(q){const res=quranMatches(q);
   $('#sres').innerHTML=`<h2>${toAr(res.length)} موضعًا</h2>`+res.slice(0,300).map(k=>{const[s,a]=k.split(':');return `<button class="res" data-k="${k}"><div class="ref">${esc(sname(s))} ${toAr(a)}${avail(s)?'':' <span class="tag gold">نص فقط</span>'}</div><div class="q qup" data-k="${k}" data-c='${JSON.stringify(hlTok(Q.text[k],q))}'>${hl(Q.text[k],q)}</div></button>`}).join('')+(res.length>300?'<p class="muted">عُرضت أول ٣٠٠ نتيجة.</p>':'');upgAll($('#sres'))}
-async function searchTafsir(q){const nq=norm(q);const box=$('#sres');box.innerHTML='<p class="muted">جارٍ البحث…</p>';const res=[];let i=0;
-  for(const s of Q.avail){i++;box.innerHTML=`<p class="muted">جارٍ البحث… ${toAr(i)} / ${toAr(Q.avail.length)}</p>`;const d=await surah(s);
-    const srcs=Object.entries(d.src).filter(([k])=>['kathir','tabari','baghawi','qurtubi','saadi','mukhtasar','uthaymeen','adwa'].includes(k));if(d.mine)srcs.unshift(['mine',d.mine.segs]);
-    for(const [k,arr] of srcs)for(const x of arr){if(!x._n)x._n=norm(x.t);const p=x._n.indexOf(nq);if(p>=0)res.push({s,k,x,p})}
-    if(res.length>400)break}
-  box.innerHTML=`<h2>${toAr(res.length)} نتيجة في التفاسير</h2>`+res.slice(0,400).map(r=>{const sn=r.x._n.slice(Math.max(0,r.p-70),r.p+nq.length+90);
+let SIDX=null,SIDXP=null;
+function loadSidx(){return SIDXP||(SIDXP=getJSON('data/sidx.json').then(d=>{SIDX=d;return d}).catch(e=>{SIDXP=null;throw e}))}
+function sidxIds(d,w){const out=[];for(let i=0;i<d.w.length;i++)if(d.w[i].includes(w)){let v=0;for(const h of d.p[i].split(',')){v+=parseInt(h,16);out.push(v)}}return out}
+let sTok=0;
+async function searchTafsir(q){const my=++sTok,nq=norm(q);const box=$('#sres');box.innerHTML='<p class="muted">جارٍ البحث…</p>';
+  let d;try{d=await loadSidx()}catch(e){box.innerHTML='<p class="muted">تعذّر تحميل فهرس البحث، تأكد من الاتصال.</p>';return}
+  if(my!==sTok)return;
+  const ws=nq.match(/[ء-ي]+/g)||[];let cand=null;
+  for(const w of ws){const ids=new Set(sidxIds(d,w));cand=cand?new Set([...cand].filter(x=>ids.has(x))):ids;if(!cand.size)break}
+  if(!cand)cand=new Set(d.segs.map((_,i)=>i));
+  const by={};[...cand].sort((a,b)=>a-b).forEach(id=>{const[s,k,i]=d.segs[id];(by[s]||(by[s]=[])).push([k,i])});
+  const res=[],order=Object.keys(by).map(Number).sort((a,b)=>a-b);let done=0;
+  for(let n=0;n<order.length&&res.length<=400;n+=4){
+    const grp=order.slice(n,n+4);
+    const parts=await Promise.all(grp.map(async s=>{const j=await getJSON(`data/s${pad(s)}.json`);const out=[];
+      for(const[k,i]of by[s]){const x=k==='mine'?j.mine.segs[i]:j.src[k][i];if(!x)continue;const t=norm(x.t),p=t.indexOf(nq);if(p>=0)out.push({s,k,x:{from:x.from,to:x.to},n:t,p})}return out}));
+    if(my!==sTok)return;
+    parts.forEach(a=>res.push(...a));done+=grp.length;
+    box.innerHTML=`<p class="muted">جارٍ البحث… ${toAr(done)} / ${toAr(order.length)} سورة</p>`}
+  box.innerHTML=`<h2>${toAr(res.length)} نتيجة في التفاسير</h2>`+res.slice(0,400).map(r=>{const sn=r.n.slice(Math.max(0,r.p-70),r.p+nq.length+90);
     return `<button class="res" data-k="${r.s}:${r.x.from}" data-src="${r.k}"><div class="ref">${esc(LABEL[r.k])} — ${esc(sname(r.s))} ${toAr(r.x.from)}${r.x.to>r.x.from?'–'+toAr(r.x.to):''}</div><div class="small">…${esc(sn).replace(esc(nq),'<mark>'+esc(nq)+'</mark>')}…</div></button>`}).join('')}
+setTimeout(()=>{try{loadSidx().catch(()=>{})}catch(e){}},6000);
 $('#sres').addEventListener('click',e=>{const b=e.target.closest('.res');if(!b)return;const[s,a]=b.dataset.k.split(':').map(Number);if(b.dataset.src){st.src[0]=b.dataset.src}go(s,a)});
 
 /* ---------- ayah view ---------- */
@@ -745,7 +761,7 @@ async function buildPage(p,box,o){o=o||{};let pg,f;
       if(f){const parts=w.qpcV2.split(' ');if(parts.length>1&&/[٠-٩\d]/.test(w.word)){mk=parts.pop()}txt=parts.join(' ')}
       else{const ws=w.word.split(' ');if(ws.length>1&&/^[٠-٩]+$/.test(ws[ws.length-1])){mk='﴿'+ws.pop()+'﴾'}txt=ws.join(' ')}
       const di=U.div.pos.indexOf(k)+1;
-      return `<span class="mw${hk(k)}" data-loc="${w.location}">${esc(txt)}${mk?` <span class="mk${di?' dv'+di:''}${U.fav[k]?' fv':''}" data-k="${k}">${esc(mk)}</span>`:''}</span>`}).join(cen||!f?' ':'')+'</div>'}).join('');
+      return `<span class="mw${hk(k)}" data-loc="${w.location}">${esc(txt)}</span>`+(mk?`<span class="mw mkw${hk(k)}" data-loc="${w.location}"><span class="mk${di?' dv'+di:''}${U.fav[k]?' fv':''}" data-k="${k}">${esc(mk)}</span></span>`:'')}).join(cen||!f?' ':'')+'</div>'}).join('');
   box.innerHTML=top+(o.fit?`<div class="mlines" style="width:${box.dataset.lw}px;max-width:100%">${body}</div>`:body)+`<div class="mfoot">${toAr(p)}</div>`;
   box.dataset.p=p;
   if(!f){box.style.fontSize=(fs*0.82)+'px';await document.fonts.ready;box.querySelectorAll('.mline').forEach(l=>{let k=1;while(l.scrollWidth>l.clientWidth+1&&k>0.6){k-=0.04;l.style.fontSize=k+'em'}})}
@@ -908,7 +924,7 @@ async function shareAyah(k){const[s,a]=k.split(':');const txt=`${Q.text[k]} ﴿$
     const u=URL.createObjectURL(b);const l=document.createElement('a');l.href=u;l.download=file.name;document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);toast('نُزّلت الصورة')},'image/png')}
 
 /* ---------- reader search ---------- */
-function quranMatches(q){const nq=norm(q),na=NA(nq);const res=[];if(!QNA){QNA={};for(const k in Q.norm)QNA[k]=NA(Q.norm[k])}for(const k in Q.norm){if(Q.norm[k].includes(nq)||(na.length>2&&QNA[k].includes(na)))res.push(k)}
+function quranMatches(q){const nq=norm(q),na=NA(nq),lq=LOOSE(q);const res=[];if(!QNA){QNA={};QLO={};for(const k in Q.norm){QNA[k]=NA(Q.norm[k]);QLO[k]=LOOSE(Q.text[k])}}for(const k in Q.norm){if(Q.norm[k].includes(nq)||(na.length>2&&QNA[k].includes(na))||(lq.length>1&&QLO[k].includes(lq)))res.push(k)}
   res.sort((x,y)=>{const[a,b]=x.split(':').map(Number),[c,d]=y.split(':').map(Number);return a-c||b-d});return res}
 function openReaderSearch(){dialog(`<h2 style="margin-top:0">بحث في المصحف</h2><input id="rsq" placeholder="كلمة من القرآن، أو «الفلق ١»، أو رقم صفحة" style="width:100%" autocomplete="off"><div id="rsr" style="margin-top:8px"></div><div class="row"><button class="btn" data-close>إغلاق</button></div>`);
   let h;$('#rsq').focus();$('#rsq').addEventListener('input',()=>{clearTimeout(h);h=setTimeout(runRS,250)});
