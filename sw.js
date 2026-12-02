@@ -1,5 +1,5 @@
 // مكتبة التفسير — العمل بدون إنترنت
-const SHELL='tafsir-shell-v9', DATA='tafsir-data-v6';
+const SHELL='tafsir-shell-v10', DATA='tafsir-data-v6';
 const CORE=['./','index.html','manifest.json','icon.png','img/surah-frame.webp','data/quran.json','data/qpc.json','data/meta.json',
  'fonts/amiri-arabic-400-normal.woff2','fonts/amiri-arabic-700-normal.woff2','fonts/amiri-quran-arabic-400-normal.woff2',
  'fonts/noto-kufi-arabic-arabic-400-normal.woff2','fonts/noto-kufi-arabic-arabic-700-normal.woff2','fonts/surahs.ttf','fonts/bsml.ttf','files.json'];
@@ -8,7 +8,7 @@ self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(ks=>Promise.a
 self.addEventListener('fetch',e=>{const r=e.request;if(r.method!=='GET')return;const u=new URL(r.url);if(u.origin!==location.origin)return;
   const shell=r.mode==='navigate'||/\/(index\.html|sw\.js|manifest\.json|files\.json)?$/.test(u.pathname)||/\/data\/(quran|qpc|meta)\.json$/.test(u.pathname);
   if(shell){ // الشبكة أولًا ليصلك آخر تحديث، ثم المحفوظ
-    e.respondWith(fetch(r).then(res=>{if(res.ok){const cp=res.clone();caches.open(SHELL).then(c=>c.put(r.mode==='navigate'?'index.html':r,cp))}return res})
+    e.respondWith(fetch(r,{cache:'no-cache'}).then(res=>{if(res.ok){const cp=res.clone();caches.open(SHELL).then(c=>c.put(r.mode==='navigate'?'index.html':r,cp))}return res})
       .catch(()=>caches.match(r,{ignoreSearch:true}).then(h=>h||caches.match('index.html'))));return}
   // البيانات والخطوط: المحفوظ أولًا، ثم الشبكة مع الحفظ
   e.respondWith(caches.match(r,{ignoreSearch:true}).then(h=>h||fetch(r).then(res=>{if(res.ok){const cp=res.clone();caches.open(DATA).then(c=>c.put(r,cp))}return res})))});
