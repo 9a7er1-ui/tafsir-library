@@ -231,10 +231,10 @@ body.tilawa header.top{display:none}body.tilawa main{padding:0;max-width:none}bo
 .ptabs button.on{border-bottom-color:var(--hdr);color:var(--green);font-weight:700}
 #pbody{flex:1;overflow:auto;padding:12px}
 /* فهرس بتصميم البطاقات */
-#pbody.ix{background:var(--bg);padding:0 12px 90px 40px;position:relative}
+#pbody.ix{--ixf:-apple-system,BlinkMacSystemFont,'SF Arabic','SF Pro Text','Geeza Pro','Segoe UI',system-ui,sans-serif;font-family:var(--ixf);background:var(--bg);padding:0 12px 90px 40px;position:relative}
 .ixh{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:10px;padding:10px 0 8px;margin-inline:-12px -40px;padding-inline:12px 40px;background:linear-gradient(var(--bg) 70%,transparent)}
 .ixh .seg{flex:1;border-radius:999px;padding:4px;display:flex;background:var(--paper);box-shadow:0 2px 10px rgba(0,0,0,.08)}
-.ixh .seg button{flex:1;border-radius:999px;min-height:40px}
+.ixh .seg button{font-family:var(--ixf);font-size:17px;flex:1;border-radius:999px;min-height:40px}
 .ixh .seg button.on{background:color-mix(in srgb,var(--ink) 9%,var(--paper));color:var(--ink);font-weight:600}
 .ixh .bk{flex:none;width:46px;height:46px;border-radius:50%;border:0;background:var(--paper);color:var(--ink);box-shadow:0 2px 10px rgba(0,0,0,.08);font-size:26px;line-height:1}
 .ixc{background:var(--paper);border-radius:22px;margin:0 0 10px;padding:4px 0}
@@ -246,13 +246,13 @@ body.tilawa header.top{display:none}body.tilawa main{padding:0;max-width:none}bo
 .ixr.cur .cn{background:var(--green);color:#fff}
 .ixr .tx{flex:1;min-width:0}
 .ixr .tx b{display:block;font-size:20px;font-weight:600;line-height:1.5;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.ixr .tx b.q{font-family:'TLAmiriQuran','Amiri Quran',serif;font-weight:400;font-size:21px}
+.ixr .tx b.q{font-weight:500;font-size:21px}
 .ixr .tx span{display:block;font-size:17px;color:var(--mute)}
 .ixr .pg{flex:none;display:flex;align-items:center;gap:6px;color:var(--mute);font-size:19px}
 .ixr .pg i{font-style:normal;font-size:22px;opacity:.7}
 .ixj{font-size:26px;font-weight:700;margin:22px 4px 10px;scroll-margin-top:72px}
 .ixr svg{display:block}
-#scrub{position:absolute;left:2px;top:50%;transform:translateY(-50%);z-index:6;display:flex;flex-direction:column;align-items:center;justify-content:space-between;width:32px;max-height:72%;color:var(--green);font-weight:600;font-size:12px;line-height:1;touch-action:none;user-select:none}
+#scrub{font-family:-apple-system,BlinkMacSystemFont,'SF Arabic','SF Pro Text','Geeza Pro','Segoe UI',system-ui,sans-serif;position:absolute;left:2px;top:50%;transform:translateY(-50%);z-index:6;display:flex;flex-direction:column;align-items:center;justify-content:space-between;width:32px;max-height:78%;color:var(--green);font-weight:600;font-size:14px;line-height:1;touch-action:none;user-select:none}
 #scrub u{text-decoration:none;display:block;padding:1px 0}
 #scrub u.d{width:5px;height:5px;border-radius:50%;background:var(--green);padding:0;margin:1px 0}
 
@@ -868,6 +868,7 @@ const MADANI=new Set([2,3,4,5,8,9,13,22,24,33,47,48,49,55,57,58,59,60,61,62,63,6
 const ayWord=n=>n===2?'آيتان':(n>=3&&n<=10?'آيات':'آية');
 const ayLabel=n=>n===2?'آيتان':`${toAr(n)} ${ayWord(n)}`;
 const ayOrd=(()=>{let m=null;return k=>{if(!m){m={};AK().forEach((x,i)=>m[x]=i)}return m[k]}})();
+const snipText=t=>t.replace(/ٱ/g,'ا').replace(/ۡ/g,'ْ').replace(/[\u0640\u0670\u06D6-\u06ED\u08D3-\u08FF]/g,'').replace(/\s+/g,' ').trim();
 function rubOfKey(M,s,a){const c=ayOrd(`${s}:${a}`);let r=0;(M.rub||[]).forEach(([rs,ra],i)=>{if(ayOrd(`${rs}:${ra}`)<=c)r=i});return r}
 function ringSvg(q,cur){const R=17,C=2*Math.PI*R;const col=cur?'var(--green)':'color-mix(in srgb,var(--ink) 45%,var(--paper))';
   return `<svg width="44" height="44" viewBox="0 0 44 44"><circle cx="22" cy="22" r="${R}" fill="none" stroke="color-mix(in srgb,var(--ink) 10%,var(--paper))" stroke-width="5"/><circle cx="22" cy="22" r="${R}" fill="none" stroke="${col}" stroke-width="5" stroke-linecap="round" stroke-dasharray="${C*q/4} ${C}" transform="rotate(-90 22 22)"/></svg>`}
@@ -885,7 +886,7 @@ async function pIndex(){const M=await metaAll();const body=$('#pbody');const J=M
     R.forEach(([s,a],i)=>{if(i%8===0){if(i)h+='</div>';h+=`<div class="ixj" id="ix-${i/8+1}">الجزء ${toAr(i/8+1)}</div><div class="ixc">`}
       const q=i%4,hz=Math.floor(i/4)+1,cur=i===cr;
       const circ=q===0?`<span class="cn">${toAr(hz)}</span>`:ringSvg(q,cur);
-      h+=`<button class="ixr${cur?' cur':''}" data-k="${s}:${a}" ${cur?'data-cur="1"':''}>${q===0?(cur?`<span class="cn" style="background:var(--green);color:#fff">${toAr(hz)}</span>`:circ):circ}<span class="tx"><b class="q">${esc(Q.text[s+':'+a].replace(/[\u06DE\u06E9]/g,'').trim().split(' ').slice(0,12).join(' '))}</b><span>${esc(sname(s))}: ${toAr(a)}</span></span><span class="pg">${toAr(Q.page[s+':'+a])}<i dir="ltr">‹</i></span></button>`});
+      h+=`<button class="ixr${cur?' cur':''}" data-k="${s}:${a}" ${cur?'data-cur="1"':''}>${q===0?(cur?`<span class="cn" style="background:var(--green);color:#fff">${toAr(hz)}</span>`:circ):circ}<span class="tx"><b class="q">${esc(snipText(Q.text[s+':'+a]).split(' ').slice(0,12).join(' '))}</b><span>${esc(sname(s))}: ${toAr(a)}</span></span><span class="pg">${toAr(Q.page[s+':'+a])}<i dir="ltr">‹</i></span></button>`});
     rows=h+'</div>';labels=null}
   body.innerHTML=seg+rows;
   document.getElementById('scrub')?.remove();
