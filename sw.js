@@ -1,6 +1,6 @@
 // مكتبة التفسير — العمل بدون إنترنت
-const SHELL='tafsir-shell-v3', DATA='tafsir-data-v2';
-const CORE=['./','index.html','manifest.json','icon.png','img/surah-frame.svg','data/quran.json','data/qpc.json','data/siraj.json','data/meta.json',
+const SHELL='tafsir-shell-v4', DATA='tafsir-data-v2';
+const CORE=['./','index.html','manifest.json','icon.png','img/surah-frame.webp','data/quran.json','data/qpc.json','data/siraj.json','data/meta.json',
  'fonts/amiri-arabic-400-normal.woff2','fonts/amiri-arabic-700-normal.woff2','fonts/amiri-quran-arabic-400-normal.woff2',
  'fonts/noto-kufi-arabic-arabic-400-normal.woff2','fonts/noto-kufi-arabic-arabic-700-normal.woff2','fonts/surahs.ttf','fonts/bsml.ttf','files.json'];
 self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(SHELL).then(c=>c.addAll(CORE)).catch(()=>{}))});

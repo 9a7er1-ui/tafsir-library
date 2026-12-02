@@ -66,7 +66,10 @@ h2{font:700 20px/1.3 "TLKufi","Noto Kufi Arabic";margin:18px 0 8px}
 .res .ref{font-size:13px;color:var(--green);font-weight:600}
 /* ayah */
 .ayahbar{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:8px}
-.ayahbar .ref{font-weight:700;color:var(--green);flex:1}
+.ayahbar .ref{font-weight:700;color:var(--green);flex:1 0 100%;text-align:center;order:-1}
+.ic{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;display:block;margin:auto}
+#v-read>.ayahbar:first-child .btn{flex:1 1 0;padding:6px 4px}
+nav.tabs{flex:1;justify-content:center}nav.tabs button{min-width:46px;padding:6px 10px!important}
 @media(max-width:700px){header.top h1{display:none}}
 @media(max-width:600px){.ayahbar .ref{order:-1;flex-basis:100%;text-align:center}.ayahbar .btn{flex:1 1 auto;padding:6px 8px;font-size:14px}#nbcount{flex-basis:100%!important;order:-1}nav.tabs button{padding:6px 8px;font-size:13px}header.top h1{font-size:16px}}
 .ayahtext{font:var(--afs)/2.1 "TLAmiriQuran","Amiri Quran","TLAmiri","Amiri",serif;text-align:center;padding:16px 12px;background:var(--paper);border:1px solid var(--line);border-radius:16px;border-top:4px solid var(--hdr)}
@@ -74,7 +77,8 @@ h2{font:700 20px/1.3 "TLKufi","Noto Kufi Arabic";margin:18px 0 8px}
 .ayahtext .w.has{border-bottom:2px dotted var(--gold);cursor:pointer}
 .ayahtext .w.sel{background:var(--gold2)}
 .ayahtext .num{font-family:"TLAmiri","Amiri";color:var(--gold);font-size:.8em}
-.meaning{margin-top:8px;background:var(--gold2);border:1px solid var(--gold);border-radius:12px;padding:10px 12px;font:18px/1.8 "TLAmiri","Amiri",serif;display:none}
+.meaning{display:none}
+#mmeaning{position:fixed;z-index:60;top:50%;left:50%;transform:translate(-50%,-50%);width:min(90vw,520px);margin:0}
 .meaning.on{display:block}
 .chips{display:flex;gap:6px;overflow-x:auto;padding:10px 2px 6px;scrollbar-width:thin}
 .chip{flex:none;border:1px solid var(--line);background:var(--paper);border-radius:999px;padding:7px 14px;min-height:40px;font-size:14px;white-space:nowrap}
@@ -116,7 +120,7 @@ details.fold summary{cursor:pointer;font-weight:600;min-height:36px;display:flex
 .mline.center{justify-content:center;gap:.25em}
 .mline .mw{cursor:pointer;border-radius:4px}
 .mline .mw.hl{background:var(--gold2)}
-.mhead{display:flex;justify-content:center;align-items:center;height:var(--lh,1.75em);margin:0;background:url(img/surah-frame.svg) center/100% 88% no-repeat}
+.mhead{display:flex;justify-content:center;align-items:center;height:var(--lh,1.75em);margin:0;background:url(img/surah-frame.webp) center/100% 100% no-repeat}
 .mhead .sn{font:1.75em/1 "SurahName";color:#1b211e;direction:ltr;unicode-bidi:isolate}
 .mbas{text-align:center;height:var(--lh,1.75em);line-height:var(--lh,1.75em)}
 .mnav{display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:center}
@@ -134,7 +138,7 @@ details.fold summary{cursor:pointer;font-weight:600;min-height:36px;display:flex
 .qw.mk{background:var(--gold2);box-shadow:inset 0 -2px 0 var(--gold)}
 .mut .qw.s{background:light-dark(#d8efe3,#1f3a2e)}
 .mut .qw.d{background:light-dark(#fde2e0,#4a2220);color:var(--red)}
-header.top .gear{background:transparent;border:1px solid rgba(255,255,255,.35);color:#fff;border-radius:10px;min-height:40px;min-width:40px;font-size:18px}
+header.top .gear{display:flex;align-items:center;justify-content:center;padding:0;background:transparent;border:1px solid rgba(255,255,255,.35);color:#fff;border-radius:10px;min-height:40px;min-width:40px;font-size:18px}
 .syncdot{display:inline-block;width:9px;height:9px;border-radius:50%;background:#bbb;margin-inline-end:6px}
 .syncdot.ok{background:#3cb371}.syncdot.err{background:#e5534b}.syncdot.busy{background:#d9b45a}
 .setsec{border-top:1px solid var(--line);padding-top:10px;margin-top:12px}
@@ -210,7 +214,8 @@ body.tilawa header.top{display:none}body.tilawa main{padding:0;max-width:none}bo
 .rbar input[type=range]{flex:1;min-height:30px;padding:0;border:0;background:transparent;accent-color:#fff;direction:rtl}
 .rbar .pn{font:700 14px "TLKufi";min-width:46px;text-align:center}
 .rbubble,.ract{position:absolute;inset-inline:0;margin:auto;width:min(94vw,560px);z-index:6;display:none}
-.rbubble{bottom:96px;background:var(--gold2);border:1px solid var(--gold);border-radius:12px;padding:10px 14px;font:18px/1.8 "TLAmiri",serif;color:var(--ink);box-shadow:0 6px 20px rgba(0,0,0,.25)}
+.rbubble,.meaning{background:var(--paper);border:2px solid var(--gold);border-radius:16px;padding:16px 18px;font:20px/1.9 "TLAmiri","Amiri",serif;color:var(--ink);text-align:center;box-shadow:0 10px 34px rgba(0,0,0,.35)}
+.rbubble{top:50%;bottom:auto;transform:translateY(-50%)}
 .rbubble.on{display:block}
 .ract{bottom:150px;background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:8px;box-shadow:0 6px 20px rgba(0,0,0,.25);flex-wrap:wrap;gap:6px;justify-content:center}
 .ract.on{display:flex}
@@ -257,14 +262,14 @@ body.tilawa header.top{display:none}body.tilawa main{padding:0;max-width:none}bo
 <header class="top">
   <h1>مكتبة التفسير</h1>
   <nav class="tabs" id="tabs">
-    <button data-v="search" class="on">بحث</button>
-    <button data-v="read">الآية</button>
-    <button data-v="tilawa">مصحف التلاوة</button>
-    <button data-v="mushaf">مصحف التفسير</button>
-    <button data-v="nb">دفتري</button>
+    <button data-v="search" class="on" aria-label="بحث" title="بحث"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l5 5"/></svg></button>
+    <button data-v="read" aria-label="الآية" title="الآية"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.2"/></svg></button>
+    <button data-v="tilawa" aria-label="مصحف التلاوة" title="مصحف التلاوة"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6.5C10 5 7 4.5 3.5 5v13c3.5-.5 6.5 0 8.5 1.5 2-1.5 5-2 8.5-1.5V5C17 4.5 14 5 12 6.5z"/><path d="M12 6.5v13"/></svg></button>
+    <button data-v="mushaf" aria-label="مصحف التفسير" title="مصحف التفسير"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.5h11a1.5 1.5 0 011.5 1.5v15a1.5 1.5 0 01-1.5 1.5H6z"/><path d="M6 3.5v18M10 8h6M10 12h6M10 16h4"/></svg></button>
+    <button data-v="nb" aria-label="دفتري" title="دفتري"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3.5h11a1.5 1.5 0 011.5 1.5v14A1.5 1.5 0 0116 20.5H5z"/><path d="M8 8h6M8 12h4"/><path d="M20.5 8l-5.5 5.5-.8 2.8 2.8-.8L22.5 10z"/></svg></button>
   </nav>
-  <button class="gear" id="panelBtn" aria-label="اللوحة الجانبية">☰</button>
-  <button class="gear" id="gear" aria-label="الإعدادات والمزامنة">⚙</button>
+  <button class="gear" id="panelBtn" aria-label="اللوحة الجانبية" title="القائمة"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+  <button class="gear" id="gear" aria-label="الإعدادات والمزامنة" title="الإعدادات"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2.8v2.4M12 18.8v2.4M2.8 12h2.4M18.8 12h2.4M5.5 5.5l1.7 1.7M16.8 16.8l1.7 1.7M5.5 18.5l1.7-1.7M16.8 7.2l1.7-1.7"/></svg></button>
   </header>
 <main>
   <div id="loading" class="muted">جارٍ تحميل البيانات… <span id="lp"></span></div>
@@ -293,12 +298,13 @@ body.tilawa header.top{display:none}body.tilawa main{padding:0;max-width:none}bo
 
   <section class="view" id="v-read">
     <div class="ayahbar">
-      <button class="btn" id="prevA" aria-label="الآية السابقة">→ السابقة</button>
       <span class="ref" id="aref"></span>
-      <button class="btn" id="toMushaf">في المصحف</button>
-      <button class="btn" id="cmpBtn">مقارنة</button>
-      <button class="btn" id="fsDown" aria-label="تصغير الخط">أ−</button><button class="btn" id="fsUp" aria-label="تكبير الخط">أ+</button>
-      <button class="btn" id="nextA" aria-label="الآية التالية">التالية ←</button>
+      <button class="btn" id="prevA" aria-label="الآية السابقة" title="السابقة"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16M14 6l6 6-6 6"/></svg></button>
+      <button class="btn" id="nextA" aria-label="الآية التالية" title="التالية"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4M10 6l-6 6 6 6"/></svg></button>
+      <button class="btn" id="toMushaf" aria-label="في المصحف" title="في المصحف"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6.5C10 5 7 4.5 3.5 5v13c3.5-.5 6.5 0 8.5 1.5 2-1.5 5-2 8.5-1.5V5C17 4.5 14 5 12 6.5z"/><path d="M12 6.5v13"/></svg></button>
+      <button class="btn" id="cmpBtn" aria-label="مقارنة" title="مقارنة"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4.5" width="7.5" height="15" rx="1.5"/><rect x="13.5" y="4.5" width="7.5" height="15" rx="1.5"/></svg></button>
+      <button class="btn" id="fsDown" aria-label="تصغير الخط" title="تصغير الخط"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 19l5-13 5 13M5.3 14.5h6.4"/><path d="M16.5 8h5"/></svg></button>
+      <button class="btn" id="fsUp" aria-label="تكبير الخط" title="تكبير الخط"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 19l5-13 5 13M5.3 14.5h6.4"/><path d="M16.5 8h5M19 5.5v5"/></svg></button>
     </div>
     <div class="ayahtext" id="atext"></div>
     <div class="meaning" id="ameaning"></div>
@@ -319,7 +325,7 @@ body.tilawa header.top{display:none}body.tilawa main{padding:0;max-width:none}bo
       </div>
       <form class="mjump" id="mjump"><select id="msurah" aria-label="اذهب إلى سورة"></select><input id="mpgin" type="text" inputmode="numeric" placeholder="صفحة" aria-label="رقم الصفحة"><button class="btn" type="submit">اذهب</button></form>
       <div class="mpage" id="mpage"></div>
-      <div class="meaning" id="mmeaning" style="width:min(100%,560px)"></div>
+      <div class="meaning" id="mmeaning"></div>
       <p class="small muted">اضغط على كلمة لمعناها من «السراج». وللتفسير والمقارنة والدفتر والتدبّر: اضغط على علامة الآية (الدائرة) أو اضغط مطوّلًا على الآية.</p>
     </div>
   </section>
@@ -703,9 +709,10 @@ rstage.addEventListener('pointerup',endSwipe);rstage.addEventListener('pointerca
 rstage.addEventListener('contextmenu',e=>e.preventDefault());
 document.addEventListener('keydown',e=>{if(!$('#v-tilawa').classList.contains('on')||/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName))return;if(e.key==='ArrowLeft')turn(1);if(e.key==='ArrowRight')turn(-1)});
 function showBars(on){const v=$('#v-tilawa');v.classList.toggle('rbars-off',!on);clearTimeout(T.timer);if(on)T.timer=setTimeout(()=>{if(!$('#sheet').classList.contains('on'))v.classList.add('rbars-off')},5000)}
-let bubT=null;
+let bubT=null;$('#rbubble').addEventListener('click',()=>$('#rbubble').classList.remove('on'));
 function bubble(html,ms){const b=$('#rbubble');b.innerHTML=html;b.classList.add('on');clearTimeout(bubT);bubT=setTimeout(()=>b.classList.remove('on'),ms||7000)}
 rstage.addEventListener('click',async e=>{if(swiped||lpFired)return;const w=e.target.closest('.mw');
+  if(st.hl&&!(e.target.closest('.mk')&&w)&&!(w&&w.dataset.loc.startsWith(st.hl+':'))){hlAyah(null,rtrack);st.hl=null;$('#rbubble').classList.remove('on');$('#ract').classList.remove('on');return}
   if(!w){$('#rbubble').classList.remove('on');$('#ract').classList.remove('on');hlAyah(null,rtrack);st.hl=null;showBars($('#v-tilawa').classList.contains('rbars-off'));return}
   const[s,a,i]=w.dataset.loc.split(':').map(Number);const k=s+':'+a;
   if(T.memo&&!T.rev.has(k)){T.rev.add(k);markRev(k);return}
@@ -728,7 +735,9 @@ window.addEventListener('resize',()=>{if($('#v-tilawa').classList.contains('on')
 /* ---------- ayah actions: sheet ---------- */
 function sheet(html){$('#sheetbox').innerHTML=html;$('#sheet').classList.add('on')}
 const closeSheet=()=>$('#sheet').classList.remove('on');
-$('#sheet').addEventListener('click',e=>{if(e.target.id==='sheet')closeSheet()});
+$('#sheet').addEventListener('click',e=>{if(e.target.id==='sheet'){closeSheet();hlAyah(null,rtrack);hlAyah(null,$('#mpage'));st.hl=null;$('#ract').classList.remove('on')}});
+$('#mmeaning').addEventListener('click',()=>$('#mmeaning').classList.remove('on'));
+document.addEventListener('click',e=>{if(!$('#v-mushaf').classList.contains('on')||e.target.closest('#mpage,button,input,select,a,.meaning,#sheet,#panel,#settings,.modal'))return;if(st.hl){hlAyah(null,$('#mpage'));st.hl=null}$('#mmeaning').classList.remove('on')});
 function openAyahSheet(k,mode,focus){const[s,a]=k.split(':').map(Number);
   const taf=mode==='tafsir';
   sheet(`<h3>${esc(sname(s))} — الآية ${toAr(a)} <span class="small muted">(صفحة ${toAr(Q.page[k])})</span></h3>
@@ -802,8 +811,11 @@ function mSelect(w){const[s,a]=w.dataset.loc.split(':');const k=s+':'+a;st.hl=k;
 $('#mpage').addEventListener('pointerdown',e=>{mLP=false;clearTimeout(mLT);const w=e.target.closest('.mw');if(w)mLT=setTimeout(()=>{mLP=true;try{navigator.vibrate&&navigator.vibrate(15)}catch(_){}mSelect(w)},480)});
 ['pointermove','pointerup','pointercancel'].forEach(t=>$('#mpage').addEventListener(t,e=>{if(t!=='pointermove'||Math.abs(e.movementX)+Math.abs(e.movementY)>2)clearTimeout(mLT)}));
 $('#mpage').addEventListener('contextmenu',e=>e.preventDefault());
-$('#mpage').addEventListener('click',async e=>{if(mLP){mLP=false;return}const w=e.target.closest('.mw');if(!w)return;const[s,a,i]=w.dataset.loc.split(':').map(Number);
-  if(e.target.closest('.mk'))return mSelect(w);
+$('#mpage').addEventListener('click',async e=>{if(mLP){mLP=false;return}const w=e.target.closest('.mw');const mm=$('#mmeaning');
+  if(w&&e.target.closest('.mk'))return mSelect(w);
+  if(st.hl&&!(w&&w.dataset.loc.startsWith(st.hl+':'))){hlAyah(null,$('#mpage'));st.hl=null;mm.classList.remove('on');return}
+  if(!w){mm.classList.remove('on');return}
+  const[s,a,i]=w.dataset.loc.split(':').map(Number);
   const x=await wordMeaning(s,a,i);const m=$('#mmeaning');m.innerHTML=x?`<b>${esc(x.w)}</b>: ${esc(x.m)} <span class="small muted">— السراج</span>`:'<span class="muted small">لا يوجد في السراج معنى مسجَّل لهذه الكلمة.</span>';m.classList.add('on')});
 let mx=0,my=0;$('#mpage').addEventListener('pointerdown',e=>{mx=e.clientX;my=e.clientY});
 $('#mpage').addEventListener('pointerup',e=>{const dx=e.clientX-mx,dy=e.clientY-my;if(Math.abs(dx)>70&&Math.abs(dx)>Math.abs(dy)*1.6)pageStep(dx>0?1:-1)});
