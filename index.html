@@ -856,7 +856,7 @@ let _rd=null;function dock(on){const r=$('#v-read');if(on){if(!_rd)_rd=r.nextEle
 function openTaf(k){const[s,a]=k.split(':').map(Number);if(!avail(s)){toast('التفسير لهذه السورة غير محمّل');return}
   const wasOpen=document.body.classList.contains('tafopen');st.s=s;st.a=a;st.hl=k;save();hlAyah(k,rtrack);
   dock(true);document.body.classList.add('tafopen');document.body.classList.toggle('taf-wide',tafWide());$('#v-read').classList.add('on');renderAyah();$('#v-read').scrollTop=0;showBars(true)}
-function closeTaf(q){document.body.classList.remove('tafopen');$('#rbubble').classList.remove('on');$('#v-read').classList.remove('on');dock(false);if(!q){hlAyah(null,rtrack);st.hl=null}}
+function closeTaf(q){if(T.mode==='tafsir')T.keepAt=Date.now();document.body.classList.remove('tafopen');$('#rbubble').classList.remove('on');$('#v-read').classList.remove('on');dock(false);if(!q){hlAyah(null,rtrack);st.hl=null}}
 $('#tafX').onclick=()=>closeTaf();
 function syncTaf(){if(!document.body.classList.contains('tafopen'))return;const k=`${st.s}:${st.a}`,p=Q.page[k];st.hl=k;if(p&&p!==st.page&&!(spread(st.page).includes(p)))setPage(p,{hl:k,push:false});else hlAyah(k,rtrack)}
 $('#rslider').addEventListener('input',e=>{$('#rpn').textContent=toAr(e.target.value)});
@@ -864,6 +864,8 @@ $('#rslider').addEventListener('change',e=>setPage(+e.target.value));
 $('#rSearch').onclick=()=>openReaderSearch();
 let rsT=null,rsSz='';
 function relayout(){clearTimeout(rsT);rsT=setTimeout(async()=>{
+  // إغلاق لوحة التفسير في وضع التفسير لا يعيد تخطيط المصحف: تبقى الآيات في مكانها
+  if(T.keepAt&&Date.now()-T.keepAt<800){T.keepAt=0;return}
   if($('#v-tilawa').classList.contains('on')){if(T.busy){relayout();return}const sz=rstage.clientWidth+'x'+rstage.clientHeight+(twoUp()?'2':'1');if(sz===rsSz)return;rsSz=sz;await renderTilawa();
     // الدوران في iOS قد يُبلغ بالمقاس قبل استقرار التخطيط: نعيد القياس بعد قليل
     setTimeout(()=>{const z=rstage.clientWidth+'x'+rstage.clientHeight+(twoUp()?'2':'1');if(z!==rsSz&&!T.busy){rsSz=z;renderTilawa()}},400)}
