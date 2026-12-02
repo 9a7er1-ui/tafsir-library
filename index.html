@@ -230,6 +230,32 @@ body.tilawa header.top{display:none}body.tilawa main{padding:0;max-width:none}bo
 .ptabs button{flex:1 0 auto;border:0;background:transparent;padding:12px 12px;font-size:14px;border-bottom:3px solid transparent;min-height:46px;white-space:nowrap}
 .ptabs button.on{border-bottom-color:var(--hdr);color:var(--green);font-weight:700}
 #pbody{flex:1;overflow:auto;padding:12px}
+/* فهرس بتصميم البطاقات */
+#pbody.ix{background:var(--bg);padding:0 12px 90px 40px;position:relative}
+.ixh{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:10px;padding:10px 0 8px;margin-inline:-12px -40px;padding-inline:12px 40px;background:linear-gradient(var(--bg) 70%,transparent)}
+.ixh .seg{flex:1;border-radius:999px;padding:4px;display:flex;background:var(--paper);box-shadow:0 2px 10px rgba(0,0,0,.08)}
+.ixh .seg button{flex:1;border-radius:999px;min-height:40px}
+.ixh .seg button.on{background:color-mix(in srgb,var(--ink) 9%,var(--paper));color:var(--ink);font-weight:600}
+.ixh .bk{flex:none;width:46px;height:46px;border-radius:50%;border:0;background:var(--paper);color:var(--ink);box-shadow:0 2px 10px rgba(0,0,0,.08);font-size:26px;line-height:1}
+.ixc{background:var(--paper);border-radius:22px;margin:0 0 10px;padding:4px 0}
+.ixc.one{padding:0}
+.ixr{display:flex;align-items:center;gap:12px;width:100%;border:0;background:transparent;padding:14px 14px;text-align:start;color:var(--ink);scroll-margin-top:72px}
+.ixc:not(.one) .ixr+.ixr{border-top:1px solid var(--line);margin-inline:14px;width:calc(100% - 28px);padding-inline:0}
+.ixc:not(.one) .ixr:first-child{padding-inline:14px}
+.ixr .cn{flex:none;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:color-mix(in srgb,var(--ink) 10%,var(--paper));color:var(--mute);font-weight:700;font-size:16px}
+.ixr.cur .cn{background:var(--green);color:#fff}
+.ixr .tx{flex:1;min-width:0}
+.ixr .tx b{display:block;font-size:20px;font-weight:600;line-height:1.5;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ixr .tx b.q{font-family:'TLAmiriQuran','Amiri Quran',serif;font-weight:400;font-size:21px}
+.ixr .tx span{display:block;font-size:17px;color:var(--mute)}
+.ixr .pg{flex:none;display:flex;align-items:center;gap:6px;color:var(--mute);font-size:19px}
+.ixr .pg i{font-style:normal;font-size:22px;opacity:.7}
+.ixj{font-size:26px;font-weight:700;margin:22px 4px 10px;scroll-margin-top:72px}
+.ixr svg{display:block}
+#scrub{position:absolute;left:2px;top:50%;transform:translateY(-50%);z-index:6;display:flex;flex-direction:column;align-items:center;justify-content:space-between;width:32px;max-height:72%;color:var(--green);font-weight:600;font-size:12px;line-height:1;touch-action:none;user-select:none}
+#scrub u{text-decoration:none;display:block;padding:1px 0}
+#scrub u.d{width:5px;height:5px;border-radius:50%;background:var(--green);padding:0;margin:1px 0}
+
 .irow{display:flex;gap:10px;align-items:center;width:100%;border:0;border-bottom:1px solid var(--line);background:transparent;padding:10px 4px;text-align:start;min-height:46px}
 .irow .n{min-width:30px;color:var(--gold);font-weight:700}
 .irow .g{margin-inline-start:auto;font-size:12px;color:var(--mute)}
@@ -411,7 +437,7 @@ function mergeIn(r){let ch=false;const rn=(r&&r.nb)||{};for(const k in rn){const
   if(r&&Array.isArray(r.ext)){const ex=[...new Set(store.get('tl.ext',EXT).concat(r.ext))];store.set('tl.ext',ex)}
   const remoteSame=JSON.stringify(rn)===JSON.stringify(NB);return{ch,remoteSame}}
 function setCloud(){const el=$('#cloud');if(!el)return;if(!GH.tok){if(!UCOL)el.innerHTML='الدفتر محفوظ في هذا الجهاز فقط — <button class="linkbtn" data-open-set>فعّل المزامنة</button>';return}
-  const cls=syncErr?'err':syncing?'busy':'ok';const t=lastSync?new Date(lastSync).toLocaleTimeString('ar-SA',{hour:'2-digit',minute:'2-digit'}):'';
+  const cls=syncErr?'err':syncing?'busy':'ok';const t=lastSync?toAr(new Date(lastSync).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'})):'';
   el.innerHTML=`<span class="syncdot ${cls}"></span>`+(syncErr?esc(syncErr):syncing?'جارٍ المزامنة مع GitHub…':`متزامن مع حسابك في GitHub${t?' — آخر مزامنة '+t:''}`)}
 document.addEventListener('click',e=>{if(e.target.closest('[data-open-set]'))openSettings()});
 function schedSync(){if(!GH.tok)return;dirty=true;clearTimeout(syncT);syncT=setTimeout(ghSync,2500)}
@@ -522,8 +548,8 @@ let D=null;
 async function renderAyah(){D=await surah(st.s);if(!D.siraj)D.siraj=await sirajOf(st.s);const a=st.a;
   $('#aref').textContent=`سورة ${D.name} — الآية ${toAr(a)} من ${toAr(D.n)}`;
   const words=D.ayahs[a-1].split(' ');const sir=D.siraj.filter(x=>x.a===a&&x.pos);const map={};sir.forEach((x,i)=>{for(let k=x.pos[0];k<=x.pos[1];k++)map[k]=i});
-  const plain=words.map((w,i)=>`<span class="w${map[i+1]!=null?' has':''}" data-i="${map[i+1]??''}">${esc(w)}</span>`).join(' ')+` <span class="num">﴿${toAr(a)}﴾</span>`;
-  const k0=`${st.s}:${a}`;const tm=tokMap(k0);const wm={};tm.forEach((wi,ti)=>{if(map[ti+1]!=null&&wm[wi]==null)wm[wi]=map[ti+1]});
+  const tm0=tokMap(`${st.s}:${a}`);const plain=words.map((w,i)=>{const n=LETTER.test(w)?tm0[i]:null;const mi=n!=null?map[n]:null;return `<span class="w${mi!=null?' has':''}" data-i="${mi??''}">${esc(w)}</span>`}).join(' ')+` <span class="num">﴿${toAr(a)}﴾</span>`;
+  const k0=`${st.s}:${a}`;const tm=tokMap(k0);const wm={};tm.forEach(wi=>{if(map[wi]!=null&&wm[wi]==null)wm[wi]=map[wi]});
   const qh=await qHTML(k0,i=>wm[i]!=null?['w has',`data-i="${wm[i]}"`]:['w','']);if(st.a!==a||`${st.s}`!==`${D.s}`)return;
   $('#atext').innerHTML=qh||plain;$('#atext').classList.toggle('qpc',!!qh);
   $('#atext')._sir=sir;$('#ameaning').classList.remove('on');
@@ -657,7 +683,7 @@ async function buildPage(p,box,o){o=o||{};let pg,f;
   return true}
 function hlAyah(k,root){(root||document).querySelectorAll('.mpage .mw').forEach(w=>w.classList.toggle('hl',!!k&&w.dataset.loc.startsWith(k+':')))}
 /* word meaning (from al-Siraj) */
-async function wordMeaning(s,a,i){const list=await sirajOf(s);const tm=tokMap(`${s}:${a}`);return list.find(z=>z.a===a&&z.pos&&tm.slice(z.pos[0]-1,z.pos[1]).includes(i))}
+async function wordMeaning(s,a,i){const list=await sirajOf(s);return list.find(z=>z.a===a&&z.pos&&z.pos[0]<=i&&i<=z.pos[1])}
 /* history (back button) */
 const navHist=[];
 function pushHist(){const p=+st.page||1;if(navHist[navHist.length-1]!==p)navHist.push(p);if(navHist.length>40)navHist.shift()}
@@ -835,17 +861,46 @@ const closePanel=()=>$('#panel').classList.remove('on');
 $('#panel').addEventListener('click',e=>{if(e.target.dataset&&e.target.dataset.x!=null)closePanel()});
 $('#panelBtn').onclick=()=>openPanel();
 function renderPanel(){$('#ptabs').innerHTML=PTABS.map(([k,l])=>`<button data-pt="${k}" class="${ptab===k?'on':''}">${l}</button>`).join('');
-  const f={idx:pIndex,day:pDay,kh:pKhatma,dv:pDividers,mk:pMarks}[ptab];f()}
+  document.getElementById('scrub')?.remove();$('#pbody').className='';const f={idx:pIndex,day:pDay,kh:pKhatma,dv:pDividers,mk:pMarks}[ptab];f()}
 $('#ptabs').addEventListener('click',e=>{const b=e.target.closest('[data-pt]');if(b){ptab=b.dataset.pt;renderPanel()}});
 const pgo=(k,p)=>{closePanel();if(k)jumpKey(k);else setPage(p)};
-async function pIndex(){const M=await metaAll();const body=$('#pbody');
-  const seg=`<div class="seg" style="margin-bottom:8px"><button data-pi="s" class="${pidx==='s'?'on':''}">سورة</button><button data-pi="j" class="${pidx==='j'?'on':''}">جزء</button><button data-pi="r" class="${pidx==='r'?'on':''}">ربع</button></div>`;let rows='';
-  if(pidx==='s')rows=Object.keys(Q.names).map(s=>`<button class="irow" data-k="${s}:1"><span class="n">${toAr(s)}</span><b>${esc(Q.names[s])}</b><span class="g">${toAr(Q.counts[s])} آية • ص ${toAr(Q.page[s+':1'])}</span></button>`).join('');
-  if(pidx==='j')rows=(M.juz||JUZ).map(([s,a],i)=>`<button class="irow" data-k="${s}:${a}"><span class="n">${toAr(i+1)}</span><b>الجزء ${toAr(i+1)}</b><span class="g">${esc(sname(s))} ${toAr(a)} • ص ${toAr(Q.page[s+':'+a])}</span></button>`).join('');
-  if(pidx==='r')rows=(M.rub||[]).map(([s,a],i)=>{const q=i%4,h=Math.floor(i/4)+1;const lab=q===0?`بداية الحزب ${toAr(h)}`:['','ربع','نصف','ثلاثة أرباع'][q]+` الحزب ${toAr(h)}`;return `<button class="irow" data-k="${s}:${a}"><span class="n">${toAr(i+1)}</span><span><b>${lab}</b><br><span class="small muted">${esc(Q.text[s+':'+a].split(' ').slice(0,6).join(' '))}</span></span><span class="g">ج ${toAr(juzOf(s,a))} • ص ${toAr(Q.page[s+':'+a])}</span></button>`}).join('');
-  body.innerHTML=seg+rows}
+const MADANI=new Set([2,3,4,5,8,9,13,22,24,33,47,48,49,55,57,58,59,60,61,62,63,64,65,66,76,98,99,110]);
+const ayWord=n=>n===2?'آيتان':(n>=3&&n<=10?'آيات':'آية');
+const ayLabel=n=>n===2?'آيتان':`${toAr(n)} ${ayWord(n)}`;
+const ayOrd=(()=>{let m=null;return k=>{if(!m){m={};AK().forEach((x,i)=>m[x]=i)}return m[k]}})();
+function rubOfKey(M,s,a){const c=ayOrd(`${s}:${a}`);let r=0;(M.rub||[]).forEach(([rs,ra],i)=>{if(ayOrd(`${rs}:${ra}`)<=c)r=i});return r}
+function ringSvg(q,cur){const R=17,C=2*Math.PI*R;const col=cur?'var(--green)':'color-mix(in srgb,var(--ink) 45%,var(--paper))';
+  return `<svg width="44" height="44" viewBox="0 0 44 44"><circle cx="22" cy="22" r="${R}" fill="none" stroke="color-mix(in srgb,var(--ink) 10%,var(--paper))" stroke-width="5"/><circle cx="22" cy="22" r="${R}" fill="none" stroke="${col}" stroke-width="5" stroke-linecap="round" stroke-dasharray="${C*q/4} ${C}" transform="rotate(-90 22 22)"/></svg>`}
+const sRow=(s,key,page,cur)=>`<button class="ixr${cur?' cur':''}" data-k="${key}" ${cur?'data-cur="1"':''}><span class="cn">${toAr(s)}</span><span class="tx"><b>${esc(sname(s))}</b><span>${ayLabel(Q.counts[s])} · ${MADANI.has(+s)?'مدنية':'مكية'}</span></span><span class="pg">${toAr(page)}<i dir="ltr">‹</i></span></button>`;
+async function pIndex(){const M=await metaAll();const body=$('#pbody');const J=M.juz||JUZ;
+  body.className='ix';
+  const seg=`<div class="ixh"><div class="seg"><button data-pi="s" class="${pidx==='s'?'on':''}">السورة</button><button data-pi="j" class="${pidx==='j'?'on':''}">الجزء</button><button data-pi="r" class="${pidx==='r'?'on':''}">الربع</button></div><button class="bk" data-x aria-label="رجوع"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button></div>`;let rows='';
+  const curJ=juzOf(st.s,st.a)-1;let labels;
+  if(pidx==='s'){rows=Object.keys(Q.names).map(s=>`<div class="ixc one" id="ix-${s}">${sRow(s,`${s}:1`,Q.page[s+':1'],+s===st.s)}</div>`).join('');
+    labels=[1,6,11,16,21,26,30,35,40,45,50,55,60,65,70,75,80,85,89,94,99,104,109,114]}
+  else if(pidx==='j'){rows=J.map(([s0,a0],j)=>{const nx=J[j+1];const last=nx?(nx[1]===1?nx[0]-1:nx[0]):114;let c='';
+      for(let s=s0;s<=last;s++){const first=s===s0;const key=first?`${s}:${a0}`:`${s}:1`;c+=sRow(s,key,Q.page[key],j===curJ&&s===st.s)}
+      return `<div class="ixj" id="ix-${j+1}">الجزء ${toAr(j+1)}</div><div class="ixc">${c}</div>`}).join('');labels=null}
+  else{const cr=rubOfKey(M,st.s,st.a);const R=M.rub||[];let h='';
+    R.forEach(([s,a],i)=>{if(i%8===0){if(i)h+='</div>';h+=`<div class="ixj" id="ix-${i/8+1}">الجزء ${toAr(i/8+1)}</div><div class="ixc">`}
+      const q=i%4,hz=Math.floor(i/4)+1,cur=i===cr;
+      const circ=q===0?`<span class="cn">${toAr(hz)}</span>`:ringSvg(q,cur);
+      h+=`<button class="ixr${cur?' cur':''}" data-k="${s}:${a}" ${cur?'data-cur="1"':''}>${q===0?(cur?`<span class="cn" style="background:var(--green);color:#fff">${toAr(hz)}</span>`:circ):circ}<span class="tx"><b class="q">${esc(Q.text[s+':'+a].replace(/[\u06DE\u06E9]/g,'').trim().split(' ').slice(0,12).join(' '))}</b><span>${esc(sname(s))}: ${toAr(a)}</span></span><span class="pg">${toAr(Q.page[s+':'+a])}<i dir="ltr">‹</i></span></button>`});
+    rows=h+'</div>';labels=null}
+  body.innerHTML=seg+rows;
+  document.getElementById('scrub')?.remove();
+  const sc=document.createElement('div');sc.id='scrub';
+  if(labels)sc.innerHTML=labels.map((n,i)=>`${i?'<u class="d"></u>':''}<u>${toAr(n)}</u>`).join('');
+  else sc.innerHTML=Array.from({length:30},(_,i)=>`<u>${toAr(i+1)}</u>`).join('');
+  $('#panel .drawer').appendChild(sc);
+  const total=labels?114:30;
+  const go=y=>{const r=sc.getBoundingClientRect();const f=Math.min(1,Math.max(0,(y-r.top)/r.height));const n=Math.min(total,Math.max(1,Math.round(f*(total-1))+1));
+    const el=document.getElementById('ix-'+n);if(el)body.scrollTop=el.offsetTop-70};
+  sc.onpointerdown=e=>{sc.setPointerCapture(e.pointerId);go(e.clientY);sc.onpointermove=ev=>go(ev.clientY)};
+  sc.onpointerup=sc.onpointercancel=()=>{sc.onpointermove=null};
+  const cur=body.querySelector('[data-cur]');if(cur)requestAnimationFrame(()=>{body.scrollTop=Math.max(0,cur.offsetTop-body.clientHeight/2+30)})}
 $('#pbody').addEventListener('click',e=>{const pi=e.target.closest('[data-pi]');if(pi){pidx=pi.dataset.pi;pIndex();return}
-  const r=e.target.closest('.irow');if(r&&r.dataset.k){pgo(r.dataset.k);return}
+  const r=e.target.closest('.irow,.ixr');if(r&&r.dataset.k){pgo(r.dataset.k);return}
   const a=e.target.closest('[data-pa]');if(a)panelAct(a)});
 const AK=()=>Object.keys(Q.text);
 function dayKey(){const d=Math.floor(Date.now()/864e5);if(U.today.d!==d){U.today={d,off:0};saveU('today')}const ks=AK();return ks[((d*7919+U.today.off*104729)%ks.length+ks.length)%ks.length]}
@@ -993,7 +1048,7 @@ async function openSettings(){let F=null;try{F=await getJSON('files.json')}catch
     $$('#dlData,#dlMushaf').forEach(b=>b.disabled=true);try{await cacheGroup(groups.flatMap(g=>F[g]),$('#dlbar'),$('#dllbl'));$('#dllbl').textContent='اكتمل التنزيل ✓ يمكنك الآن استعمال ما نزّلته بدون إنترنت'}catch(e){$('#dllbl').textContent='توقّف التنزيل (تحقق من الاتصال) — أعد الضغط لإكماله من حيث توقف'}$$('#dlData,#dlMushaf').forEach(b=>b.disabled=false)};
   $('#dlData').onclick=()=>run(['data']);$('#dlMushaf').onclick=()=>run(['mushaf','fonts'])}
 /* ---------- start ---------- */
-(async()=>{try{Q=await getJSON('data/quran.json',n=>{$('#lp').textContent=(n/1048576).toFixed(1)+' م.ب'});}catch(e){$('#loading').textContent='تعذّر تحميل البيانات.';return}
+(async()=>{try{Q=await getJSON('data/quran.json',n=>{$('#lp').textContent=toAr((n/1048576).toFixed(1))+' م.ب'});}catch(e){$('#loading').textContent='تعذّر تحميل البيانات.';return}
   $('#loading').remove();applyTheme();wake();fillSurahSelects();setMode(st.mode||'ref');$('#ssurah').value=st.s;
   cloudInit();setCloud();ghSync();const v=(location.hash||'').slice(1);show(['search','read','tilawa','mushaf','nb'].includes(v)?v:'search');
   if('serviceWorker' in navigator&&location.protocol==='https:'&&!/claude/.test(location.hostname)){try{navigator.serviceWorker.register('sw.js')}catch(e){}}qg()})();
