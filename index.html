@@ -170,7 +170,11 @@ textarea{width:100%;min-height:160px;font:18px/1.9 "TLAmiri","Amiri",serif;resiz
 .mline{height:var(--lh,1.75em);line-height:var(--lh,1.75em)}
 .mline .mw{border-radius:4px;padding:0 .02em;-webkit-tap-highlight-color:transparent}
 .mline .mk{border-radius:50%}
-.mpage{position:relative}
+.mpage{position:relative;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+.mpage.fit.scroll{overflow-y:auto;overflow-x:hidden;justify-content:flex-start;padding:60px 14px 90px;touch-action:pan-y}
+.mpage.fit.scroll .mtop{position:static;margin:0 0 6px}.mpage.fit.scroll .mfoot{position:static;margin-top:10px}
+.mpage.fit .mlines{margin-inline:auto}
+.mhead .sn.txt{font:700 1em/1.4 'TLKufi',sans-serif}
 .mpage.fit{width:100%;height:100%;border:0;outline:0;border-radius:0;box-shadow:none;padding:16px 14px 0;display:flex;flex-direction:column;justify-content:center;background:transparent}
 .mpage.fit .mtop{position:absolute;inset:0 14px auto;border:0;padding:8px 2px 0;margin:0}
 .mpage.fit .mfoot{position:absolute;inset:auto 0 6px;border:0;margin:0;padding:0}
@@ -191,8 +195,10 @@ textarea{width:100%;min-height:160px;font:18px/1.9 "TLAmiri","Amiri",serif;resiz
 #v-tilawa.on{display:block}
 body.tilawa header.top{display:none}body.tilawa main{padding:0;max-width:none}body.tilawa{overflow:hidden}
 .rstage{position:absolute;inset:0;overflow:hidden}
-.rtrack{position:absolute;inset:0;display:flex;direction:rtl;will-change:transform}
-.rtrack .pgbox{flex:1 1 0;min-width:0;height:100%;position:relative}
+.rtrack{position:absolute;inset:0;will-change:transform}
+.pgrp{position:absolute;inset:0;display:flex;direction:rtl}
+.pgrp[data-s=next]{transform:translateX(-100%)}.pgrp[data-s=prev]{transform:translateX(100%)}
+.pgrp .pgbox{flex:1 1 0;min-width:0;height:100%;position:relative}
 .rbar{position:absolute;inset-inline:0;z-index:5;display:flex;align-items:center;gap:8px;padding:8px max(10px,env(safe-area-inset-right)) 8px max(10px,env(safe-area-inset-left));background:var(--hdr);color:#fff;transition:transform .2s,opacity .2s}
 .rbar.top{top:0;padding-top:max(8px,env(safe-area-inset-top))}
 .rbar.bot{bottom:0;padding-bottom:max(10px,env(safe-area-inset-bottom));flex-wrap:nowrap}
@@ -314,7 +320,7 @@ body.tilawa header.top{display:none}body.tilawa main{padding:0;max-width:none}bo
       <form class="mjump" id="mjump"><select id="msurah" aria-label="اذهب إلى سورة"></select><input id="mpgin" type="text" inputmode="numeric" placeholder="صفحة" aria-label="رقم الصفحة"><button class="btn" type="submit">اذهب</button></form>
       <div class="mpage" id="mpage"></div>
       <div class="meaning" id="mmeaning" style="width:min(100%,560px)"></div>
-      <p class="small muted">اضغط على كلمة لمعناها من «السراج»، وعلى علامة الآية (الدائرة) لقائمة التفسير والمقارنة والدفتر والتدبّر.</p>
+      <p class="small muted">اضغط على كلمة لمعناها من «السراج». وللتفسير والمقارنة والدفتر والتدبّر: اضغط على علامة الآية (الدائرة) أو اضغط مطوّلًا على الآية.</p>
     </div>
   </section>
 
@@ -607,6 +613,7 @@ const JUZ=[[1,1],[2,142],[2,253],[3,93],[4,24],[4,148],[5,82],[6,111],[7,88],[8,
 const juzOf=(s,a)=>{let j=1;JUZ.forEach(([x,y],i)=>{if(s>x||(s===x&&a>=y))j=i+1});return j};
 const loadedFonts={};
 async function pageFont(p){const f=`QPC2_p${pad(p)}`;if(loadedFonts[f]===1)return f;if(!loadedFonts[f])loadedFonts[f]=(async()=>{try{const ff=new FontFace(f,`url(fonts/p${pad(p)}.woff2)`);await ff.load();document.fonts.add(ff);loadedFonts[f]=1;return f}catch(e){delete loadedFonts[f];return null}})();return loadedFonts[f]}
+let sfOK=null;async function surahFont(){if(sfOK===null){try{await Promise.race([document.fonts.load('40px SurahName','001'),new Promise(r=>setTimeout(r,4000))]);sfOK=document.fonts.check('40px SurahName')}catch(e){sfOK=false}}return sfOK}
 let bsml=null;async function bsmlFont(){if(!bsml){try{bsml=new FontFace('QPC2BSML','url(fonts/bsml.ttf)');await bsml.load();document.fonts.add(bsml)}catch(e){bsml=null;return false}}return true}
 const PG={};async function pageJSON(p){if(!PG[p]){PG[p]=getJSON(`mushaf/p${pad(p)}.json`).catch(e=>{delete PG[p];throw e});}return PG[p]}
 let SIR=null;async function sirajAll(){if(!SIR){try{SIR=await getJSON('data/siraj.json')}catch(e){SIR={}}}return SIR}
@@ -617,16 +624,20 @@ let PF=null;function firstOfPage(p){if(!PF){PF={};for(const k in Q.page){const q
 function dvOnPage(p){const o=[];U.div.pos.forEach((k,i)=>{if(k&&Q.page[k]===p)o.push(i+1)});return o}
 /* builds one page into box. o.fit: fill the box (recitation mushaf); otherwise the fixed-size tafsir mushaf */
 async function buildPage(p,box,o){o=o||{};let pg,f;
-  try{[pg,f]=await Promise.all([pageJSON(p),pageFont(p),bsmlFont()])}catch(e){box.innerHTML='<p class="muted" style="text-align:center;padding:30px">هذه الصفحة غير محفوظة في الجهاز، ولا يوجد اتصال بالإنترنت.</p>';return false}
+  let sf=true;try{[pg,f,,sf]=await Promise.all([pageJSON(p),pageFont(p),bsmlFont(),surahFont()])}catch(e){box.innerHTML='<p class="muted" style="text-align:center;padding:30px">هذه الصفحة غير محفوظة في الجهاز، ولا يوجد اتصال بالإنترنت.</p>';return false}
   let fs,lh;const nl=pg.lines.length;
-  if(o.fit){const W=box.clientWidth-28,H=box.clientHeight-62;lh=H/Math.max(15,nl);fs=Math.min(W/(p<3?13:16.2),lh/1.5,46);box.style.setProperty('--lh',lh+'px');box.style.fontSize=fs+'px'}
+  box.classList.remove('scroll');
+  if(o.fit){const W=box.clientWidth-28,H=box.clientHeight-62;const fsW=W/(p<3?13:16.2);lh=H/Math.max(15,nl);const fsH=lh/1.5;
+    if(fsH<fsW*0.62&&box.clientHeight<520){fs=Math.min(fsW,34);lh=fs*1.9;box.classList.add('scroll')}   // هاتف أفقي: تمرير عمودي بخط مقروء
+    else{fs=Math.min(fsW,fsH,46)}
+    box.style.setProperty('--lh',lh+'px');box.style.fontSize=fs+'px';box.dataset.lw=Math.min(W,fs*(p<3?13.4:16.6))}
   else{const W=box.clientWidth-36;fs=Math.min(30,W/(p<3?13:16.2));box.style.fontSize=fs+'px';lh=fs*1.75;box.style.setProperty('--lh','');}
   const first=pg.lines.find(l=>l.type==='text');const[fs0,fa0]=first.words[0].location.split(':').map(Number);
   const ss=[...new Set(pg.lines.filter(l=>l.type==='text').flatMap(l=>l.words.map(w=>+w.location.split(':')[0])))];
   const dv=dvOnPage(p);
   const top=`<div class="mtop"><span>${ss.map(x=>'سورة '+esc(sname(x))).join(' • ')}</span><span>الجزء ${toAr(juzOf(fs0,fa0))}</span></div>`+(dv.length?`<div class="dvtags">${dv.map(i=>`<i class="c${i}" title="${esc(U.div.names[i-1])}"></i>`).join('')}</div>`:'');
   const hk=k=>U.hl[k]?' hc'+U.hl[k]:'';
-  const body=pg.lines.map(l=>{if(l.type==='surah-header')return `<div class="mhead"><span class="sn" dir="ltr">${esc(l.surah||pad(0))}</span></div>`;
+  const body=pg.lines.map(l=>{if(l.type==='surah-header'){const sn=parseInt(String(l.surah||'').replace(/\D/g,''))||0;return `<div class="mhead">${sf?`<span class="sn" dir="ltr">${esc(l.surah||pad(0))}</span>`:`<span class="sn txt">سورة ${esc(sname(sn))}</span>`}</div>`}
     if(l.type==='basmala')return bsml?`<div class="mbas" style="font-family:QPC2BSML">${esc(l.qpcV2||'')}</div>`:`<div class="mbas" style="font-family:'TLAmiriQuran','Amiri Quran'">بِسْمِ ٱللَّهِ ٱلرَّحْمَـٰنِ ٱلرَّحِيمِ</div>`;
     const cen=p<3;
     return `<div class="mline${cen?' center':''}" style="font-family:${f?`'${f}'`:"'TLAmiriQuran','Amiri Quran',serif;gap:.22em"}">`+l.words.map(w=>{const[s,a]=w.location.split(':');const k=s+':'+a;let txt,mk='';
@@ -634,7 +645,7 @@ async function buildPage(p,box,o){o=o||{};let pg,f;
       else{const ws=w.word.split(' ');if(ws.length>1&&/^[٠-٩]+$/.test(ws[ws.length-1])){mk='﴿'+ws.pop()+'﴾'}txt=ws.join(' ')}
       const di=U.div.pos.indexOf(k)+1;
       return `<span class="mw${hk(k)}" data-loc="${w.location}">${esc(txt)}${mk?` <span class="mk${di?' dv'+di:''}${U.fav[k]?' fv':''}" data-k="${k}">${esc(mk)}</span>`:''}</span>`}).join(cen||!f?' ':'')+'</div>'}).join('');
-  box.innerHTML=top+(o.fit?`<div class="mlines">${body}</div>`:body)+`<div class="mfoot">${toAr(p)}</div>`;
+  box.innerHTML=top+(o.fit?`<div class="mlines" style="width:${box.dataset.lw}px;max-width:100%">${body}</div>`:body)+`<div class="mfoot">${toAr(p)}</div>`;
   box.dataset.p=p;
   if(!f){box.style.fontSize=(fs*0.82)+'px';await document.fonts.ready;box.querySelectorAll('.mline').forEach(l=>{let k=1;while(l.scrollWidth>l.clientWidth+1&&k>0.6){k-=0.04;l.style.fontSize=k+'em'}})}
   return true}
@@ -649,50 +660,57 @@ function navBack(){const p=navHist.pop();if(!p)return toast('لا يوجد مو�
 function jumpKey(k,o){const p=Q.page[k];if(!p)return;setPage(p,Object.assign({hl:k},o))}
 
 /* ---------- recitation mushaf (full screen) ---------- */
-const T={tok:0,memo:false,rev:new Set(),busy:false,timer:null};
+const T={tok:0,memo:false,rev:new Set(),busy:false,timer:null,nb:null};
 const twoUp=()=>innerWidth>=900&&innerWidth>innerHeight;
 const spread=p=>{if(!twoUp())return [p];const a=p%2?p:p-1;return a<604?[a,a+1]:[a]};
 const rtrack=$('#rtrack'),rstage=$('#rstage');
-async function renderTilawa(){const tok=++T.tok;const pages=spread(Math.max(1,Math.min(604,+st.page||1)));st.page=pages[0];
-  rtrack.innerHTML=pages.map(p=>`<div class="pgbox"><div class="mpage fit${T.memo?' memo':''}" data-p="${p}"></div></div>`).join('');
-  await Promise.all([...rtrack.querySelectorAll('.mpage')].map(b=>buildPage(+b.dataset.p,b,{fit:true})));
-  if(tok!==T.tok)return;
-  const p=pages[0];const k0=firstOfPage(p).split(':').map(Number);
-  $('#rttl').textContent=`${sname(k0[0])} • الجزء ${toAr(juzOf(k0[0],k0[1]))}`;
-  $('#rpn').textContent=toAr(p);$('#rslider').value=p;$('#rMemo').classList.toggle('on',T.memo);
-  T.rev.forEach(k=>markRev(k));if(st.hl)hlAyah(st.hl,rtrack);
-  $('#rbubble').classList.remove('on');$('#ract').classList.remove('on');
-  pages.forEach(x=>{if(x<604)pageFont(x+1),pageJSON(x+1).catch(()=>0);if(x>1)pageFont(x-1),pageJSON(x-1).catch(()=>0)});
-  if(pages.length>1&&pages[1]<603){pageFont(pages[1]+1);pageFont(pages[1]+2)}}
-function markRev(k){rtrack.querySelectorAll('.mw').forEach(w=>{if(w.dataset.loc.startsWith(k+':'))w.classList.add('rev')})}
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
-async function turn(dir){if(T.busy)return;const step=twoUp()?2:1;const base=spread(st.page)[0];const np=base+dir*step;
-  if(np<1||np>604){rtrack.style.transition='transform .2s';rtrack.style.transform='translateX(0)';return}
-  T.busy=true;const dur=SPEED[U.set.speed]||380;
-  rtrack.style.transition=`transform ${dur}ms ease`;rtrack.style.transform=`translateX(${dir>0?'100%':'-100%'})`;await sleep(dur);
-  pushHist();st.page=np;st.hl=null;save();T.rev.clear();await renderTilawa();
-  rtrack.style.transition='none';rtrack.style.transform=`translateX(${dir>0?'-100%':'100%'})`;void rtrack.offsetWidth;
-  rtrack.style.transition=`transform ${dur}ms ease`;rtrack.style.transform='translateX(0)';await sleep(dur);rtrack.style.transition='none';T.busy=false}
-let sx=0,sy=0,sdx=0,sdrag=false,smoved=false,st0=0,swiped=false;
-rstage.addEventListener('pointerdown',e=>{if(T.busy||(e.pointerType==='mouse'&&e.button!==0))return;sx=e.clientX;sy=e.clientY;sdx=0;sdrag=true;smoved=false;st0=Date.now()});
-rstage.addEventListener('pointermove',e=>{if(!sdrag)return;sdx=e.clientX-sx;const dy=e.clientY-sy;if(!smoved&&Math.abs(sdx)>14&&Math.abs(sdx)>Math.abs(dy)*1.4)smoved=true;if(smoved){rtrack.style.transition='none';rtrack.style.transform=`translateX(${sdx}px)`}});
-function endSwipe(){if(!sdrag)return;sdrag=false;if(!smoved)return;swiped=true;setTimeout(()=>swiped=false,80);const v=Math.abs(sdx)/(Date.now()-st0+1);
-  if(Math.abs(sdx)>Math.min(90,innerWidth*.15)||v>.5){const dir=sdx>0?1:-1;
-    // finger continues from where it was: restart from current offset
-    const np=spread(st.page)[0]+dir*(twoUp()?2:1);if(np<1||np>604){rtrack.style.transition='transform .2s';rtrack.style.transform='translateX(0)';return}
-    turn(dir)}else{rtrack.style.transition='transform .2s';rtrack.style.transform='translateX(0)'}}
+const stepN=()=>twoUp()?2:1;
+function mkGroup(pages,slot){const g=document.createElement('div');g.className='pgrp';g.dataset.s=slot;g.dataset.p=pages[0];
+  g.innerHTML=pages.map(p=>`<div class="pgbox"><div class="mpage fit${T.memo?' memo':''}" data-p="${p}"></div></div>`).join('');return g}
+const fillGroup=g=>Promise.all([...g.querySelectorAll('.mpage')].map(b=>buildPage(+b.dataset.p,b,{fit:true}))).then(()=>{T.rev.forEach(k=>markRev(k));if(st.hl)hlAyah(st.hl,g)});
+const grp=s=>rtrack.querySelector(`.pgrp[data-s=${s}]`);
+function buildNeighbours(tok){const base=+grp('cur').dataset.p,step=stepN();const out=[];
+  [['next',base+step],['prev',base-step]].forEach(([slot,np])=>{const old=grp(slot);if(old)old.remove();if(np<1||np>604)return;const g=mkGroup(spread(np),slot);rtrack.appendChild(g);out.push(fillGroup(g))});
+  T.nb=Promise.all(out).then(()=>{if(tok!==T.tok)return;const b=+grp('cur').dataset.p;[b+step,b-step].forEach(x=>{if(x>=1&&x<=604)pageFont(x)});[b+2*step,b-2*step].forEach(x=>{if(x>=1&&x<=604){pageFont(x);pageJSON(x).catch(()=>0)}})})}
+function titleUpdate(){const g=grp('cur');const p=+g.dataset.p;const k0=firstOfPage(p).split(':').map(Number);
+  $('#rttl').textContent=`${sname(k0[0])} • الجزء ${toAr(juzOf(k0[0],k0[1]))}`;$('#rpn').textContent=toAr(p);$('#rslider').value=p;$('#rMemo').classList.toggle('on',T.memo);
+  $('#rbubble').classList.remove('on');$('#ract').classList.remove('on')}
+async function renderTilawa(){const tok=++T.tok;const pages=spread(Math.max(1,Math.min(604,+st.page||1)));st.page=pages[0];
+  rtrack.innerHTML='';rtrack.style.transition='none';rtrack.style.transform='translateX(0)';
+  const g=mkGroup(pages,'cur');rtrack.appendChild(g);await fillGroup(g);if(tok!==T.tok)return;
+  titleUpdate();buildNeighbours(tok)}
+function markRev(k){rtrack.querySelectorAll('.mw').forEach(w=>{if(w.dataset.loc.startsWith(k+':'))w.classList.add('rev')})}
+async function turn(dir){if(T.busy)return;const next=grp(dir>0?'next':'prev');if(!next){rtrack.style.transition='transform .2s';rtrack.style.transform='translateX(0)';return}
+  T.busy=true;try{await T.nb}catch(e){}
+  const dur=SPEED[U.set.speed]||380;
+  rtrack.style.transition=`transform ${dur}ms ease-out`;rtrack.style.transform=`translateX(${dir>0?'100%':'-100%'})`;await sleep(dur+20);
+  // rotate: the neighbour becomes current, no visual jump
+  const cur=grp('cur'),other=grp(dir>0?'prev':'next');
+  rtrack.style.transition='none';rtrack.style.transform='translateX(0)';
+  if(other)other.remove();cur.dataset.s=dir>0?'prev':'next';next.dataset.s='cur';
+  pushHist();st.page=+next.dataset.p;st.hl=null;save();T.rev.clear();rtrack.querySelectorAll('.mw.rev,.mw.hl').forEach(w=>w.classList.remove('rev','hl'));
+  titleUpdate();const tok=++T.tok;buildNeighbours(tok);T.busy=false}
+let sx=0,sy=0,sdx=0,sdrag=false,smoved=false,st0=0,swiped=false,lpT=null,lpFired=false;
+function longPress(w){lpFired=true;swiped=true;setTimeout(()=>swiped=false,350);const[s,a]=w.dataset.loc.split(':');const k=s+':'+a;hlAyah(k,rtrack);st.hl=k;try{navigator.vibrate&&navigator.vibrate(15)}catch(e){}$('#rbubble').classList.remove('on');showAct(k)}
+rstage.addEventListener('pointerdown',e=>{if(T.busy||(e.pointerType==='mouse'&&e.button!==0))return;sx=e.clientX;sy=e.clientY;sdx=0;sdrag=true;smoved=false;st0=Date.now();lpFired=false;
+  const w=e.target.closest('.mw');clearTimeout(lpT);if(w)lpT=setTimeout(()=>{if(sdrag&&!smoved){longPress(w)}},480)});
+rstage.addEventListener('pointermove',e=>{if(!sdrag)return;sdx=e.clientX-sx;const dy=e.clientY-sy;if(!smoved&&(Math.abs(sdx)>10||Math.abs(dy)>10)){clearTimeout(lpT);if(Math.abs(sdx)>14&&Math.abs(sdx)>Math.abs(dy)*1.4)smoved=true}
+  if(smoved&&!lpFired){rtrack.style.transition='none';rtrack.style.transform=`translateX(${sdx}px)`}});
+function endSwipe(){clearTimeout(lpT);if(!sdrag)return;sdrag=false;if(!smoved)return;swiped=true;setTimeout(()=>swiped=false,80);const v=Math.abs(sdx)/(Date.now()-st0+1);
+  if(Math.abs(sdx)>Math.min(90,innerWidth*.15)||v>.5)turn(sdx>0?1:-1);else{rtrack.style.transition='transform .2s';rtrack.style.transform='translateX(0)'}}
 rstage.addEventListener('pointerup',endSwipe);rstage.addEventListener('pointercancel',endSwipe);
+rstage.addEventListener('contextmenu',e=>e.preventDefault());
 document.addEventListener('keydown',e=>{if(!$('#v-tilawa').classList.contains('on')||/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName))return;if(e.key==='ArrowLeft')turn(1);if(e.key==='ArrowRight')turn(-1)});
 function showBars(on){const v=$('#v-tilawa');v.classList.toggle('rbars-off',!on);clearTimeout(T.timer);if(on)T.timer=setTimeout(()=>{if(!$('#sheet').classList.contains('on'))v.classList.add('rbars-off')},5000)}
 let bubT=null;
 function bubble(html,ms){const b=$('#rbubble');b.innerHTML=html;b.classList.add('on');clearTimeout(bubT);bubT=setTimeout(()=>b.classList.remove('on'),ms||7000)}
-rstage.addEventListener('click',async e=>{if(swiped)return;const w=e.target.closest('.mw');
-  if(!w){$('#rbubble').classList.remove('on');$('#ract').classList.remove('on');showBars($('#v-tilawa').classList.contains('rbars-off'));return}
+rstage.addEventListener('click',async e=>{if(swiped||lpFired)return;const w=e.target.closest('.mw');
+  if(!w){$('#rbubble').classList.remove('on');$('#ract').classList.remove('on');hlAyah(null,rtrack);st.hl=null;showBars($('#v-tilawa').classList.contains('rbars-off'));return}
   const[s,a,i]=w.dataset.loc.split(':').map(Number);const k=s+':'+a;
   if(T.memo&&!T.rev.has(k)){T.rev.add(k);markRev(k);return}
-  hlAyah(k,rtrack);st.hl=k;
-  showAct(k);
-  if(e.target.closest('.mk')){$('#rbubble').classList.remove('on');return}
+  if(e.target.closest('.mk'))return;   // لا شيء عند علامة الآية؛ التحديد بالضغط المطوّل فقط
+  $('#ract').classList.remove('on');
   const x=await wordMeaning(s,a,i);
   if(x)bubble(`<b class="qq" style="color:var(--green)">${esc(x.w)}</b>: ${esc(x.m)} <span class="small muted">— السراج</span>`);else bubble('<span class="muted small">لا يوجد في السراج معنى مسجَّل لهذه الكلمة.</span>',2200)});
 function showAct(k){const[s,a]=k.split(':');const el=$('#ract');
@@ -779,9 +797,14 @@ async function renderPage(){st.page=Math.max(1,Math.min(604,+st.page||1));const 
   const box=$('#mpage');const ok=await buildPage(p,box,{fit:false});if(tok!==mTok||!ok)return;
   $('#msurah').value='';$('#mmeaning').classList.remove('on');if(st.hl)hlAyah(st.hl,box);
   if(p<604){pageFont(p+1);pageJSON(p+1).catch(()=>0)}if(p>1)pageFont(p-1)}
-$('#mpage').addEventListener('click',async e=>{const w=e.target.closest('.mw');if(!w)return;const[s,a,i]=w.dataset.loc.split(':').map(Number);const k=s+':'+a;st.hl=k;hlAyah(k,$('#mpage'));
-  if(e.target.closest('.mk')){$('#mmeaning').classList.remove('on');return openAyahSheet(k,'tafsir')}
-  const x=await wordMeaning(s,a,i);const m=$('#mmeaning');m.innerHTML=x?`<b>${esc(x.w)}</b>: ${esc(x.m)} <span class="small muted">— السراج</span>`:'<span class="muted small">لا يوجد في السراج معنى مسجَّل لهذه الكلمة. (اضغط على علامة الآية لقائمة التفسير.)</span>';m.classList.add('on')});
+let mLP=false,mLT=null;
+function mSelect(w){const[s,a]=w.dataset.loc.split(':');const k=s+':'+a;st.hl=k;hlAyah(k,$('#mpage'));$('#mmeaning').classList.remove('on');openAyahSheet(k,'tafsir')}
+$('#mpage').addEventListener('pointerdown',e=>{mLP=false;clearTimeout(mLT);const w=e.target.closest('.mw');if(w)mLT=setTimeout(()=>{mLP=true;try{navigator.vibrate&&navigator.vibrate(15)}catch(_){}mSelect(w)},480)});
+['pointermove','pointerup','pointercancel'].forEach(t=>$('#mpage').addEventListener(t,e=>{if(t!=='pointermove'||Math.abs(e.movementX)+Math.abs(e.movementY)>2)clearTimeout(mLT)}));
+$('#mpage').addEventListener('contextmenu',e=>e.preventDefault());
+$('#mpage').addEventListener('click',async e=>{if(mLP){mLP=false;return}const w=e.target.closest('.mw');if(!w)return;const[s,a,i]=w.dataset.loc.split(':').map(Number);
+  if(e.target.closest('.mk'))return mSelect(w);
+  const x=await wordMeaning(s,a,i);const m=$('#mmeaning');m.innerHTML=x?`<b>${esc(x.w)}</b>: ${esc(x.m)} <span class="small muted">— السراج</span>`:'<span class="muted small">لا يوجد في السراج معنى مسجَّل لهذه الكلمة.</span>';m.classList.add('on')});
 let mx=0,my=0;$('#mpage').addEventListener('pointerdown',e=>{mx=e.clientX;my=e.clientY});
 $('#mpage').addEventListener('pointerup',e=>{const dx=e.clientX-mx,dy=e.clientY-my;if(Math.abs(dx)>70&&Math.abs(dx)>Math.abs(dy)*1.6)pageStep(dx>0?1:-1)});
 
