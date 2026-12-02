@@ -246,6 +246,19 @@ body.tilawa header.top{display:none}body.tilawa main{padding:0;max-width:none}bo
 .rbar button.on{background:#fff;color:var(--hdr)}
 .rbar input[type=range]{flex:1;min-height:30px;padding:0;border:0;background:transparent;accent-color:#fff;direction:rtl}
 .rbar .pn{font:700 14px "TLKufi";min-width:46px;text-align:center}
+#rtop button{border:0;background:transparent;width:42px;height:42px;min-width:42px;min-height:42px;padding:0;font-size:20px;line-height:1;display:flex;align-items:center;justify-content:center;border-radius:10px}
+#rtop button.on{background:#fff;color:var(--hdr)}
+#rBack,#rSearch{border:0}
+/* مقدمة السورة: أزرار منسدلة */
+.sintro{margin-bottom:10px}
+.sintro:empty{display:none;margin:0}
+.sintro .sirow{border:1px solid var(--line);border-radius:10px;overflow:hidden;margin-bottom:6px}
+.sintro .sibtn{width:100%;display:flex;align-items:center;justify-content:space-between;gap:8px;background:light-dark(#f3efe4,#232923);color:var(--ink);border:0;padding:10px 14px;font:700 15px "TLKufi";text-align:start;cursor:pointer}
+.sintro .sibtn .sv{transition:transform .18s;font-size:13px;color:var(--mute)}
+.sintro .sirow.on .sibtn{color:var(--green)}
+.sintro .sirow.on .sibtn .sv{transform:rotate(180deg)}
+.sintro .sibody{display:none;padding:12px 14px;font:18px/1.9 var(--tf);color:var(--ink);border-top:1px solid var(--line);background:var(--paper)}
+.sintro .sirow.on .sibody{display:block}
 .rbubble,.ract{position:absolute;inset-inline:0;margin:auto;width:min(94vw,560px);z-index:6;display:none}
 .rbubble,.meaning{background:var(--paper);border:2px solid var(--gold);border-radius:16px;padding:16px 18px;font:20px/1.9 var(--tf);color:var(--ink);text-align:center;box-shadow:0 10px 34px rgba(0,0,0,.35)}
 .rbubble{top:50%;bottom:auto;transform:translateY(-50%)}
@@ -364,6 +377,7 @@ body.tilawa header.top{display:none}body.tilawa main{padding:0;max-width:none}bo
       <button class="btn" id="fsDown" aria-label="تصغير الخط" title="تصغير الخط"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 19l5-13 5 13M5.3 14.5h6.4"/><path d="M16.5 8h5"/></svg></button>
       <button class="btn" id="fsUp" aria-label="تكبير الخط" title="تكبير الخط"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 19l5-13 5 13M5.3 14.5h6.4"/><path d="M16.5 8h5M19 5.5v5"/></svg></button>
     </div>
+    <div class="sintro" id="sintro"></div>
     <div class="ayahtext" id="atext"></div>
     <div class="meaning" id="ameaning"></div>
     <div class="ayahbar" style="margin-top:10px">
@@ -410,10 +424,10 @@ body.tilawa header.top{display:none}body.tilawa main{padding:0;max-width:none}bo
 
 <section class="view" id="v-tilawa" aria-label="مصحف التلاوة">
   <div class="rstage" id="rstage"><div class="rtrack" id="rtrack"></div></div>
-  <div class="rbar top" id="rtop"><button id="rExit" aria-label="خروج">✕</button><div class="ttl" id="rttl"></div><div class="rmodes" id="rmodes"><button data-m="khatma">ختمة</button><button data-m="hifz">حفظ</button><button data-m="tilawa">تلاوة</button><button data-m="tafsir">تفسير</button></div><button id="rPanel" aria-label="اللوحة">☰</button><button id="rSet" aria-label="الإعدادات">⚙</button></div>
+  <div class="rbar top" id="rtop"><button id="rExit" aria-label="خروج" title="خروج">✕</button><div class="ttl" id="rttl"></div><div class="rmodes" id="rmodes"><button data-m="tilawa" aria-label="تلاوة" title="تلاوة">📖</button><button data-m="tafsir" aria-label="تفسير" title="تفسير">💡</button></div><button id="rPanel" aria-label="اللوحة" title="اللوحة">☰</button><button id="rSet" aria-label="الإعدادات" title="الإعدادات">⚙</button></div>
   <div class="rbubble" id="rbubble"></div>
   <div class="ract" id="ract"></div>
-  <div class="rbar bot" id="rbot"><button id="rBack" aria-label="رجوع إلى الموضع السابق">↩ رجوع</button><span class="pn" id="rpn"></span><span class="rkh" id="rkh"></span><input type="range" id="rslider" min="1" max="604" step="1" value="1" aria-label="الصفحة"><button id="rSearch" aria-label="بحث">🔍</button></div>
+  <div class="rbar bot" id="rbot"><button id="rBack" aria-label="رجوع إلى الموضع السابق" title="رجوع إلى الموضع السابق">↩</button><span class="pn" id="rpn"></span><span class="rkh" id="rkh"></span><input type="range" id="rslider" min="1" max="604" step="1" value="1" aria-label="الصفحة"><button id="rSearch" aria-label="بحث" title="بحث">🔍</button></div>
 </section>
 <div id="panel"><div class="scrim" data-x></div><div class="drawer"><div class="ptabs" id="ptabs"></div><div id="pbody"></div></div></div>
 <div class="sheet" id="sheet"><div class="sb" id="sheetbox"></div></div>
@@ -621,7 +635,18 @@ $('#toMushaf').onclick=()=>{st.page=Q.page[`${st.s}:${st.a}`];st.hl=`${st.s}:${s
 $('#openNb').onclick=()=>{st.nbk=`${st.s}:${st.a}`;show('nb')};
 const OPEN=new Set(['1basm']);
 let D=null;
+let INTRO=null;async function introOf(s){if(!INTRO){try{INTRO=await getJSON('data/surah-intro.json')}catch(e){INTRO={}}}return INTRO[s]||null}
+const SICATS=[['virtues','فضائل السورة وخصائصها'],['names','أسماء السورة'],['makki_madani','بيان المكي والمدني'],['maqasid','مقاصد السورة'],['subjects','موضوعات السورة']];
+const siOpen=new Set();
+async function renderSintro(s,a){const el=$('#sintro');if(!el)return;if(a!==1){el.innerHTML='';return}
+  const info=await introOf(s);if(+st.s!==+s||+st.a!==+a)return;
+  if(!info){el.innerHTML='';return}
+  el.innerHTML=SICATS.filter(([k])=>info[k]).map(([k,l])=>{const kk=s+':'+k;
+    return `<div class="sirow${siOpen.has(kk)?' on':''}" data-k="${kk}"><button class="sibtn" type="button">${esc(l)}<span class="sv">▾</span></button><div class="sibody">${fmt(info[k])}</div></div>`}).join('')}
+$('#sintro').addEventListener('click',e=>{const b=e.target.closest('.sibtn');if(!b)return;const row=b.closest('.sirow');const kk=row.dataset.k;
+  if(siOpen.has(kk)){siOpen.delete(kk);row.classList.remove('on')}else{siOpen.add(kk);row.classList.add('on')}});
 async function renderAyah(){D=await surah(st.s);if(!D.siraj)D.siraj=await sirajOf(st.s);const a=st.a;
+  renderSintro(st.s,a);
   $('#aref').textContent=`سورة ${D.name} — الآية ${toAr(a)} من ${toAr(D.n)}`;
   const words=D.ayahs[a-1].split(' ');const sir=D.siraj.filter(x=>x.a===a&&x.pos);const map={};sir.forEach((x,i)=>{for(let k=x.pos[0];k<=x.pos[1];k++)map[k]=i});
   const tm0=tokMap(`${st.s}:${a}`);const plain=words.map((w,i)=>{const n=LETTER.test(w)?tm0[i]:null;const mi=n!=null?map[n]:null;return `<span class="w${mi!=null?' has':''}" data-i="${mi??''}">${esc(w)}</span>`}).join(' ')+` <span class="num">﴿${toAr(a)}﴾</span>`;
@@ -777,6 +802,7 @@ function navBack(){const p=navHist.pop();if(!p)return toast('لا يوجد مو�
 function jumpKey(k,o){const p=Q.page[k];if(!p)return;setPage(p,Object.assign({hl:/:1$/.test(k)?null:k},o))}
 
 /* ---------- recitation mushaf (full screen) ---------- */
+if(st.tmode==='khatma'||st.tmode==='hifz')st.tmode='tilawa';
 const T={mode:st.tmode||'tilawa',tok:0,memo:false,rev:new Set(),busy:false,timer:null,nb:null};
 const tafWide=()=>innerWidth>=900&&innerWidth>innerHeight;
 const twoUp=()=>tafWide()&&T.mode!=='tafsir';
@@ -1161,7 +1187,7 @@ async function openSettings(){let F=null;try{F=await getJSON('files.json')}catch
 /* ---------- start ---------- */
 (async()=>{try{Q=await getJSON('data/quran.json',n=>{$('#lp').textContent=toAr((n/1048576).toFixed(1))+' م.ب'});}catch(e){$('#loading').textContent='تعذّر تحميل البيانات.';return}
   $('#loading').remove();applyTheme();wake();fillSurahSelects();setMode(st.mode||'ref');$('#ssurah').value=st.s;
-  cloudInit();setCloud();ghSync();const v=(location.hash||'').slice(1);show(['search','read','tilawa','mushaf','nb'].includes(v)?v:'search');
+  cloudInit();setCloud();ghSync();const v=(location.hash||'').slice(1);show(['search','read','tilawa','mushaf','nb'].includes(v)?v:'tilawa');
   if('serviceWorker' in navigator&&location.protocol==='https:'&&!/claude/.test(location.hostname)){try{navigator.serviceWorker.register('sw.js')}catch(e){}}qg()})();
 }
 </script>
