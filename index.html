@@ -209,6 +209,8 @@ body.tilawa.tafopen:not(.taf-wide) .rbar.bot{display:none}
 body.tilawa.tafopen:not(.taf-wide) #v-read{padding-top:12px;padding-bottom:20px}
 .mode-tafsir .mw.hl{background:light-dark(#cfe8d3,#27412f);box-shadow:0 0 0 2px light-dark(#cfe8d3,#27412f)}
 .mode-tilawa .mw,.mode-khatma .mw,.mode-hifz .mw{cursor:default}
+.mhead .sn.svg{display:flex;align-items:center;justify-content:center;height:84%;color:#1b211e}
+.mhead .snsvg{height:100%;width:auto;max-width:62%}
 .mhead .sn.txt{font:1.2em/1 'TLAmiriQuran','Amiri Quran',serif;font-weight:700;color:#1b211e;white-space:nowrap;direction:rtl;unicode-bidi:isolate}
 .mpage.fit{width:100%;height:100%;border:0;outline:0;border-radius:0;box-shadow:none;padding:16px 14px 0;display:flex;flex-direction:column;justify-content:center;background:transparent}
 .mpage.fit .mtop{position:absolute;inset:0 14px auto;border:0;padding:8px 2px 0;margin:0}
@@ -705,7 +707,9 @@ const loadedFonts={};
 async function pageFont(p){const f=`QPC2_p${pad(p)}`;if(loadedFonts[f]===1)return f;if(!loadedFonts[f])loadedFonts[f]=(async()=>{try{const ff=new FontFace(f,`url(fonts/p${pad(p)}.woff2)`);await ff.load();document.fonts.add(ff);loadedFonts[f]=1;return f}catch(e){delete loadedFonts[f];return null}})();return loadedFonts[f]}
 const LAP=matchMedia('(hover:hover) and (pointer:fine)').matches;document.documentElement.classList.toggle('lap',LAP);
 let bsmP=null;async function lapBasmala(){if(!bsmP)bsmP=(async()=>{try{const[pg1,f1]=await Promise.all([pageJSON(1),pageFont(1)]);if(!f1)return null;const ws=pg1.lines.filter(l=>l.type==='text').flatMap(l=>l.words).filter(w=>/^1:1:[1-4]$/.test(w.location));if(ws.length<4)return null;return{f:f1,t:ws.map(w=>{const q=w.qpcV2.split(' ');if(q.length>1&&/[٠-٩\d]/.test(w.word))q.pop();return q.join(' ')}).join(' ')}}catch(e){return null}})();return bsmP}
-let sfOK=null;async function surahFont(){if(sfOK===null){try{await Promise.race([document.fonts.load('40px SurahName','001'),new Promise(r=>setTimeout(r,4000))]);sfOK=document.fonts.check('40px SurahName')}catch(e){sfOK=false}}return sfOK}
+let SN=null;async function surahFont(){if(!SN){try{SN=await getJSON('data/surah-names.json')}catch(e){SN=false}}return !!SN}
+function snSvg(n){const g=SN[n];if(!g)return '';const w=g[3]-g[1],h=g[4]-g[2];return `<svg class="snsvg" viewBox="${g[1]} ${g[2]} ${w} ${h}" preserveAspectRatio="xMidYMid meet"><path d="${g[5]}" fill="currentColor"/></svg>`}
+let sfOK=null;async function surahFontOld(){if(sfOK===null){try{await Promise.race([document.fonts.load('40px SurahName','001'),new Promise(r=>setTimeout(r,4000))]);sfOK=document.fonts.check('40px SurahName')}catch(e){sfOK=false}}return sfOK}
 let bsml=null;async function bsmlFont(){if(!bsml){try{bsml=new FontFace('QPC2BSML','url(fonts/bsml.ttf)');await bsml.load();document.fonts.add(bsml)}catch(e){bsml=null;return false}}return true}
 const PG={};async function pageJSON(p){if(!PG[p]){PG[p]=getJSON(`mushaf/p${pad(p)}.json`).catch(e=>{delete PG[p];throw e});}return PG[p]}
 const SIR={};async function sirajOf(s){s=+s;if(!SIR[s]){try{SIR[s]=await getJSON('data/m/'+pad(s)+'.json')}catch(e){return[]}}return SIR[s]}
@@ -733,7 +737,7 @@ async function buildPage(p,box,o){o=o||{};let pg,f;
   const top=`<div class="mtop"><span>${ss.slice(0,1).map(x=>'سورة '+esc(sname(x))).join(' • ')}</span><span>الجزء ${toAr(juzOf(fs0,fa0))}</span></div>`+(dv.length?`<div class="dvtags">${dv.map(i=>`<i class="c${i}" title="${esc(U.div.names[i-1])}"></i>`).join('')}</div>`:'');
   const hk=k=>U.hl[k]?' hc'+U.hl[k]:'';
   const bm=LAP?await lapBasmala():null;
-  const body=pg.lines.map(l=>{if(l.type==='surah-header'){const sn=parseInt(String(l.surah||'').replace(/\D/g,''))||0;return sf?`<div class="mhead"><span class="sn">${String(sn).padStart(3,'0')}</span></div>`:`<div class="mhead"><span class="sn txt">سورة ${esc(sname(sn))}</span></div>`}
+  const body=pg.lines.map(l=>{if(l.type==='surah-header'){const sn=parseInt(String(l.surah||'').replace(/\D/g,''))||0;return sf?`<div class="mhead"><span class="sn svg">${snSvg(sn)}</span></div>`:`<div class="mhead"><span class="sn txt">سورة ${esc(sname(sn))}</span></div>`}
     if(l.type==='basmala'&&LAP&&bm)return `<div class="mbas lapb" style="font-family:'${bm.f}'">${esc(bm.t)}</div>`;
     if(l.type==='basmala')return bsml?`<div class="mbas" style="font-family:QPC2BSML">${esc(l.qpcV2||'')}</div>`:`<div class="mbas" style="font-family:'TLAmiriQuran','Amiri Quran'">بِسْمِ ٱللَّهِ ٱلرَّحْمَـٰنِ ٱلرَّحِيمِ</div>`;
     const cen=p<3;
@@ -805,6 +809,7 @@ let bubT=null;$('#rbubble').addEventListener('click',()=>$('#rbubble').classList
 function bubble(html,ms){const b=$('#rbubble');b.innerHTML=html;b.classList.add('on');clearTimeout(bubT);bubT=setTimeout(()=>b.classList.remove('on'),ms||7000)}
 rstage.addEventListener('click',async e=>{if(swiped||lpFired)return;const w=e.target.closest('.mw');
   const m=T.mode,isMk=!!e.target.closest('.mk');
+  if(m==='tafsir'&&document.body.classList.contains('tafopen')){closeTaf();return}
   if(w){const[s,a,i]=w.dataset.loc.split(':').map(Number);const k=s+':'+a;
     if(m==='hifz'&&!T.rev.has(k)){T.rev.add(k);markRev(k);return}
     if(m==='tafsir'&&isMk)return openTaf(k);
@@ -835,7 +840,7 @@ let _rd=null;function dock(on){const r=$('#v-read');if(on){if(!_rd)_rd=r.nextEle
 function openTaf(k){const[s,a]=k.split(':').map(Number);if(!avail(s)){toast('التفسير لهذه السورة غير محمّل');return}
   const wasOpen=document.body.classList.contains('tafopen');st.s=s;st.a=a;st.hl=k;save();hlAyah(k,rtrack);
   dock(true);document.body.classList.add('tafopen');document.body.classList.toggle('taf-wide',tafWide());$('#v-read').classList.add('on');renderAyah();$('#v-read').scrollTop=0;showBars(true)}
-function closeTaf(q){document.body.classList.remove('tafopen');$('#v-read').classList.remove('on');dock(false);if(!q){hlAyah(null,rtrack);st.hl=null}}
+function closeTaf(q){document.body.classList.remove('tafopen');$('#rbubble').classList.remove('on');$('#v-read').classList.remove('on');dock(false);if(!q){hlAyah(null,rtrack);st.hl=null}}
 $('#tafX').onclick=()=>closeTaf();
 function syncTaf(){if(!document.body.classList.contains('tafopen'))return;const k=`${st.s}:${st.a}`,p=Q.page[k];st.hl=k;if(p&&p!==st.page&&!(spread(st.page).includes(p)))setPage(p,{hl:k,push:false});else hlAyah(k,rtrack)}
 $('#rslider').addEventListener('input',e=>{$('#rpn').textContent=toAr(e.target.value)});
