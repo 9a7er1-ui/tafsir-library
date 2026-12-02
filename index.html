@@ -178,7 +178,7 @@ textarea{width:100%;min-height:160px;font:18px/1.9 "TLAmiri","Amiri",serif;resiz
 .mpage.fit.scroll{overflow-y:auto;overflow-x:hidden;justify-content:flex-start;padding:60px 14px 90px;touch-action:pan-y}
 .mpage.fit.scroll .mtop{position:static;margin:0 0 6px}.mpage.fit.scroll .mfoot{position:static;margin-top:10px}
 .mpage.fit .mlines{margin-inline:auto}
-.mhead .sn.txt{font:700 1em/1.4 'TLKufi',sans-serif}
+.mhead .sn.txt{font:1.2em/1 'TLAmiriQuran','Amiri Quran',serif;font-weight:700;color:#1b211e;white-space:nowrap;direction:rtl;unicode-bidi:isolate}
 .mpage.fit{width:100%;height:100%;border:0;outline:0;border-radius:0;box-shadow:none;padding:16px 14px 0;display:flex;flex-direction:column;justify-content:center;background:transparent}
 .mpage.fit .mtop{position:absolute;inset:0 14px auto;border:0;padding:8px 2px 0;margin:0}
 .mpage.fit .mfoot{position:absolute;inset:auto 0 6px;border:0;margin:0;padding:0}
@@ -643,7 +643,7 @@ async function buildPage(p,box,o){o=o||{};let pg,f;
   const dv=dvOnPage(p);
   const top=`<div class="mtop"><span>${ss.map(x=>'سورة '+esc(sname(x))).join(' • ')}</span><span>الجزء ${toAr(juzOf(fs0,fa0))}</span></div>`+(dv.length?`<div class="dvtags">${dv.map(i=>`<i class="c${i}" title="${esc(U.div.names[i-1])}"></i>`).join('')}</div>`:'');
   const hk=k=>U.hl[k]?' hc'+U.hl[k]:'';
-  const body=pg.lines.map(l=>{if(l.type==='surah-header'){const sn=parseInt(String(l.surah||'').replace(/\D/g,''))||0;return `<div class="mhead">${sf?`<span class="sn" dir="ltr">${esc(l.surah||pad(0))}</span>`:`<span class="sn txt">سورة ${esc(sname(sn))}</span>`}</div>`}
+  const body=pg.lines.map(l=>{if(l.type==='surah-header'){const sn=parseInt(String(l.surah||'').replace(/\D/g,''))||0;return `<div class="mhead"><span class="sn txt">سورة ${esc(sname(sn))}</span></div>`}
     if(l.type==='basmala')return bsml?`<div class="mbas" style="font-family:QPC2BSML">${esc(l.qpcV2||'')}</div>`:`<div class="mbas" style="font-family:'TLAmiriQuran','Amiri Quran'">بِسْمِ ٱللَّهِ ٱلرَّحْمَـٰنِ ٱلرَّحِيمِ</div>`;
     const cen=p<3;
     return `<div class="mline${cen?' center':''}" style="font-family:${f?`'${f}'`:"'TLAmiriQuran','Amiri Quran',serif;gap:.22em"}">`+l.words.map(w=>{const[s,a]=w.location.split(':');const k=s+':'+a;let txt,mk='';
@@ -730,7 +730,14 @@ $('#rMemo').onclick=()=>{T.memo=!T.memo;T.rev.clear();rtrack.querySelectorAll('.
 $('#rslider').addEventListener('input',e=>{$('#rpn').textContent=toAr(e.target.value)});
 $('#rslider').addEventListener('change',e=>setPage(+e.target.value));
 $('#rSearch').onclick=()=>openReaderSearch();
-window.addEventListener('resize',()=>{if($('#v-tilawa').classList.contains('on')&&!T.busy)renderTilawa();if($('#v-mushaf').classList.contains('on'))renderPage()});
+let rsT=null,rsSz='';
+function relayout(){clearTimeout(rsT);rsT=setTimeout(async()=>{
+  if($('#v-tilawa').classList.contains('on')){if(T.busy){relayout();return}const sz=rstage.clientWidth+'x'+rstage.clientHeight+(twoUp()?'2':'1');if(sz===rsSz)return;rsSz=sz;await renderTilawa();
+    // الدوران في iOS قد يُبلغ بالمقاس قبل استقرار التخطيط: نعيد القياس بعد قليل
+    setTimeout(()=>{const z=rstage.clientWidth+'x'+rstage.clientHeight+(twoUp()?'2':'1');if(z!==rsSz&&!T.busy){rsSz=z;renderTilawa()}},400)}
+  if($('#v-mushaf').classList.contains('on'))renderPage()},250)}
+window.addEventListener('resize',relayout);window.addEventListener('orientationchange',relayout);
+if(window.ResizeObserver)new ResizeObserver(relayout).observe(rstage);
 
 /* ---------- ayah actions: sheet ---------- */
 function sheet(html){$('#sheetbox').innerHTML=html;$('#sheet').classList.add('on')}
