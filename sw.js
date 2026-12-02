@@ -1,12 +1,12 @@
 // مكتبة التفسير — العمل بدون إنترنت
-const SHELL='tafsir-shell-v2', DATA='tafsir-data';
-const CORE=['./','index.html','manifest.json','icon.png','img/surah-frame.svg','data/quran.json','data/qpc.json',
+const SHELL='tafsir-shell-v3', DATA='tafsir-data-v2';
+const CORE=['./','index.html','manifest.json','icon.png','img/surah-frame.svg','data/quran.json','data/qpc.json','data/siraj.json','data/meta.json',
  'fonts/amiri-arabic-400-normal.woff2','fonts/amiri-arabic-700-normal.woff2','fonts/amiri-quran-arabic-400-normal.woff2',
  'fonts/noto-kufi-arabic-arabic-400-normal.woff2','fonts/noto-kufi-arabic-arabic-700-normal.woff2','fonts/surahs.ttf','fonts/bsml.ttf','files.json'];
 self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(SHELL).then(c=>c.addAll(CORE)).catch(()=>{}))});
-self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k.startsWith('tafsir-shell')&&k!==SHELL).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
+self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>(k.startsWith('tafsir-shell')&&k!==SHELL)||(k.startsWith('tafsir-data')&&k!==DATA)).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',e=>{const r=e.request;if(r.method!=='GET')return;const u=new URL(r.url);if(u.origin!==location.origin)return;
-  const shell=r.mode==='navigate'||/\/(index\.html|sw\.js|manifest\.json|files\.json)?$/.test(u.pathname)||u.pathname.endsWith('/data/quran.json')||u.pathname.endsWith('/data/qpc.json');
+  const shell=r.mode==='navigate'||/\/(index\.html|sw\.js|manifest\.json|files\.json)?$/.test(u.pathname)||/\/data\/(quran|qpc|siraj|meta)\.json$/.test(u.pathname);
   if(shell){ // الشبكة أولًا ليصلك آخر تحديث، ثم المحفوظ
     e.respondWith(fetch(r).then(res=>{if(res.ok){const cp=res.clone();caches.open(SHELL).then(c=>c.put(r.mode==='navigate'?'index.html':r,cp))}return res})
       .catch(()=>caches.match(r,{ignoreSearch:true}).then(h=>h||caches.match('index.html'))));return}
