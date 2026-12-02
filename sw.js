@@ -1,5 +1,5 @@
 // مكتبة التفسير — العمل بدون إنترنت
-const SHELL='tafsir-shell-v10', DATA='tafsir-data-v6';
+const SHELL='tafsir-shell-v11', DATA='tafsir-data-v6';
 const CORE=['./','index.html','manifest.json','icon.png','img/surah-frame.webp','data/quran.json','data/qpc.json','data/meta.json',
  'fonts/amiri-arabic-400-normal.woff2','fonts/amiri-arabic-700-normal.woff2','fonts/amiri-quran-arabic-400-normal.woff2',
  'fonts/noto-kufi-arabic-arabic-400-normal.woff2','fonts/noto-kufi-arabic-arabic-700-normal.woff2','fonts/surahs.ttf','fonts/bsml.ttf','files.json'];

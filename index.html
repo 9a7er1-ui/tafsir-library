@@ -11,6 +11,7 @@
 @font-face{font-family:"TLAmiri";src:url(fonts/amiri-arabic-400-normal.woff2) format("woff2");font-weight:400;font-display:swap}
 @font-face{font-family:"TLAmiri";src:url(fonts/amiri-arabic-700-normal.woff2) format("woff2");font-weight:700;font-display:swap}
 @font-face{font-family:"TLAmiriQuran";src:url(fonts/amiri-quran-arabic-400-normal.woff2) format("woff2");font-display:swap}
+@font-face{font-family:"TLAmiri";src:local("Segoe UI"),local("Arial"),local("Helvetica Neue"),local("Helvetica"),local("Noto Sans"),local("DejaVu Sans"),local("Liberation Sans");unicode-range:U+0028-0029,U+005B,U+005D,U+007B,U+007D;font-weight:400 700}
 @font-face{font-family:"TLKufi";src:url(fonts/noto-kufi-arabic-arabic-400-normal.woff2) format("woff2");font-weight:400 500;font-display:swap}
 @font-face{font-family:"TLKufi";src:url(fonts/noto-kufi-arabic-arabic-700-normal.woff2) format("woff2");font-weight:600 800;font-display:swap}
 @font-face{font-family:"SurahName";src:url(fonts/surahs.ttf) format("truetype");font-display:block}
@@ -178,6 +179,14 @@ textarea{width:100%;min-height:160px;font:18px/1.9 "TLAmiri","Amiri",serif;resiz
 .mpage.fit.scroll{overflow-y:auto;overflow-x:hidden;justify-content:flex-start;padding:60px 14px 90px;touch-action:pan-y}
 .mpage.fit.scroll .mtop{position:static;margin:0 0 6px}.mpage.fit.scroll .mfoot{position:static;margin-top:10px}
 .mpage.fit .mlines{margin-inline:auto}
+html.lap .mpage.fit .mtop{left:0;right:0;width:var(--lw,100%);max-width:100%;margin-inline:auto;inset-inline:0}
+html.lap .mpage.fit.scroll .mtop{position:static;margin:0 auto 6px}
+html.lap .mhead{height:calc(var(--lh)*.9);margin:calc(var(--lh)*.14) 0}
+html.lap .mhead .sn{font-size:1.45em}
+html.lap .mbas.lapb{color:var(--gold);direction:rtl;font-size:1em}
+html.lap #prevA,html.lap #nextA{flex:0 0 56px!important}
+html.lap #prevA{margin-inline-end:-2px}
+.ve{font-family:'TLAmiriQuran','Amiri Quran',serif;color:var(--gold);font-size:1.15em;white-space:nowrap}
 .mhead .sn.txt{font:1.2em/1 'TLAmiriQuran','Amiri Quran',serif;font-weight:700;color:#1b211e;white-space:nowrap;direction:rtl;unicode-bidi:isolate}
 .mpage.fit{width:100%;height:100%;border:0;outline:0;border-radius:0;box-shadow:none;padding:16px 14px 0;display:flex;flex-direction:column;justify-content:center;background:transparent}
 .mpage.fit .mtop{position:absolute;inset:0 14px auto;border:0;padding:8px 2px 0;margin:0}
@@ -481,7 +490,8 @@ const avail=s=>Q.avail.includes(+s);
 const sname=s=>Q.names[s];
 
 /* text formatting: paragraphs + highlight quran quotes */
-function fmt(t){return String(t).split(/\n+/).filter(x=>x.trim()).map(p=>'<p>'+esc(p).replace(/(﴿[^﴾]*﴾|ﵟ[^ﵞ]*ﵞ|\{[^}]*\})/g,'<span class="qq">$1</span>')+'</p>').join('')}
+function veNum(q,x){return q.replace(/\s*\(\s*([٠-٩0-9]+)\s*\)/g,(m,n)=>{const v=+String(n).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d));if(x&&x.from&&(v<x.from||v>x.to))return m;return ' <span class="ve" aria-label="'+toAr(v)+'">\u06DD'+toAr(v)+'</span>'})}
+function fmt(t,x){return String(t).split(/\n+/).filter(y=>y.trim()).map(p=>'<p>'+esc(p).replace(/(﴿[^﴾]*﴾|ﵟ[^ﵞ]*ﵞ|\{[^}]*\})/g,(m)=>'<span class="qq">'+(m[0]==='﴿'?veNum(m,x):m)+'</span>')+'</p>').join('')}
 const seg=(arr,a)=>(arr||[]).find(x=>x.from<=a&&a<=x.to);
 const rng=(x)=>x.from===x.to?`الآية ${toAr(x.from)}`:`الآيات ${toAr(x.from)}–${toAr(x.to)}`;
 
@@ -587,7 +597,7 @@ function paneBody(k){const a=st.a;const L=LABEL[k];const none=`<div class="empty
       <div class="q qup" data-k="${r.to}" data-c='${JSON.stringify(markTok(r.so,r.do))}'>${marks(r.t,r.so,r.do)}</div><div class="small muted">الآية الحالية:</div><div class="q qup" data-k="${st.s}:${a}" data-c='${JSON.stringify(markTok(r.sm,r.dm))}'>${marks(D.ayahs[a-1],r.sm,r.dm)}</div></div>`}).join('')}
 function markTok(sh,df){const c={};(sh||[]).forEach(([p,q])=>{for(let i=p;i<=q;i++)c[i]='s'});(df||[]).forEach(([p,q])=>{for(let i=p;i<=q;i++)c[i]='d'});return c}
   if(!D.src[k]||!D.src[k].length)return title(L)+`<div class="empty">«${esc(L)}» لم يُحمَّل لهذه السورة بعد؛ يأتي في مرحلة لاحقة.</div>`;
-  const x=seg(D.src[k],a);if(!x)return title(L)+none;return title(L,x,k,x.t)+`<div class="txt" data-src="${k}" data-label="${esc(L)}">${fmt(x.t)}</div>`}
+  const x=seg(D.src[k],a);if(!x)return title(L)+none;return title(L,x,k,x.t)+`<div class="txt" data-src="${k}" data-label="${esc(L)}">${fmt(x.t,x)}</div>`}
 function marks(text,sh,df){const w=text.split(' ');const c=new Array(w.length).fill('');(sh||[]).forEach(([p,q])=>{for(let i=p;i<=q;i++)if(i>=1&&i<=w.length)c[i-1]='s'});(df||[]).forEach(([p,q])=>{for(let i=p;i<=q;i++)if(i>=1&&i<=w.length)c[i-1]='d'});
   return w.map((x,i)=>c[i]?`<span class="${c[i]}">${esc(x)}</span>`:esc(x)).join(' ')}
 
@@ -645,6 +655,8 @@ const JUZ=[[1,1],[2,142],[2,253],[3,93],[4,24],[4,148],[5,82],[6,111],[7,88],[8,
 const juzOf=(s,a)=>{let j=1;JUZ.forEach(([x,y],i)=>{if(s>x||(s===x&&a>=y))j=i+1});return j};
 const loadedFonts={};
 async function pageFont(p){const f=`QPC2_p${pad(p)}`;if(loadedFonts[f]===1)return f;if(!loadedFonts[f])loadedFonts[f]=(async()=>{try{const ff=new FontFace(f,`url(fonts/p${pad(p)}.woff2)`);await ff.load();document.fonts.add(ff);loadedFonts[f]=1;return f}catch(e){delete loadedFonts[f];return null}})();return loadedFonts[f]}
+const LAP=matchMedia('(hover:hover) and (pointer:fine)').matches;document.documentElement.classList.toggle('lap',LAP);
+let bsmP=null;async function lapBasmala(){if(!bsmP)bsmP=(async()=>{try{const[pg1,f1]=await Promise.all([pageJSON(1),pageFont(1)]);if(!f1)return null;const ws=pg1.lines.filter(l=>l.type==='text').flatMap(l=>l.words).filter(w=>/^1:1:[1-4]$/.test(w.location));if(ws.length<4)return null;return{f:f1,t:ws.map(w=>{const q=w.qpcV2.split(' ');if(q.length>1&&/[٠-٩\d]/.test(w.word))q.pop();return q.join(' ')}).join(' ')}}catch(e){return null}})();return bsmP}
 let sfOK=null;async function surahFont(){if(sfOK===null){try{await Promise.race([document.fonts.load('40px SurahName','001'),new Promise(r=>setTimeout(r,4000))]);sfOK=document.fonts.check('40px SurahName')}catch(e){sfOK=false}}return sfOK}
 let bsml=null;async function bsmlFont(){if(!bsml){try{bsml=new FontFace('QPC2BSML','url(fonts/bsml.ttf)');await bsml.load();document.fonts.add(bsml)}catch(e){bsml=null;return false}}return true}
 const PG={};async function pageJSON(p){if(!PG[p]){PG[p]=getJSON(`mushaf/p${pad(p)}.json`).catch(e=>{delete PG[p];throw e});}return PG[p]}
@@ -659,7 +671,10 @@ async function buildPage(p,box,o){o=o||{};let pg,f;
   let sf=true;try{[pg,f,,sf]=await Promise.all([pageJSON(p),pageFont(p),bsmlFont(),surahFont()])}catch(e){box.innerHTML='<p class="muted" style="text-align:center;padding:30px">هذه الصفحة غير محفوظة في الجهاز، ولا يوجد اتصال بالإنترنت.</p>';return false}
   let fs,lh;const nl=pg.lines.length;
   box.classList.remove('scroll');
-  if(o.fit){const W=box.clientWidth-28,H=box.clientHeight-62;const fsW=W/(p<3?13:16.2);lh=H/Math.max(15,nl);const fsH=lh/1.5;
+  if(o.fit&&LAP){const W=box.clientWidth-28,H=box.clientHeight-62;const fsW=W/(p<3?13:16.2);fs=Math.min(fsW,40);lh=fs*2.1;
+    if(lh*nl>H)box.classList.add('scroll');
+    box.style.setProperty('--lh',lh+'px');box.style.fontSize=fs+'px';box.dataset.lw=Math.min(W,fs*(p<3?13.4:16.6));box.style.setProperty('--lw',box.dataset.lw+'px')}
+  else if(o.fit){const W=box.clientWidth-28,H=box.clientHeight-62;const fsW=W/(p<3?13:16.2);lh=H/Math.max(15,nl);const fsH=lh/1.5;
     if(fsH<fsW*0.62&&box.clientHeight<520){fs=Math.min(fsW,34);lh=fs*1.9;box.classList.add('scroll')}   // هاتف أفقي: تمرير عمودي بخط مقروء
     else{fs=Math.min(fsW,fsH,46)}
     box.style.setProperty('--lh',lh+'px');box.style.fontSize=fs+'px';box.dataset.lw=Math.min(W,fs*(p<3?13.4:16.6))}
@@ -667,9 +682,11 @@ async function buildPage(p,box,o){o=o||{};let pg,f;
   const first=pg.lines.find(l=>l.type==='text');const[fs0,fa0]=first.words[0].location.split(':').map(Number);
   const ss=[...new Set(pg.lines.filter(l=>l.type==='text').flatMap(l=>l.words.map(w=>+w.location.split(':')[0])))];
   const dv=dvOnPage(p);
-  const top=`<div class="mtop"><span>${ss.map(x=>'سورة '+esc(sname(x))).join(' • ')}</span><span>الجزء ${toAr(juzOf(fs0,fa0))}</span></div>`+(dv.length?`<div class="dvtags">${dv.map(i=>`<i class="c${i}" title="${esc(U.div.names[i-1])}"></i>`).join('')}</div>`:'');
+  const top=`<div class="mtop"><span>${(LAP?ss.slice(0,1):ss).map(x=>'سورة '+esc(sname(x))).join(' • ')}</span><span>الجزء ${toAr(juzOf(fs0,fa0))}</span></div>`+(dv.length?`<div class="dvtags">${dv.map(i=>`<i class="c${i}" title="${esc(U.div.names[i-1])}"></i>`).join('')}</div>`:'');
   const hk=k=>U.hl[k]?' hc'+U.hl[k]:'';
-  const body=pg.lines.map(l=>{if(l.type==='surah-header'){const sn=parseInt(String(l.surah||'').replace(/\D/g,''))||0;return `<div class="mhead"><span class="sn txt">سورة ${esc(sname(sn))}</span></div>`}
+  const bm=LAP?await lapBasmala():null;
+  const body=pg.lines.map(l=>{if(l.type==='surah-header'){const sn=parseInt(String(l.surah||'').replace(/\D/g,''))||0;return LAP&&sf?`<div class="mhead"><span class="sn">${String(sn).padStart(3,'0')}</span></div>`:`<div class="mhead"><span class="sn txt">سورة ${esc(sname(sn))}</span></div>`}
+    if(l.type==='basmala'&&LAP&&bm)return `<div class="mbas lapb" style="font-family:'${bm.f}'">${esc(bm.t)}</div>`;
     if(l.type==='basmala')return bsml?`<div class="mbas" style="font-family:QPC2BSML">${esc(l.qpcV2||'')}</div>`:`<div class="mbas" style="font-family:'TLAmiriQuran','Amiri Quran'">بِسْمِ ٱللَّهِ ٱلرَّحْمَـٰنِ ٱلرَّحِيمِ</div>`;
     const cen=p<3;
     return `<div class="mline${cen?' center':''}" style="font-family:${f?`'${f}'`:"'TLAmiriQuran','Amiri Quran',serif;gap:.22em"}">`+l.words.map(w=>{const[s,a]=w.location.split(':');const k=s+':'+a;let txt,mk='';
@@ -689,7 +706,7 @@ const navHist=[];
 function pushHist(){const p=+st.page||1;if(navHist[navHist.length-1]!==p)navHist.push(p);if(navHist.length>40)navHist.shift()}
 function setPage(p,o){o=o||{};p=Math.max(1,Math.min(604,+p||1));if(o.push!==false&&p!==st.page)pushHist();st.page=p;st.hl=o.hl||null;save();if($('#v-tilawa').classList.contains('on'))renderTilawa();else if($('#v-mushaf').classList.contains('on'))renderPage();else{show(st.lastM||'tilawa')}}
 function navBack(){const p=navHist.pop();if(!p)return toast('لا يوجد موضع سابق للرجوع إليه');setPage(p,{push:false})}
-function jumpKey(k,o){const p=Q.page[k];if(!p)return;setPage(p,Object.assign({hl:k},o))}
+function jumpKey(k,o){const p=Q.page[k];if(!p)return;setPage(p,Object.assign({hl:(LAP&&/:1$/.test(k))?null:k},o))}
 
 /* ---------- recitation mushaf (full screen) ---------- */
 const T={tok:0,memo:false,rev:new Set(),busy:false,timer:null,nb:null};
