@@ -128,7 +128,6 @@ details.fold summary{cursor:pointer;font-weight:600;min-height:36px;display:flex
 .mline{display:flex;justify-content:space-between;align-items:center;white-space:nowrap;line-height:1.75;height:1.75em}
 .mline.center{justify-content:center;gap:.25em}
 .mline .mw{cursor:pointer;border-radius:4px}
-.mline .mw.hl{background:var(--gold2)}
 .mhead{display:flex;justify-content:center;align-items:center;height:var(--lh,1.75em);margin:0;background:url(img/surah-frame.webp) center/100% 100% no-repeat}
 .mhead .sn{font:1.75em/1 "SurahName";color:#1b211e;direction:ltr;unicode-bidi:isolate}
 .mbas{text-align:center;height:var(--lh,1.75em);line-height:var(--lh,1.75em)}
@@ -211,7 +210,6 @@ body.tilawa.tafopen.taf-wide .rstage{left:44vw}
 body.tilawa.tafopen:not(.taf-wide) .rstage{bottom:62vh}
 body.tilawa.tafopen:not(.taf-wide) .rbar.bot{display:none}
 body.tilawa.tafopen:not(.taf-wide) #v-read{padding-top:12px;padding-bottom:20px}
-.mode-tafsir .mw.hl{background:light-dark(#cfe8d3,#27412f);box-shadow:0 0 0 2px light-dark(#cfe8d3,#27412f)}
 .mode-tilawa .mw,.mode-khatma .mw,.mode-hifz .mw{cursor:default}
 .mhead .sn.svg{display:flex;align-items:center;justify-content:center;height:100%;color:#1b211e}
 .mhead .snsvg{height:100%;width:auto;max-width:75%}
@@ -220,7 +218,6 @@ body.tilawa.tafopen:not(.taf-wide) #v-read{padding-top:12px;padding-bottom:20px}
 .mpage.fit .mtop{position:absolute;inset:0 14px auto;border:0;padding:8px 2px 0;margin:0}
 .mpage.fit .mfoot{position:absolute;inset:auto 0 6px;border:0;margin:0;padding:0}
 .mpage.fit .mlines{display:flex;flex-direction:column;justify-content:center}
-.mw.hl{background:var(--gold2);box-shadow:inset 0 -2px 0 var(--gold)}
 .mw.hc1{background:rgba(255,214,10,.38)}.mw.hc2{background:rgba(52,199,89,.32)}.mw.hc3{background:rgba(10,132,255,.28)}.mw.hc4{background:rgba(255,45,85,.26)}
 .mk.dv1{box-shadow:0 0 0 .08em #d63a3a;background:rgba(214,58,58,.22)}.mk.dv2{box-shadow:0 0 0 .08em #1f8a4c;background:rgba(31,138,76,.22)}
 .mk.dv3{box-shadow:0 0 0 .08em #2a6fd1;background:rgba(42,111,209,.22)}.mk.dv4{box-shadow:0 0 0 .08em #c98a0a;background:rgba(201,138,10,.25)}
@@ -407,7 +404,10 @@ body.tafopen #tafX{align-items:center;justify-content:center;flex:1 1 0!importan
 .mpage.fit .mfoot{display:none}
 .mpage.fit .mtop{top:env(safe-area-inset-top);width:var(--lw,auto)}
 .mpage.fit .mtop span{overflow-wrap:anywhere}
-.passage .pa.cur,.mpage .mw.hl{background:light-dark(#e7f4e9,#263b2e);border:0;border-radius:8px;box-shadow:none}
+.passage .pa.cur{background:light-dark(#e7f4e9,#263b2e);border:0;border-radius:8px;box-shadow:none}
+.mline{position:relative;isolation:isolate}
+.mline.verse-selected::before{content:'';position:absolute;inset-block:0;left:var(--verse-left);right:var(--verse-right);background:light-dark(#e7f4e9,#263b2e);border-radius:8px;pointer-events:none;z-index:-1}
+.mpage .mw.hl{background:transparent;box-shadow:none}
 .passage .pa.cur{box-decoration-break:clone;-webkit-box-decoration-break:clone}
 .mk{cursor:pointer}
 </style>
@@ -1016,7 +1016,21 @@ async function buildPage(p,box,o){o=o||{};let pg,f;
   box.dataset.p=p;
   if(!f){box.style.fontSize=(fs*0.82)+'px';await document.fonts.ready;box.querySelectorAll('.mline').forEach(l=>{let k=1;while(l.scrollWidth>l.clientWidth+1&&k>0.6){k-=0.04;l.style.fontSize=k+'em'}})}
   return true}
-function hlAyah(k,root){(root||document).querySelectorAll('.mpage .mw').forEach(w=>w.classList.toggle('hl',!!k&&w.dataset.loc.startsWith(k+':')))}
+function hlAyah(k,root=document){
+  for(const line of root.querySelectorAll('.mpage .mline')){
+    const words=[...line.children];
+    const selected=k?words.filter(w=>w.dataset.loc?.startsWith(k+':')):[];
+    words.forEach(w=>w.classList.toggle('hl',selected.includes(w)));
+    line.classList.toggle('verse-selected',selected.length>0);
+    if(!selected.length)continue;
+    // A single background spans the selected words and the gaps between them.
+    const bounds=line.getBoundingClientRect();
+    const first=selected[0].getBoundingClientRect();
+    const last=selected.at(-1).getBoundingClientRect();
+    line.style.setProperty('--verse-left',Math.min(first.left,last.left)-bounds.left+'px');
+    line.style.setProperty('--verse-right',bounds.right-Math.max(first.right,last.right)+'px');
+  }
+}
 /* word meaning (from al-Siraj) */
 async function wordMeaning(s,a,i){const list=await sirajOf(s);return list.find(z=>z.a===a&&z.pos&&z.pos[0]<=i&&i<=z.pos[1])}
 /* history (back button) */
@@ -1061,7 +1075,7 @@ async function turn(dir){if(T.busy)return;const next=grp(dir>0?'next':'prev');if
   const cur=grp('cur'),other=grp(dir>0?'prev':'next');
   rtrack.style.transition='none';rtrack.style.transform='translateX(0)';
   if(other)other.remove();cur.dataset.s=dir>0?'prev':'next';next.dataset.s='cur';
-  pushHist();st.page=+next.dataset.p;st.hl=null;save();T.rev.clear();rtrack.querySelectorAll('.mw.rev,.mw.hl').forEach(w=>w.classList.remove('rev','hl'));
+  pushHist();st.page=+next.dataset.p;st.hl=null;save();T.rev.clear();rtrack.querySelectorAll('.mw.rev').forEach(w=>w.classList.remove('rev'));hlAyah(null,rtrack);
   titleUpdate();const tok=++T.tok;buildNeighbours(tok);T.busy=false}
 let sx=0,sy=0,sdx=0,sdrag=false,smoved=false,st0=0,swiped=false,lpT=null,lpFired=false;
 function longPress(word){
@@ -1128,7 +1142,7 @@ let _rd=null;function dock(on){const r=$('#v-read');if(on){if(!_rd)_rd=r.nextEle
 function openTaf(k){const[s,a]=k.split(':').map(Number);if(!avail(s)){toast('التفسير لهذه السورة غير محمّل');return}
   const wasOpen=document.body.classList.contains('tafopen');if(wasOpen)rememberRead();meaningRequest++;hideSelection();getSelection()?.removeAllRanges();if(!wasOpen||`${st.s}:${st.a}`!==k)$('#panes').replaceChildren();$('#rbubble').classList.remove('on');st.s=s;st.a=a;st.hl=k;save();hlAyah(k,rtrack);
   dock(true);document.body.classList.add('tafopen');document.body.classList.toggle('taf-wide',tafWide());$('#v-read').classList.add('on');renderAyah();$('#v-read').scrollTop=0}
-function closeTaf(q){rememberRead();if(T.mode==='tafsir')T.keepAt=Date.now();document.body.classList.remove('tafopen');$('#rbubble').classList.remove('on');$('#v-read').classList.remove('on');dock(false);if(!q){hlAyah(null,rtrack);st.hl=null}}
+function closeTaf(q){rememberRead();if(T.mode==='tafsir')T.keepAt=Date.now();document.body.classList.remove('tafopen');$('#rbubble').classList.remove('on');$('#v-read').classList.remove('on');dock(false);if(!q)st.hl=null;hlAyah(st.hl,rtrack)}
 $('#tafX').onclick=()=>{hideSelection();getSelection()?.removeAllRanges();closeTaf(true)};
 function syncTaf(){if(!document.body.classList.contains('tafopen'))return;const k=`${st.s}:${st.a}`,p=Q.page[k];st.hl=k;if(p&&p!==st.page&&!(spread(st.page).includes(p)))setPage(p,{hl:k,push:false});else hlAyah(k,rtrack)}
 $('#rslider').addEventListener('input',e=>{$('#rpn').textContent=toAr(e.target.value)});
