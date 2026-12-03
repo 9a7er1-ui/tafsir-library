@@ -197,7 +197,6 @@ html.lap #prevA{margin-inline-end:-2px}
 .passage{font:1.12em/2.2 'TLAmiriQuran','Amiri Quran',serif;padding:8px 14px;margin:8px 0;text-align:justify}
 .passage .pa.cur{background:light-dark(#bfe3c6,#2a4a33);border-radius:6px;padding:0 4px;box-shadow:0 0 0 1px light-dark(#2e7d32,#6fbf7c)}
 .passage .ve{font-size:.95em}
-.txt p.ayhl{background:light-dark(#e4f3e7,#1d3024);border-inline-start:4px solid light-dark(#2e7d32,#6fbf7c);padding:2px 10px;border-radius:6px}
 .rmodes{display:flex;gap:4px;flex:1;justify-content:center}
 .rbar .rmodes button{min-height:38px;min-width:0;padding:2px 12px;font:700 15px "TLKufi"}
 .rkh{display:none;align-items:center;gap:6px;flex:0 0 auto}.rkh .khp{white-space:nowrap}.mode-khatma .rkh{display:flex}.rkh .khp{font:700 13px "TLKufi"}
@@ -356,7 +355,6 @@ body.tilawa.tafopen.taf-wide.compare-open .rstage{left:68vw}
 #selbar button[data-dest=author]{background:#dceadd}#selbar button[data-dest=collection]{background:#dbe9f4}#selbar button[data-dest=both]{background:#f5e7be}
 #selbar [data-tip]:hover:after,#selbar [data-tip]:focus-visible:after{content:attr(data-tip);position:absolute;bottom:calc(100% + 8px);background:var(--ink);color:var(--paper);padding:4px 8px;border-radius:7px;font:13px 'TLKufi';white-space:nowrap;z-index:2}
 #selectionHint{font:13px 'TLKufi';text-align:center;min-height:22px;color:var(--mute)}
-::highlight(saved-quotes){background:light-dark(#f7eabf,#554823);color:inherit}
 .saved-dot{border:0;background:none;color:var(--gold);padding:4px 8px;font-size:18px;min-height:40px;cursor:pointer}
 .benefits-head{margin-bottom:12px}.benefits-line{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0}
 .benefits-line h2{margin:0;flex:1;font-size:18px}.benefits-line select{max-width:100%}.benefits-line input:not([type=checkbox]){flex:1;min-width:100px}
@@ -607,32 +605,18 @@ const sname=s=>Q.names[s];
 
 /* text formatting: paragraphs + highlight quran quotes */
 function veNum(q,x){return q.replace(/\s*\(\s*([٠-٩0-9]+)\s*\)/g,(m,n)=>{const v=+String(n).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d));if(x&&x.from&&(v<x.from||v>x.to))return m;return ' <span class="ve" aria-label="'+toAr(v)+'">۝'+toAr(v)+'</span>'})}
-const SKD=/[ؐ-ًؚ-ٰٟۖ-ۭ࣓-ࣿـ‌‍۝۞۩]/g;
-const skel=t=>String(t).replace(/\(\s*[٠-٩0-9]+\s*\)/g,'').replace(SKD,'').replace(/ة/g,'ه').replace(/[^ء-يٱ ]/g,' ').replace(/[اأإآٱويىءئؤ\s]/g,'');
-const normP=t=>String(t).replace(SKD,'').replace(/[إأآٱ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').replace(/[^ء-ي ]/g,' ').replace(/\s+/g,' ').trim();
-const PREC=[/^$/,/^القول في تاويل قول[ا-ي ]{0,40}$/,/^و?(اما )?قوله( تعالي| عز وجل| سبحانه| جل ثناوه| تبارك وتعالي)?$/,/^ثم قال( تعالي| الله تعالي)?$/,/^(و)?قال الله( تعالي| عز وجل)?$/,/^يقول( تعالي ذكره| الله تعالي| تعالي)?$/,/^فقال$/,/^(ال[ا-ي]+) ?- ?قوله( تعالي| عز وجل)?$/,/^قوله( تعالي| عز وجل)?$/,/^و?قيل$/,/^ثم قوله( تعالي)?$/,/^ثم ذكر قوله$/,/^(ثم )?قال( الله)?( تعالي)?$/];
-/* لكل فقرة من نص المفسر: مدى الآيات التي تخصها [من،إلى]، أو null إذا لم يوجد حدّ واضح (لا تخمين) */
-const _pa=new WeakMap();
-function paraAssign(k,s,x){if(x.to<=x.from)return null;if(_pa.has(x))return _pa.get(x);const paras=String(x.t).split(/\n+/),n=paras.length;
-  const ay=[];for(let a=x.from;a<=x.to;a++)ay.push(skel(Q.text[s+':'+a]||''));const off=[0];ay.forEach(t=>off.push(off[off.length-1]+t.length));const big=ay.join('');
-  const ayOf=pos=>{for(let i=0;i<ay.length;i++)if(pos>=off[i]&&pos<off[i+1])return x.from+i;return 0};
-  const anc=[];let cur=0;
-  paras.forEach((p0,i)=>{const p=p0.trim();if(!p||/^[⁕*\-]/.test(p)||/^[٠-٩0-9]+\s*[-–]/.test(p))return;
-    if(k==='saadi'){const m=p.match(/^\{\s*([٠-٩0-9]+)\s*(?:[ـ\-–—]+\s*([٠-٩0-9]+))?\s*\}/);if(m){const a=+fromAr(m[1]),b=m[2]?+fromAr(m[2]):a;if(a>=x.from&&a<=x.to&&(!anc.length||a>=anc[anc.length-1].a))anc.push({i,a,b:Math.min(Math.max(a,b),x.to)})}return}
-    let q=null,head=false;const m=p.match(/^([^﴿(]{0,60}?)\s*﴿([^﴾]+)﴾/)||p.match(/^([^﴿(]{0,60}?)\s*\(([^)]{6,})\)/);
-    if(m){const pre=normP(m[1].replace(/:/g,' '));if(PREC.some(r=>r.test(pre))){q=m[2];head=/^القول في تاويل/.test(pre)}}
-    else if(/\(\s*[٠-٩0-9]+\s*\)\s*$/.test(p)&&p.length>=10&&!/[:؟]\s/.test(p.slice(0,40))){q=p;head=true}
-    if(q==null)return;const sq=skel(q);if(sq.length<8)return;
-    const occ=[];let pos=big.indexOf(sq);while(pos>=0){occ.push(pos);pos=big.indexOf(sq,pos+1)}
-    const later=occ.filter(o=>o>=cur);if(!later.length)return;if(new Set(later.map(ayOf)).size>1)return;
-    const o=later[0],js=ayOf(o);let je=ayOf(o+sq.length-1);if(head||je-js>1)je=js;anc.push({i,a:js,b:je});cur=o});
-  let res=null;
-  if(anc.length){const blocks=anc.map((c,j)=>{const nx=anc[j+1];return{i:c.i,lo:c.a,hi:Math.min(Math.max(nx?nx.a-1:x.to,c.b),x.to)}});
-    res=paras.map((_,i)=>{if(i<blocks[0].i)return blocks[0].lo>x.from?[x.from,blocks[0].lo-1]:[blocks[0].lo,blocks[0].hi];let b=blocks[0];blocks.forEach(z=>{if(z.i<=i)b=z});return[b.lo,b.hi]})}
-  _pa.set(x,res);return res}
-function fmt(t,x,hl){const ps=toAr(String(t)).split(/\n+/);let sel=null;
-  if(hl&&x&&x.to>x.from){const rg=paraAssign(hl.k,hl.s,x);if(rg){sel=rg.map(r=>hl.a>=r[0]&&hl.a<=r[1]);const c=sel.filter(Boolean).length;if(c===0||c>=sel.length)sel=null}}
-  return ps.map((p,i)=>[p,i]).filter(([y])=>y.trim()).map(([p,i])=>`<p${sel&&sel[i]?' class="ayhl"':''}>`+esc(p).replace(/(﴿[^﴾]*﴾|ﵟ[^ﵞ]*ﵞ|\{[^}]*\})/g,(m)=>'<span class="qq">'+(m[0]==='﴿'?veNum(m,x):m)+'</span>')+'</p>').join('')}
+function fmt(t,x,source){
+  return toAr(String(t)).split(/\n+/).filter(p=>p.trim()).map(p=>'<p>'+esc(p).replace(/(﴿[^﴾]*﴾|ﵟ[^ﵞ]*ﵞ|\{[^}]*\})/g,m=>{
+    if(source==='saadi'&&m[0]==='{'){
+      const content=m.slice(1,-1).trim();
+      if(/^[٠-٩]+(?:\s*[-–—ـ]+\s*[٠-٩]+)?$/.test(content)){
+        return '<bdi dir="ltr">['+content.replace(/\s*[-–—ـ]+\s*/g,'–')+']</bdi>';
+      }
+      m='﴿'+content+'﴾';
+    }
+    return '<span class="qq">'+(m[0]==='﴿'?veNum(m,x):m)+'</span>';
+  })+'</p>').join('');
+}
 function passageHTML(s,x,cur){if(!x||x.to<=x.from)return'';let h='';for(let a=x.from;a<=x.to;a++)h+=`<span class="pa${a===cur?' cur':''}">${esc(Q.text[s+':'+a]||'')} <span class="ve">۝${toAr(a)}</span></span> `;return `<div class="passage">${h}</div>`}
 const seg=(arr,a)=>(arr||[]).find(x=>x.from<=a&&a<=x.to);
 const rng=(x)=>x.from===x.to?`الآية ${toAr(x.from)}`:`الآيات ${toAr(x.from)}–${toAr(x.to)}`;
@@ -738,12 +722,12 @@ function updNbCount(){const n=quotesAt(`${st.s}:${st.a}`,false).length;$('#nbcou
 $('#atext').addEventListener('click',e=>{const w=e.target.closest('.w.has');if(!w)return;const x=$('#atext')._sir[+w.dataset.i];$$('#atext .w').forEach(z=>z.classList.toggle('sel',z.classList.contains('has')&&z.dataset.i===w.dataset.i));
   const m=$('#ameaning');m.innerHTML=`<b>${esc(x.w)}</b>: ${esc(x.m)} <span class="small muted">— معاني المفردات</span>`;m.classList.add('on')});
 function renderPanes(){$('#cmpBtn').classList.toggle('pri',st.cmp);const n=st.cmp&&innerWidth>=900?2:1;document.body.classList.toggle('compare-open',n===2);$('#cmpBtn').title=innerWidth<900?'التبديل بين آخر تفسيرين':'مقارنة تفسيرين';$('#cmpBtn').setAttribute('aria-label',$('#cmpBtn').title);$('#panes').className='panes'+(n===2?' two':'');
-  $('#panes').innerHTML=[...Array(n)].map((_,i)=>`<div class="pane" data-p="${i}" data-ayah="${st.s}:${st.a}"><div class="chips">${chipRow(i)}</div><div class="pbody">${paneBody(st.src[i]||'kathir')}</div></div>`).join('');$$('#panes .chip.on').forEach(c=>{try{c.scrollIntoView({block:'nearest',inline:'center'})}catch(e){}});upgAll($('#panes'));decorateSources();window.scrollTo(0,0);markSavedText()}
+  $('#panes').innerHTML=[...Array(n)].map((_,i)=>`<div class="pane" data-p="${i}" data-ayah="${st.s}:${st.a}"><div class="chips">${chipRow(i)}</div><div class="pbody">${paneBody(st.src[i]||'kathir')}</div></div>`).join('');$$('#panes .chip.on').forEach(c=>{try{c.scrollIntoView({block:'nearest',inline:'center'})}catch(e){}});upgAll($('#panes'));decorateSources();window.scrollTo(0,0)}
 function has(k){const a=st.a;if(k==='mine')return !!(D.mine&&(seg(D.mine.segs,a)||(a===1&&D.mine.intro)));if(k==='siraj')return D.siraj.some(x=>x.a===a);
   if(k==='mut')return !!D.mut[a];if(k==='asbab')return !!(seg(D.asbab.muqbil,a)||seg(D.asbab.wahidi,a));if(k==='qiraat')return !!(seg(D.src.qiraat,a)||seg(D.src.nashr,a));return !!seg(D.src[k],a)}
 function chipRow(i){const cur=st.src[i];return TAFS.map(([k,l])=>`<button class="chip${k==='mine'?' mine':''}${cur===k?' on':''}${has(k)?'':' dim'}" data-k="${k}">${l}</button>`).join('')+SECS.map(([k,l])=>`<button class="chip sec${cur===k?' on':''}${has(k)?'':' dim'}" data-k="${k}">${l}</button>`).join('')}
 $('#panes').addEventListener('click',e=>{const ib=e.target.closest('[data-intro]');if(ib){const key=D.s+ib.dataset.intro;if(OPEN.has(key))OPEN.delete(key);else OPEN.add(key);const pn=ib.closest('.pane');pn.querySelector('.pbody').innerHTML=paneBody(st.src[+pn.dataset.p]||'kathir');return}
-  const c=e.target.closest('.chip');if(c){const i=+c.closest('.pane').dataset.p;st.src[i]=c.dataset.k;save();const p=c.closest('.pane');p.querySelector('.chips').innerHTML=chipRow(i);p.querySelector('.pbody').innerHTML=paneBody(c.dataset.k);upgAll(p);decorateSources();markSavedText();const on=p.querySelector('.chip.on');try{on.scrollIntoView({block:'nearest',inline:'nearest'})}catch(e){}return}
+  const c=e.target.closest('.chip');if(c){const i=+c.closest('.pane').dataset.p;st.src[i]=c.dataset.k;save();const p=c.closest('.pane');p.querySelector('.chips').innerHTML=chipRow(i);p.querySelector('.pbody').innerHTML=paneBody(c.dataset.k);upgAll(p);decorateSources();const on=p.querySelector('.chip.on');try{on.scrollIntoView({block:'nearest',inline:'nearest'})}catch(e){}return}
   const b=e.target.closest('[data-act]');if(!b)return;const act=b.dataset.act;
   if(act==='addall'){const key=b.closest('.pane')?.dataset.ayah||`${st.s}:${st.a}`;const info={src:b.dataset.src,label:b.dataset.label,t:decodeURIComponent(b.dataset.t),targets:[key],origin:{key,src:b.dataset.src,label:b.dataset.label}};selInfo=info;renderSelection()}
   if(act==='goto'){const[s,a]=b.dataset.k.split(':').map(Number);if(avail(s))go(s,a);else toast('هذه الآية خارج السور المتاحة في النسخة التجريبية')}});
@@ -766,7 +750,7 @@ function paneBody(k){const a=st.a;const L=LABEL[k];const none=`<div class="empty
       <div class="q qup" data-k="${r.to}" data-c='${JSON.stringify(markTok(r.so,r.do))}'>${marks(r.t,r.so,r.do)}</div><div class="small muted">الآية الحالية:</div><div class="q qup" data-k="${st.s}:${a}" data-c='${JSON.stringify(markTok(r.sm,r.dm))}'>${marks(D.ayahs[a-1],r.sm,r.dm)}</div></div>`}).join('')}
 function markTok(sh,df){const c={};(sh||[]).forEach(([p,q])=>{for(let i=p;i<=q;i++)c[i]='s'});(df||[]).forEach(([p,q])=>{for(let i=p;i<=q;i++)c[i]='d'});return c}
   if(!D.src[k]||!D.src[k].length)return title(L)+`<div class="empty">«${esc(L)}» لم يُحمَّل لهذه السورة بعد؛ يأتي في مرحلة لاحقة.</div>`;
-  const x=seg(D.src[k],a);if(!x)return title(L)+none;return title(L,x,k,x.t)+passageHTML(D.s,x,a)+`<div class="txt" data-src="${k}" data-label="${esc(L)}">${fmt(x.t,x)}</div>`}
+  const x=seg(D.src[k],a);if(!x)return title(L)+none;return title(L,x,k,x.t)+passageHTML(D.s,x,a)+`<div class="txt" data-src="${k}" data-label="${esc(L)}">${fmt(x.t,x,k)}</div>`}
 function marks(text,sh,df){const w=text.split(' ');const c=new Array(w.length).fill('');(sh||[]).forEach(([p,q])=>{for(let i=p;i<=q;i++)if(i>=1&&i<=w.length)c[i-1]='s'});(df||[]).forEach(([p,q])=>{for(let i=p;i<=q;i++)if(i>=1&&i<=w.length)c[i-1]='d'});
   return w.map((x,i)=>c[i]?`<span class="${c[i]}">${esc(x)}</span>`:esc(x)).join(' ')}
 
@@ -801,7 +785,7 @@ function hasMaterial(k){const e=NB[k];return visibleQuotes(k).length>0||(benefit
 function savedKeys(s){return Object.keys(NB).filter(k=>validKey(k)&&(!s||+k.split(':')[0]===+s)&&hasMaterial(k)).sort(keySort)}
 function allQuotes(){const seen=new Set(),out=[];for(const[k,e]of Object.entries(NB)){for(const q of e.q||[]){if(!seen.has(q.id)){seen.add(q.id);out.push({k,q})}}}return out}
 function findQuote(id){return allQuotes().find(x=>x.q.id===id)?.q}
-function changeQuote(id,patch){const keys=[],stamp=nextStamp(findQuote(id)?.updated);for(const[k,e]of Object.entries(NB)){let ch=false;(e.q||[]).forEach((q,i)=>{if(q.id===id){e.q[i]=Object.assign({},q,patch,{updated:stamp});ch=true}});if(ch)keys.push(k)}saveNB(keys);markSavedText();updNbCount();return keys}
+function changeQuote(id,patch){const keys=[],stamp=nextStamp(findQuote(id)?.updated);for(const[k,e]of Object.entries(NB)){let ch=false;(e.q||[]).forEach((q,i)=>{if(q.id===id){e.q[i]=Object.assign({},q,patch,{updated:stamp});ch=true}});if(ch)keys.push(k)}saveNB(keys);updNbCount();return keys}
 function authorChoices(){const by=new Map([...TAFS,...SECS].map(([id,l])=>[id,l]));allQuotes().forEach(({q})=>{const id=scopeName(q);if(!by.has(id))by.set(id,q.label||LABEL[q.src]||q.src)});return [...by]}
 function benefitMenu(){if($('#benefitsMenu')){ $('#benefitsMenu').remove();return }const m=document.createElement('div');m.id='benefitsMenu';m.setAttribute('role','menu');
   m.innerHTML='<button data-scope="collection" role="menuitem">جامع التفسير والفوائد</button>'+authorChoices().map(([id,l])=>`<button role="menuitem" data-scope="${esc(id)}">${esc(l)}</button>`).join('');document.body.append(m);
@@ -809,7 +793,7 @@ function benefitMenu(){if($('#benefitsMenu')){ $('#benefitsMenu').remove();retur
 document.addEventListener('pointerdown',e=>{const m=$('#benefitsMenu');if(m&&!e.target?.closest?.('#benefitsMenu')&&!e.target?.closest?.('[aria-label="قائمة الفوائد"]'))m.remove();const o=$('#benefitsOverlay');if(o&&e.target===o&&!$('#dlg').classList.contains('on'))closeBenefits()});
 function openBenefits(k,exact=false){$('#benefitsMenu')?.remove();hideSelection();getSelection()?.removeAllRanges();closeDlg();if(!$('#benefitsOverlay')){benefitReturn={win:scrollY,read:$('#v-read').scrollTop,active:document.activeElement};const o=document.createElement('div');o.id='benefitsOverlay';o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');o.setAttribute('aria-label','التفسير والفوائد');document.body.append(o);o.append($('#v-nb'));document.body.style.overflow='hidden'}
   const available=savedKeys(),preferred=validKey(k)?k:`${st.s}:${st.a}`;st.nbk=exact||hasMaterial(preferred)||!available.length?preferred:(savedKeys(+preferred.split(':')[0])[0]||available[0]);renderNB();$('#benefitsBack').focus()}
-function closeBenefits(){const o=$('#benefitsOverlay');if(!o)return;$('main').append($('#v-nb'));o.remove();document.body.style.overflow='';if(benefitReturn){window.scrollTo(0,benefitReturn.win);$('#v-read').scrollTop=benefitReturn.read;benefitReturn.active?.focus({preventScroll:true})}markSavedText()}
+function closeBenefits(){const o=$('#benefitsOverlay');if(!o)return;$('main').append($('#v-nb'));o.remove();document.body.style.overflow='';if(benefitReturn){window.scrollTo(0,benefitReturn.win);$('#v-read').scrollTop=benefitReturn.read;benefitReturn.active?.focus({preventScroll:true})}}
 $('#benefitsBack').onclick=closeBenefits;
 // The same small benefits menu is available from either reading screen.
 const menuIcon='<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h13v18H5zM8 8h7M8 12h7M8 16h4"/></svg>';
@@ -888,14 +872,12 @@ function quoteNotice(message,actions=[]){clearTimeout(benefitNoticeTimer);$('#be
 function saveSelection(info,kind,dest){normalizeQuotes();const targets=(info.targets||[`${st.s}:${st.a}`]).filter(validKey),existing=allQuotes().find(({q})=>qAlive(q)&&q.src===info.src&&q.label===info.label&&(q.originalText||q.t)===info.t);
   if(existing){let q=existing.q;if(targets.some(k=>!q.targets.includes(k))){relocateQuote(q.id,[...new Set([...q.targets,...targets])].sort(keySort));q=findQuote(q.id)}if(q.dest!==dest&&q.dest!=='both'){changeQuote(q.id,{dest:'both'});quoteNotice('المقتطف محفوظ سابقًا؛ أُضيف إلى القسمين',[['تغيير الآية',()=>targetDialog(q.id)]])}else quoteNotice('هذا النص محفوظ بالفعل',[['تغيير الآية',()=>targetDialog(q.id)],['فتح',()=>openBenefits(q.targets[0])]]);lastQuoteId=q.id;return}
   const now=nextStamp(),q={id:uid(),src:info.src,label:info.label,t:info.t,originalText:info.t,kind,dest,targets,origin:info.origin||{key:targets[0],src:info.src,label:info.label},ts:now,updated:now,tags:[]};
-  for(const k of targets)entry(k).q.push(structuredClone(q));const saved=saveNB(targets);lastQuoteId=q.id;markSavedText();updNbCount();
+  for(const k of targets)entry(k).q.push(structuredClone(q));const saved=saveNB(targets);lastQuoteId=q.id;updNbCount();
   quoteNotice(`${saved?'تم الحفظ':'تعذّر الحفظ على الجهاز؛ خذ نسخة احتياطية'} — ${targets.length>1?targets.map(refText).join('، '):refText(targets[0])}`,[['تغيير الآية',()=>targetDialog(q.id)],['تراجع',()=>{changeQuote(q.id,{removed:true});toast('تم التراجع')}]]);
   requestPersistentStorage()}
 function appendSelection(){const q=findQuote(lastQuoteId),info=selInfo;if(!q||!info)return;const t=q.t+'\n'+info.t;hideSelection();getSelection()?.removeAllRanges();dialog(`<h2>إلحاق بالمقتطف السابق</h2><p class="small muted">${esc(q.label)} — ${esc(q.targets.map(refText).join('، '))}</p><div class="txt" style="white-space:pre-wrap">${esc(t)}</div><button class="btn pri" id="appendConfirm">تأكيد الإلحاق</button><button class="btn" data-close>إلغاء</button>`);$('#appendConfirm').onclick=()=>{const fragments=[...(q.fragments||[q.originalText||q.t]),info.t];changeQuote(q.id,{t,fragments});closeDlg();toast('أُلحقت التكملة بالمقتطف')}}
 function addQuote(src,label,t,extra={}){saveSelection({src,label,t,targets:extra.keys||[`${st.s}:${st.a}`],origin:{key:`${st.s}:${st.a}`,src,label}},({'تفسير':'tafsir','فائدة':'benefit'}[extra.typ])||'tafsir','both')}
 async function requestPersistentStorage(){try{await navigator.storage?.persist?.()}catch(e){}}
-function markSavedText(){if(!globalThis.CSS?.highlights||!globalThis.Highlight)return;const ranges=[];for(const box of $$('#panes .txt[data-src]')){const pieces=[];const walker=document.createTreeWalker(box,NodeFilter.SHOW_TEXT);let n,offset=0;while(n=walker.nextNode()){pieces.push({n,start:offset,end:offset+n.length});offset+=n.length}const all=pieces.map(x=>x.n.data).join('');
-  const qs=allQuotes().filter(({q})=>qAlive(q)&&q.src===box.dataset.src&&q.origin?.key?.split(':')[0]===String(st.s));for(const{q}of qs)for(const t of q.fragments||[q.originalText||q.t]){const start=all.indexOf(t);if(start<0)continue;const a=pieces.find(x=>x.end>start),b=pieces.find(x=>x.end>=start+t.length);if(!a||!b)continue;const r=document.createRange();r.setStart(a.n,start-a.start);r.setEnd(b.n,start+t.length-b.start);ranges.push(r)}}CSS.highlights.set('saved-quotes',new Highlight(...ranges))}
 function targetDialog(id){const q=findQuote(id);if(!q)return;let keys=q.targets.slice();
   dialog(`<h2>اختر موضع المقتطف</h2><input id="targetQuick" placeholder="مثال: البقرة ٢٥٥ أو الإخلاص ٢" aria-label="السورة ورقم الآية" style="width:100%"><div class="benefits-line"><select id="targetSurah" aria-label="السورة">${Object.keys(Q.names).map(s=>`<option value="${s}">${toAr(s)}. ${esc(sname(s))}</option>`).join('')}</select><input id="targetAyah" inputmode="numeric" placeholder="الآية" aria-label="رقم الآية"><input id="targetEnd" inputmode="numeric" placeholder="إلى آية (اختياري)" aria-label="آخر آية"></div><div class="benefits-line"><button class="btn pri" id="targetMove">نقل إلى هنا</button><button class="btn" id="targetAlso">ربط إضافي</button></div><div id="targetKeys"></div><p class="small muted">يبقى المصدر الأصلي محفوظًا: ${esc(toAr(originText(q)))}</p><div class="row"><button class="btn" id="targetDone">تم</button><button class="btn" data-close>إغلاق</button></div>`);
   const first=keys[0].split(':');$('#targetSurah').value=first[0];$('#targetAyah').value=toAr(first[1]);
@@ -907,7 +889,7 @@ function targetDialog(id){const q=findQuote(id);if(!q)return;let keys=q.targets.
 function exactRef(text){const m=fromAr(text).trim().replace(/^سورة\s+/,'').match(/^(.+?)[\s:]+(?:الآية\s*)?(\d+)$/);if(!m)return null;const r=parseRef(text);if(!r||+m[2]<1||+m[2]>Q.counts[r.s])return null;return{s:r.s,a:+m[2]}}
 function relocateQuote(id,keys){const q=findQuote(id);if(!q||!keys.every(validKey))return;const now=nextStamp(q.ts,q.updated);const updated=Object.assign({},q,{targets:keys,updated:now,ts:now,order:q.order??q.ts});const touched=new Set(keys);
   for(const[k,e]of Object.entries(NB)){const old=(e.q||[]).filter(x=>x.id===id);if(old.length){e.dq=[...new Set([...(e.dq||[]),...old.map(x=>x.ts)])];e.q=e.q.filter(x=>x.id!==id);touched.add(k)}}
-  for(const k of keys)entry(k).q.push(structuredClone(updated));saveNB([...touched]);markSavedText()}
+  for(const k of keys)entry(k).q.push(structuredClone(updated));saveNB([...touched])}
 function pasteQuote(k=`${st.s}:${st.a}`){dialog(`<h2>إضافة نص — ${esc(refText(k))}</h2><label class="field">المصدر<input id="pasteSource" list="pasteSources" placeholder="اسم الكتاب أو المؤلف"><datalist id="pasteSources">${store.get('tl.ext',EXT).map(l=>`<option value="${esc(l)}">`).join('')}</datalist></label><label class="field">نوع النص<select id="pasteKind">${KINDS.map(([id,l])=>`<option value="${id}">${l}</option>`).join('')}</select></label><textarea id="pasteText" placeholder="الصق النص كاملًا"></textarea><label class="field">بيانات المرجع (اختياري)<input id="pasteReference" placeholder="الجزء والصفحة أو رابط المصدر"></label><label class="field">وجهة الحفظ<select id="pasteDest"><option value="collection">للمجموع</option><option value="author">للمؤلف</option><option value="both">لكليهما</option></select></label><div class="row"><button class="btn pri" id="pasteSave">حفظ</button><button class="btn" data-close>إلغاء</button></div>`);
   $('#pasteSave').onclick=()=>{const label=$('#pasteSource').value.trim(),t=$('#pasteText').value;if(!label||!t.trim())return toast('اكتب المصدر وأضف النص');const kind=$('#pasteKind').value,dest=$('#pasteDest').value,reference=$('#pasteReference').value.trim();const ext=[...new Set([...store.get('tl.ext',EXT),label])];store.set('tl.ext',ext);push('ext',{list:ext});closeDlg();saveSelection({src:'ext',label,t,targets:[k],origin:{external:true,label:label+(reference?' — '+reference:''),context:t}},kind,dest);if($('#benefitsOverlay'))renderNB()}}
 $('#pasteBtn').onclick=()=>pasteQuote();
