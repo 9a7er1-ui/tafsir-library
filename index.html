@@ -346,6 +346,7 @@ body:not(.tilawa){background:var(--bg)}
 #selbar button[aria-pressed=true]{outline:2px solid var(--green);outline-offset:2px}
 #selbar button[data-dest=author]{background:#dceadd}#selbar button[data-dest=collection]{background:#dbe9f4}#selbar button[data-dest=both]{background:#f5e7be}
 #selbar [data-tip]:hover:after,#selbar [data-tip]:focus-visible:after{content:attr(data-tip);position:absolute;bottom:calc(100% + 8px);background:var(--ink);color:var(--paper);padding:4px 8px;border-radius:7px;font:13px 'TLKufi';white-space:nowrap;z-index:2}
+#selbar [data-tip]{touch-action:none;-webkit-touch-callout:none}
 #selectionHint{font:13px 'TLKufi';text-align:center;min-height:22px;color:var(--mute)}
 .saved-dot{border:0;background:none;color:var(--gold);padding:4px 8px;font-size:18px;min-height:40px;cursor:pointer}
 .benefits-head{margin-bottom:12px}.benefits-line{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0}
@@ -857,8 +858,36 @@ document.addEventListener('scrollend',finishSelectionScroll,{capture:true,passiv
 document.addEventListener('selectionchange',()=>{pauseSelection();queueSelection()});
 window.addEventListener('blur',()=>{selectionMotion.pointers.clear();selectionMotion.touches=0;clearTimeout(selectionMotion.scrollTimer);selectionMotion.scrolling=false;hideSelection()});
 $('#selbar').onpointerdown=e=>{if(e.target.closest('button'))e.preventDefault()};
-$('#selbar').onclick=e=>{if(tipOnly){tipOnly=false;return}const b=e.target.closest('button');if(!b||!selInfo)return;if(b.hasAttribute('data-append'))return appendSelection();if(b.dataset.kind){selectionKind=b.dataset.kind;renderSelection();return}if(b.dataset.dest){const info=selInfo;hideSelection();getSelection()?.removeAllRanges();saveSelection(info,selectionKind,b.dataset.dest)}};
-let longTipTimer,tipOnly=false;$('#selbar').addEventListener('touchstart',e=>{const b=e.target.closest('[data-tip]');if(!b)return;tipOnly=false;clearTimeout(longTipTimer);longTipTimer=setTimeout(()=>{tipOnly=true;if($('#selectionHint'))$('#selectionHint').textContent=b.dataset.tip},400)},{passive:true});$('#selbar').addEventListener('touchend',()=>clearTimeout(longTipTimer));
+$('#selbar').onclick=e=>{const b=e.target.closest('button');if(!b||!selInfo)return;if(b.hasAttribute('data-append'))return appendSelection();if(b.dataset.kind){selectionKind=b.dataset.kind;renderSelection();return}if(b.dataset.dest){const info=selInfo;hideSelection();getSelection()?.removeAllRanges();saveSelection(info,selectionKind,b.dataset.dest)}};
+const selectionBar=$('#selbar');
+let iconTouch=null;
+function showIconName(button){
+  const hint=$('#selectionHint');
+  if(hint)hint.textContent=button?.dataset.tip||KINDS.find(([kind])=>kind===selectionKind)[1];
+}
+selectionBar.addEventListener('touchstart',e=>{
+  const button=e.target.closest('[data-tip]');
+  if(!button||iconTouch||e.touches.length!==1)return;
+  const touch=e.changedTouches[0];
+  iconTouch={id:touch.identifier,x:touch.clientX,y:touch.clientY,start:Date.now(),moved:false};
+  showIconName(button);
+},{passive:true});
+selectionBar.addEventListener('touchmove',e=>{
+  const touch=[...e.changedTouches].find(t=>t.identifier===iconTouch?.id);
+  if(!touch)return;
+  const button=document.elementFromPoint(touch.clientX,touch.clientY)?.closest('#selbar [data-tip]');
+  if(Math.hypot(touch.clientX-iconTouch.x,touch.clientY-iconTouch.y)>6||button!==e.target.closest('[data-tip]'))iconTouch.moved=true;
+  if(!iconTouch.moved)return;
+  if(e.cancelable)e.preventDefault();
+  showIconName(button);
+},{passive:false});
+for(const type of ['touchend','touchcancel'])selectionBar.addEventListener(type,e=>{
+  if(![...e.changedTouches].some(t=>t.identifier===iconTouch?.id))return;
+  if((iconTouch.moved||Date.now()-iconTouch.start>=400)&&e.cancelable)e.preventDefault();
+  iconTouch=null;
+  showIconName(null);
+},{passive:false});
+selectionBar.addEventListener('contextmenu',e=>{if(iconTouch)e.preventDefault()});
 function quoteNotice(message,actions=[]){clearTimeout(benefitNoticeTimer);$('#benefitNotice')?.remove();const n=document.createElement('div');n.id='benefitNotice';n.setAttribute('role','status');const p=document.createElement('div');p.textContent=message;n.append(p);const row=document.createElement('div');row.className='notice-actions';actions.forEach(([label,fn])=>{const b=document.createElement('button');b.textContent=label;b.onclick=()=>{n.remove();fn()};row.append(b)});n.append(row);document.body.append(n);benefitNoticeTimer=setTimeout(()=>n.remove(),10000)}
 function saveSelection(info,kind,dest){normalizeQuotes();const targets=(info.targets||[`${st.s}:${st.a}`]).filter(validKey),existing=allQuotes().find(({q})=>qAlive(q)&&q.src===info.src&&q.label===info.label&&(q.originalText||q.t)===info.t);
   if(existing){let q=existing.q;if(targets.some(k=>!q.targets.includes(k))){relocateQuote(q.id,[...new Set([...q.targets,...targets])].sort(keySort));q=findQuote(q.id)}if(q.dest!==dest&&q.dest!=='both'){changeQuote(q.id,{dest:'both'});quoteNotice('المقتطف محفوظ سابقًا؛ أُضيف إلى القسمين',[['تغيير الآية',()=>targetDialog(q.id)]])}else quoteNotice('هذا النص محفوظ بالفعل',[['تغيير الآية',()=>targetDialog(q.id)],['فتح',()=>openBenefits(q.targets[0])]]);lastQuoteId=q.id;return}
