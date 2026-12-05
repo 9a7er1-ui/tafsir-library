@@ -259,6 +259,8 @@ body.tilawa header.top{display:none}body.tilawa main{padding:0;max-width:none}bo
 .sintro .sirow.on .sibtn .sv{transform:rotate(180deg)}
 .sintro .sibody{display:none;padding:12px 14px;font:18px/1.9 var(--tf);color:var(--ink);border-top:1px solid var(--line);background:var(--paper)}
 .sintro .sirow.on .sibody{display:block}
+.sintro .si-source{margin-top:8px;text-align:left;font:13px/1.8 "TLKufi",sans-serif}
+.sintro .si-source a{color:var(--green);text-decoration:underline}
 .rbubble,.ract{position:absolute;inset-inline:0;margin:auto;width:min(94vw,560px);z-index:6;display:none}
 .rbubble,.meaning{background:var(--paper);border:2px solid var(--gold);border-radius:16px;padding:16px 18px;font:20px/1.9 var(--tf);color:var(--ink);text-align:center;box-shadow:0 10px 34px rgba(0,0,0,.35)}
 .rbubble{top:50%;bottom:auto;transform:translateY(-50%)}
@@ -691,12 +693,19 @@ const OPEN=new Set(['1basm']);
 let D=null;
 let INTRO=null;async function introOf(s){if(!INTRO){try{INTRO=await getJSON('data/surah-intro.json')}catch(e){INTRO={}}}return INTRO[s]||null}
 const SICATS=[['virtues','فضائل السورة وخصائصها'],['names','أسماء السورة'],['makki_madani','بيان المكي والمدني'],['maqasid','مقاصد السورة'],['subjects','موضوعات السورة']];
+function formatIntroSection(text,kind){
+  if(kind==='virtues'||kind==='maqasid'){
+    // Separate list labels while keeping verse ranges and citations intact.
+    text=text.replace(/(^|[\s.!؟؛:)]|[»﴾])([0-9٠-٩]+[ \t]*[-–—][ \t]+)(?=[ء-يٱ﴿({«])/g,'$1\n$2');
+  }
+  return fmt(text);
+}
 const siOpen=new Set();
 async function renderSintro(s,a){const el=$('#sintro');if(!el)return;if(a!==1){el.innerHTML='';return}
   const info=await introOf(s);if(+st.s!==+s||+st.a!==+a)return;
   if(!info){el.innerHTML='';return}
   el.innerHTML=SICATS.filter(([k])=>info[k]).map(([k,l])=>{const kk=s+':'+k;
-    return `<div class="sirow${siOpen.has(kk)?' on':''}" data-k="${kk}"><button class="sibtn" type="button">${esc(l)}<span class="sv">▾</span></button><div class="sibody">${fmt(info[k])}</div></div>`}).join('')}
+    return `<div class="sirow${siOpen.has(kk)?' on':''}" data-k="${kk}"><button class="sibtn" type="button">${esc(l)}<span class="sv">▾</span></button><div class="sibody">${formatIntroSection(info[k],k)}<div class="si-source"><a href="https://dorar.net/tafseer/${Number(s)}" target="_blank" rel="noopener noreferrer">الدرر السنية</a></div></div></div>`}).join('')}
 $('#sintro').addEventListener('click',e=>{const b=e.target.closest('.sibtn');if(!b)return;const row=b.closest('.sirow');const kk=row.dataset.k;
   if(siOpen.has(kk)){siOpen.delete(kk);row.classList.remove('on')}else{siOpen.add(kk);row.classList.add('on')}});
 let ayahRender=0;async function renderAyah(){const token=++ayahRender,s=st.s,a=st.a,d=await surah(s);if(!d.siraj)d.siraj=await sirajOf(s);if(token!==ayahRender||st.s!==s||st.a!==a)return;D=d;
