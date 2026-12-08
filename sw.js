@@ -1,11 +1,11 @@
 // مكتبة التفسير — العمل بدون إنترنت
-const SHELL='tafsir-shell-v36', DATA='tafsir-data-v7';
+const SHELL='tafsir-shell-v37', DATA='tafsir-data-v7';
 const CORE=['./','index.html','manifest.json','icon.png','img/surah-frame.webp','data/quran.json','data/qpc.json','data/meta.json','data/surah-names.json',
  'fonts/amiri-arabic-400-normal.woff2','fonts/amiri-arabic-700-normal.woff2','fonts/amiri-quran-arabic-400-normal.woff2',
  'fonts/noto-kufi-arabic-arabic-400-normal.woff2','fonts/noto-kufi-arabic-arabic-700-normal.woff2','fonts/noto-naskh-arabic-arabic-400-normal.woff2','fonts/noto-naskh-arabic-arabic-700-normal.woff2','fonts/noto-sans-arabic-arabic-400-normal.woff2','fonts/noto-sans-arabic-arabic-700-normal.woff2','fonts/scheherazade-new-arabic-400-normal.woff2','fonts/scheherazade-new-arabic-700-normal.woff2','fonts/surahs.ttf','fonts/bsml.ttf','files.json'];
 self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(SHELL).then(c=>c.addAll(CORE)).catch(()=>{}))});
 // ملفات بيانات صُحّحت في هذا الإصدار: تُحذف من المحفوظ ليُجلب الجديد دون إعادة تنزيل كل شيء
-const STALE=['data/s001.json','data/s002.json','data/sidx.json'];
+const STALE=['data/s001.json','data/s002.json','data/s078.json','data/sidx.json'];
 self.addEventListener('activate',e=>e.waitUntil(caches.open(DATA).then(c=>Promise.all(STALE.map(u=>c.delete(u,{ignoreSearch:true})))).then(()=>caches.keys()).then(ks=>Promise.all(ks.filter(k=>(k.startsWith('tafsir-shell')&&k!==SHELL)||(k.startsWith('tafsir-data')&&k!==DATA)).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',e=>{const r=e.request;if(r.method!=='GET')return;const u=new URL(r.url);if(u.origin!==location.origin)return;
   const shell=r.mode==='navigate'||/\/(index\.html|sw\.js|manifest\.json|files\.json)?$/.test(u.pathname)||/\/data\/(quran|qpc|meta)\.json$/.test(u.pathname);
