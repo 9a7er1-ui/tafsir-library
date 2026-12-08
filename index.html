@@ -104,7 +104,7 @@ nav.tabs{flex:1;justify-content:center}nav.tabs button{min-width:46px;padding:6p
 .pane{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:4px 14px 14px}
 .ptitle{display:flex;align-items:center;gap:8px;flex-wrap:wrap;border-bottom:1px solid var(--line);padding:10px 0;margin-bottom:8px}
 .ptitle b{font:700 18px "TLAmiri","Amiri";flex:0 0 auto}
-.psrch{flex:1 1 140px;max-width:340px;margin-inline-end:auto;display:flex;align-items:center;gap:4px;min-width:0}
+.psrch{flex:1 1 140px;max-width:340px;margin-inline:auto;display:flex;align-items:center;gap:4px;min-width:0}
 .pane:not(:has(.txt)) .psrch{display:none}
 .psrch .sq-in{flex:1;min-width:0;height:36px;padding:0 10px;border:1px solid var(--line);border-radius:10px;background:var(--bg,transparent);color:inherit;font:16px/1 inherit;font-family:inherit}
 .psrch .sq-n,.psrch .sq-b{display:none}
@@ -117,6 +117,7 @@ nav.tabs{flex:1;justify-content:center}nav.tabs button{min-width:46px;padding:6p
 .ptitle .rng{font-size:12px;color:var(--mute)}
 .txt{font:var(--fs)/var(--tlh,1.95) var(--tf);color:light-dark(#000,var(--ink));white-space:normal;overflow-wrap:anywhere}
 .txt p{margin:0 0 .7em}
+.txt p.sh{font:700 1.02em "TLKufi","Noto Kufi Arabic",sans-serif;color:var(--gold);margin:1.1em 0 .5em}
 .txt .qq{color:light-dark(#800020,#e8a0b2);font-family:"TLSheh",serif;font-size:1em}
 .txt .hd{color:light-dark(#7a4a06,#dcb46a)}
 .txt .hg1,.txt .hg2,.txt .hr,.txt .ho{font-weight:700}
@@ -685,7 +686,9 @@ function gradeHL(h){const MAP=[],stk=[];let P='';
   for(const[a,b,cls]of R){if(a<lastP)continue;const s0=MAP[a];const e0=tail(0,MAP[b-1]+1);const seg=h.slice(s0,e0);if(/[<]/.test(seg)||P.slice(a,b).includes('\u0002'))continue;o+=h.slice(last,s0)+'<span class="'+cls+'">'+seg+'</span>';last=e0;lastP=b}
   return o+h.slice(last)}
 function fmt(t,x,source){
-  const ps=toAr(String(t)).split(/\n+/).filter(p=>p.trim()).map(p=>esc(p).replace(/(﴿[^﴾]*﴾|ﵟ[^ﵞ]*ﵞ|\{[^}]*\})/g,m=>{
+  const raw=toAr(String(t)).split(/\n+/).filter(p=>p.trim());
+  const isHead=p=>source==='kathir'&&p.length<130&&(()=>{const z=p.replace(/[\u064B-\u065F\u0670\u0640]/g,'').trim();return z.length<=90&&/^(ذكر|فصل|حديث آخر)(\s|$)/.test(z)&&!/[.:؟!؛،"﴿\[]/.test(z)})();
+  const ps=raw.map(p=>esc(p).replace(/(﴿[^﴾]*﴾|ﵟ[^ﵞ]*ﵞ|\{[^}]*\})/g,m=>{
     if(source==='saadi'&&m[0]==='{'){
       const content=m.slice(1,-1).trim();
       if(/^[٠-٩]+(?:\s*[-–—ـ]+\s*[٠-٩]+)?$/.test(content)){
@@ -695,7 +698,7 @@ function fmt(t,x,source){
     }
     return '<span class="qq">'+(m[0]==='﴿'?veNum(m,x):m)+'</span>';
   }));
-  return hadithHL(ps).map(p=>'<p>'+gradeHL(p)+'</p>').join('');
+  return hadithHL(ps).map((p,i)=>isHead(raw[i])?'<p class="sh">'+p+'</p>':'<p>'+gradeHL(p)+'</p>').join('');
 }
 function passageHTML(s,x,cur){if(!x||x.to<=x.from)return'';let h='';for(let a=x.from;a<=x.to;a++)h+=`<span class="pa${a===cur&&x.to>x.from?' cur':''}">${esc(Q.text[s+':'+a]||'')} <span class="ve">۝${toAr(a)}</span></span> `;return `<div class="passage">${h}</div>`}
 const seg=(arr,a)=>(arr||[]).find(x=>x.from<=a&&a<=x.to);
