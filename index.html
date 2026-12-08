@@ -103,12 +103,27 @@ nav.tabs{flex:1;justify-content:center}nav.tabs button{min-width:46px;padding:6p
 @media(max-width:860px){.panes.two{grid-template-columns:minmax(0,1fr)}}
 .pane{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:4px 14px 14px}
 .ptitle{display:flex;align-items:center;gap:8px;flex-wrap:wrap;border-bottom:1px solid var(--line);padding:10px 0;margin-bottom:8px}
-.ptitle b{font:700 18px "TLAmiri","Amiri";flex:1}
+.ptitle b{font:700 18px "TLAmiri","Amiri";flex:0 0 auto}
+.psrch{flex:1 1 140px;max-width:340px;margin-inline-end:auto;display:flex;align-items:center;gap:4px;min-width:0}
+.pane:not(:has(.txt)) .psrch{display:none}
+.psrch .sq-in{flex:1;min-width:0;height:36px;padding:0 10px;border:1px solid var(--line);border-radius:10px;background:var(--bg,transparent);color:inherit;font:16px/1 inherit;font-family:inherit}
+.psrch .sq-n,.psrch .sq-b{display:none}
+.psrch.on .sq-n{display:inline;font-size:13px;color:var(--mute);white-space:nowrap}
+.psrch.on .sq-b{display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;padding:0;border:1px solid var(--line);border-radius:8px;background:transparent;color:inherit;font-size:16px;line-height:1;cursor:pointer}
+.psrch.on .sq-b:disabled{opacity:.35}
+.txt mark.sq{background:light-dark(#fde9a8,#5a4a1a);color:inherit;border-radius:3px;padding:0}
+.txt mark.sq.cur{background:light-dark(#ffbf3c,#a37d1a);box-shadow:0 0 0 2px light-dark(#b87500,#ffd37a)}
+@media(max-width:560px){.psrch{flex:1 1 100%;order:3;max-width:none}}
 .ptitle .rng{font-size:12px;color:var(--mute)}
 .txt{font:var(--fs)/var(--tlh,1.95) var(--tf);color:light-dark(#000,var(--ink));white-space:normal;overflow-wrap:anywhere}
 .txt p{margin:0 0 .7em}
 .txt .qq{color:light-dark(#800020,#e8a0b2);font-family:"TLSheh",serif;font-size:1em}
 .txt .hd{color:light-dark(#7a4a06,#dcb46a)}
+.txt .hg1,.txt .hg2,.txt .hr,.txt .ho{font-weight:700}
+.txt .hg1{color:light-dark(#0a6b2d,#5fdc8a)}
+.txt .hg2{color:light-dark(#5a9e1f,#b6e88a)}
+.txt .hr{color:light-dark(#d10a1e,#ff7b86)}
+.txt .ho{color:light-dark(#e8740a,#ffa84d)}
 .txt h4{font:700 16px "TLKufi","Noto Kufi Arabic";color:var(--gold);margin:14px 0 6px}
 details.fold{border:1px solid var(--line);border-radius:12px;padding:6px 12px;margin:8px 0;background:var(--green2)}
 details.fold summary{cursor:pointer;font-weight:600;min-height:36px;display:flex;align-items:center}
@@ -626,10 +641,51 @@ const sname=s=>Q.names[s];
 /* text formatting: paragraphs + highlight quran quotes */
 function veNum(q,x){return q.replace(/\s*\(\s*([٠-٩0-9]+)\s*\)/g,(m,n)=>{const v=+String(n).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d));if(x&&x.from&&(v<x.from||v>x.to))return m;return ' <span class="ve" aria-label="'+toAr(v)+'">۝'+toAr(v)+'</span>'})}
 const PROPH=/ﷺ|صلي الله عليه|رسول الله|النبي/,plainAr=t=>t.replace(/<[^>]*>/g,'').replace(/[\u064B-\u065F\u0670\u0640]/g,'').replace(/ى/g,'ي').replace(/ٱ/g,'ا');
-// يميّز نص الحديث النبوي: ما بين علامتي تنصيص بعد ذكر النبي ﷺ مباشرة
-function hadithHL(h){return h.replace(/&quot;((?:(?!&quot;)[\s\S]){1,1500}?)&quot;/g,(m,inner,off)=>{if(!PROPH.test(plainAr(h.slice(Math.max(0,off-200),off)).slice(-60)))return m;if((inner.match(/<span/g)||[]).length!==(inner.match(/<\/span>/g)||[]).length)return m;return '<span class="hd">'+m+'</span>'})}
+// يميّز نص الحديث النبوي: ما بين علامتي تنصيص بعد ذكر النبي ﷺ مباشرة، ويمتد عبر الفقرات (حتى ٤ فقرات) إذا قُطع بينها
+function hadithHL(arr){const SEP='\u0001',J=arr.join(SEP);
+  const out=J.replace(/&quot;((?:(?!&quot;)[\s\S]){1,2500}?)&quot;/g,(m,inner,off)=>{if((inner.match(/\u0001/g)||[]).length>3)return m;
+    if(!PROPH.test(plainAr(J.slice(Math.max(0,off-200),off).replace(/\u0001/g,' ')).slice(-60)))return m;
+    if((inner.match(/<span/g)||[]).length!==(inner.match(/<\/span>/g)||[]).length)return m;
+    return m.split(SEP).map(z=>z?'<span class="hd">'+z+'</span>':z).join(SEP)});
+  return out.split(SEP)}
+/* درجة الحديث: تلوين كلمة الحكم فقط (غامقة) وقت العرض، في عبارات الحكم لا في كل موضع */
+const GR_ST='(?:الحديث|حديث|واسناده|اسناده|وسنده|سنده)',GR_WK='(?:وهذا|هذا|وهو|هو)';
+const GR_ALL='صحيح|حسن|ضعيف|غريب|منكر|مكذوب|موضوع|مرسل|منقطع|مجهول|ضعف',GR_WEAKOK=new Set(['صحيح','ضعيف','مرسل','منقطع']);
+const GR_CLS={صحيح:'hg1',حسن:'hg2',ضعيف:'hr',غريب:'hr',منكر:'hr',مكذوب:'hr',موضوع:'hr',ضعف:'hr',مرسل:'ho',منقطع:'ho',مجهول:'ho'};
+const GR_RUN=new RegExp('(^|[^ء-ي])('+GR_ST+'|'+GR_WK+')(\\s+'+GR_ST+')?\\s+((?:و?(?:'+GR_ALL+')(?:\\s+جدا)?(?![ء-ي])[\\s،]*)+)','g');
+const GR_QL=new RegExp('(^|[^ء-ي])(?:قال|وقال|فقال)\\s+(?:[ء-ي]+\\s+){0,2}[ء-ي]+\\s*:\\s*((?:(?:'+GR_ALL.replace('|ضعف','')+')(?:\\s+جدا)?[\\s،]*)+)(?=[.؛]|$|\\u0002)','g');
+const GR_NOT=new RegExp('(^|[^ء-ي])(?:('+GR_ST+'|'+GR_WK+')\\s+(?:'+GR_ST+'\\s+)?)?(?:و|ف)?(لا\\s+(?:يصح|يثبت))(?![ء-ي])','g');
+const GR_NOT2=/(^|[^ء-ي])(?:و|ف)?(لا\s+(?:يصح|يثبت))\s+(?:هذا\s+)?(?:الحديث|حديث|اسناده|سنده)(?![ء-ي])/g;
+const GR_VERB=/(^|[^ء-ي])(?:و|ف)?(صححه|صححها|صححهما|حسنه|حسنها|ضعفه|ضعفها)(?![ء-ي])/g;
+const GR_NAMES=/^(ابن|ابو|الامام|الشيخ|الحافظ|الترمذي|الالباني|الحاكم|الذهبي|الهيثمي|البيهقي|النسائي|الدارقطني|البخاري|مسلم|احمد|العقيلي|الطبراني|العراقي|المنذري|النووي|السيوطي|المحقق|شعيب|الارناؤوط|غير|جماعه|بعضهم|كثير|الجمهور|اهل)/;
+const GR_OK=/(^|[^ء-ي])(?:و|ف)?((?:متفق\s+عليه|في\s+الصحيحين|اخرجاه|(?:رواه|اخرجه)\s+(?:الشيخان|البخاري|مسلم)(?:\s+(?:والبخاري|ومسلم))?))(?![ء-ي])/g;
+const GR_CTX=/حديث|رواه|اخرجه|اسناد|سند|رسول الله|النبي|ﷺ|صلي الله عليه|رواية|راو/;
+function gradeHL(h){const MAP=[],stk=[];let P='';
+  for(let i=0,n=h.length;i<n;i++){const c=h[i];
+    if(c==='<'){const j=h.indexOf('>',i),tag=h.slice(i,j+1);if(/^<span\b/.test(tag))stk.push(/class="qq"/.test(tag)?1:0);else if(tag==='</span>')stk.pop();MAP.push(i);P+='\u0002';i=j;continue}
+    if(c==='&'){const j=h.indexOf(';',i);if(j>0&&j-i<8){MAP.push(i);P+='\u0003';i=j;continue}}
+    if(/[ً-ٰٟـ]/.test(c))continue;
+    MAP.push(i);P+=stk.includes(1)?'\u0002':c==='ٱ'||c==='أ'||c==='إ'||c==='آ'?'ا':c==='ى'?'ي':c}
+  const R=[];const add=(a,b,cls)=>R.push([a,b,cls]);
+  const tail=(s,e)=>{while(e<h.length&&/[ً-ٰٟـ]/.test(h[e]))e++;return e};
+  let m;GR_RUN.lastIndex=0;
+  while((m=GR_RUN.exec(P))){const pre=m[2],strong=new RegExp('^'+GR_ST+'$').test(pre)||!!m[3];if(!strong&&!GR_CTX.test(P.slice(Math.max(0,m.index-300),m.index)))continue;
+    const run=m[4],base=m.index+m[0].length-run.length,wr=/[ء-ي]+/g;let w;
+    while((w=wr.exec(run))){let word=w[0];if(word.length>2&&word[0]==='و'&&GR_CLS[word.slice(1)])word=word.slice(1);if(!GR_CLS[word])continue;
+      if(word==='ضعف'&&!/اسناده|سنده/.test(pre))continue;if(!strong&&!GR_WEAKOK.has(word))continue;
+      const st=base+w.index+(w[0].length-word.length);add(st,st+word.length,GR_CLS[word])}}
+  GR_QL.lastIndex=0;while((m=GR_QL.exec(P))){const run=m[2],base=m.index+m[0].length-run.length,wr=/[ء-ي]+/g;let w;while((w=wr.exec(run))){if(GR_CLS[w[0]])add(base+w.index,base+w.index+w[0].length,GR_CLS[w[0]])}}
+  for(const re of [GR_NOT,GR_NOT2]){re.lastIndex=0;while((m=re.exec(P))){const t=m[3]||m[2];const st=m.index+m[0].indexOf(t);
+    if(re===GR_NOT&&!m[2]&&!GR_CTX.test(P.slice(Math.max(0,st-300),st)))continue;if(re===GR_NOT&&m[2]&&!new RegExp('^'+GR_ST+'$').test(m[2])&&!GR_CTX.test(P.slice(Math.max(0,st-300),st)))continue;add(st,st+t.length,'hr')}}
+  GR_VERB.lastIndex=0;while((m=GR_VERB.exec(P))){const v=m[2],st=m.index+m[0].lastIndexOf(v),en=st+v.length;
+    if(/^(حسن|ضعف)/.test(v)){const raw=h.slice(MAP[st],MAP[en-1]+1);const nx=/^[\s،]*([ء-ي]+)/.exec(P.slice(en));if(!(/ّ/.test(raw)||(nx&&GR_NAMES.test(nx[1]))))continue}
+    add(st,en,v[0]==='ص'?'hg1':v[0]==='ح'?'hg2':'hr')}
+  GR_OK.lastIndex=0;while((m=GR_OK.exec(P))){const en=m.index+m[0].length,st=en-m[2].length;add(st,en,'hg1')}
+  if(!R.length)return h;R.sort((a,b)=>a[0]-b[0]);let o='',last=0,lastP=0;
+  for(const[a,b,cls]of R){if(a<lastP)continue;const s0=MAP[a];const e0=tail(0,MAP[b-1]+1);const seg=h.slice(s0,e0);if(/[<]/.test(seg)||P.slice(a,b).includes('\u0002'))continue;o+=h.slice(last,s0)+'<span class="'+cls+'">'+seg+'</span>';last=e0;lastP=b}
+  return o+h.slice(last)}
 function fmt(t,x,source){
-  return toAr(String(t)).split(/\n+/).filter(p=>p.trim()).map(p=>'<p>'+hadithHL(esc(p).replace(/(﴿[^﴾]*﴾|ﵟ[^ﵞ]*ﵞ|\{[^}]*\})/g,m=>{
+  const ps=toAr(String(t)).split(/\n+/).filter(p=>p.trim()).map(p=>esc(p).replace(/(﴿[^﴾]*﴾|ﵟ[^ﵞ]*ﵞ|\{[^}]*\})/g,m=>{
     if(source==='saadi'&&m[0]==='{'){
       const content=m.slice(1,-1).trim();
       if(/^[٠-٩]+(?:\s*[-–—ـ]+\s*[٠-٩]+)?$/.test(content)){
@@ -638,7 +694,8 @@ function fmt(t,x,source){
       m='﴿'+content+'﴾';
     }
     return '<span class="qq">'+(m[0]==='﴿'?veNum(m,x):m)+'</span>';
-  }))+'</p>').join('');
+  }));
+  return hadithHL(ps).map(p=>'<p>'+gradeHL(p)+'</p>').join('');
 }
 function passageHTML(s,x,cur){if(!x||x.to<=x.from)return'';let h='';for(let a=x.from;a<=x.to;a++)h+=`<span class="pa${a===cur&&x.to>x.from?' cur':''}">${esc(Q.text[s+':'+a]||'')} <span class="ve">۝${toAr(a)}</span></span> `;return `<div class="passage">${h}</div>`}
 const seg=(arr,a)=>(arr||[]).find(x=>x.from<=a&&a<=x.to);
@@ -764,6 +821,40 @@ $('#panes').addEventListener('click',e=>{const ib=e.target.closest('[data-intro]
   const b=e.target.closest('[data-act]');if(!b)return;const act=b.dataset.act;
   if(act==='addall'){const key=b.closest('.pane')?.dataset.ayah||`${st.s}:${st.a}`;const info={src:b.dataset.src,label:b.dataset.label,t:decodeURIComponent(b.dataset.t),targets:[key],origin:{key,src:b.dataset.src,label:b.dataset.label}};selInfo=info;renderSelection()}
   if(act==='goto'){const[s,a]=b.dataset.k.split(':').map(Number);if(avail(s))go(s,a);else toast('هذه الآية خارج السور المتاحة في النسخة التجريبية')}});
+/* ---- بحث داخل نص تفسير المقطع المعروض (يتجاهل التشكيل وفروق الهمزة) ---- */
+const SQ_D=/[ؐ-ًؚ-ٰٟۖ-ۭـ]/;
+function sqFold(s){let out='';const map=[];
+  for(let i=0;i<s.length;i++){let c=s[i];if(SQ_D.test(c))continue;
+    c='أإآٱ'.includes(c)?'ا':c==='ى'?'ي':c==='ة'?'ه':c==='ؤ'?'و':c==='ئ'?'ي':c;
+    if(c>='0'&&c<='9')c=AR[+c];else if(/\s/.test(c))c=' ';
+    if(c===' '&&out.endsWith(' '))continue;out+=c;map.push(i)}
+  return{out,map}}
+function sqClear(pn){pn.querySelectorAll('mark.sq').forEach(m=>{const p=m.parentNode;while(m.firstChild)p.insertBefore(m.firstChild,m);p.removeChild(m);p.normalize()});pn._sq=null}
+function sqRun(pn){sqClear(pn);const box=pn.querySelector('.psrch'),inp=pn.querySelector('.sq-in'),cnt=pn.querySelector('.sq-n'),bs=pn.querySelectorAll('.sq-b');
+  const q=sqFold(inp.value).out.trim();box.classList.toggle('on',!!inp.value.trim());if(!q){cnt.textContent='';return}
+  const segs=[];let F='',lastP=null;
+  for(const t of pn.querySelectorAll('.pbody .txt')){const w=document.createTreeWalker(t,NodeFilter.SHOW_TEXT);let n;
+    while((n=w.nextNode())){const f=sqFold(n.nodeValue);if(!f.out)continue;const p=n.parentNode.closest('p')||t;
+      if(lastP&&p!==lastP&&!F.endsWith(' '))F+=' ';lastP=p;let o=f.out,mp=f.map;if(F.endsWith(' ')&&o[0]===' '){o=o.slice(1);mp=mp.slice(1)}
+      if(!o)continue;segs.push({n,s:F.length,e:F.length+o.length,map:mp,len:n.nodeValue.length});F+=o}}
+  const hits=[];for(let i=F.indexOf(q);i>=0;i=F.indexOf(q,i+q.length))hits.push(i);
+  const pieces=[];hits.forEach((a,k)=>{const b=a+q.length;for(const g of segs){if(g.e<=a||g.s>=b)continue;
+    const l0=Math.max(a,g.s)-g.s,l1=Math.min(b,g.e)-g.s;let e=g.map[l1-1]+1;while(e<g.len&&SQ_D.test(g.n.nodeValue[e]))e++;
+    pieces.push({n:g.n,s:g.map[l0],e,k})}});
+  const byNode=new Map();pieces.forEach(p=>{(byNode.get(p.n)||byNode.set(p.n,[]).get(p.n)).push(p)});
+  byNode.forEach(ps=>{ps.sort((x,y)=>y.s-x.s);ps.forEach(p=>{const r=document.createRange();r.setStart(p.n,p.s);r.setEnd(p.n,p.e);const m=document.createElement('mark');m.className='sq';m.dataset.k=p.k;try{r.surroundContents(m)}catch(e){}})});
+  pn._sq={n:hits.length,cur:-1,v:inp.value};bs.forEach(b=>b.disabled=hits.length<2);sqGo(pn,0)}
+function sqGo(pn,i){const st=pn._sq;if(!st)return;const cnt=pn.querySelector('.sq-n');
+  if(!st.n){cnt.textContent='لا نتائج';return}
+  st.cur=((i%st.n)+st.n)%st.n;pn.querySelectorAll('mark.sq.cur').forEach(m=>m.classList.remove('cur'));
+  const ms=pn.querySelectorAll(`mark.sq[data-k="${st.cur}"]`);ms.forEach(m=>m.classList.add('cur'));
+  cnt.textContent=`${toAr(st.cur+1)} من ${toAr(st.n)}`;try{ms[0].scrollIntoView({block:'center',behavior:'smooth'})}catch(e){}}
+let sqTimer=0;
+$('#panes').addEventListener('input',e=>{const inp=e.target.closest('.sq-in');if(!inp)return;const pn=inp.closest('.pane');clearTimeout(sqTimer);sqTimer=setTimeout(()=>sqRun(pn),150)});
+$('#panes').addEventListener('keydown',e=>{const inp=e.target.closest('.sq-in');if(!inp)return;const pn=inp.closest('.pane');
+  if(e.key==='Enter'){e.preventDefault();clearTimeout(sqTimer);if(!pn._sq||pn._sq.v!==inp.value){sqRun(pn)}else sqGo(pn,pn._sq.cur+(e.shiftKey?-1:1))}
+  else if(e.key==='Escape'){inp.value='';sqRun(pn);inp.blur()}e.stopPropagation()});
+$('#panes').addEventListener('click',e=>{const b=e.target.closest('.sq-b');if(!b)return;const pn=b.closest('.pane');if(pn._sq)sqGo(pn,pn._sq.cur+(+b.dataset.sq))});
 /* ---- التنقل بين المفسرين: أسهم/سحب + شريط الاسم الثابت ---- */
 const srcSeq=()=>[...tafSeq().vis,...SECS.map(x=>x[0])];
 const scroller=()=>document.body.classList.contains('tilawa')&&document.body.classList.contains('tafopen')?$('#v-read'):window;
@@ -784,7 +875,7 @@ function switchSrc(d,i=0){const pn=$(`#panes .pane[data-p="${i}"]`);if(!pn||!D)r
   P.addEventListener('touchend',e=>{if(!ok||!pn)return;ok=false;const t=e.changedTouches[0],dx=t.clientX-x0,dy=t.clientY-y0;if(!getSelection().isCollapsed)return;if(Math.abs(dx)>70&&Math.abs(dx)>Math.abs(dy)*1.8&&Date.now()-t0<900)switchSrc(dx>0?1:-1,+pn.dataset.p)},{passive:true});
   P.addEventListener('touchcancel',()=>{ok=false},{passive:true})})();
 function refreshChips(){if(!D||!$('#v-read').classList.contains('on'))return;const before=st.src.slice();fixSrc();$$('#panes .pane').forEach((p,i)=>{p.querySelector('.chips').innerHTML=chipRow(i);if(st.src[i]!==before[i]){p.querySelector('.pbody').innerHTML=paneBody(st.src[i]);upgAll(p);decorateSources()}});updStbar()}
-function title(lbl,x,src,text){return `<div class="ptitle"><b>${esc(lbl)}</b>${x?`<span class="rng">${rng(x)}</span>`:''}${text?`<button class="btn small" data-act="addall" data-src="${src}" data-label="${esc(lbl)}" data-t="${encodeURIComponent(text)}">حفظ النص كاملًا</button>`:''}</div>`}
+function title(lbl,x,src,text){return `<div class="ptitle"><b>${esc(lbl)}</b><div class="psrch"><input class="sq-in" type="search" inputmode="search" enterkeyhint="search" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="بحث في النص" aria-label="بحث في نص التفسير"><span class="sq-n" aria-live="polite"></span><button type="button" class="sq-b" data-sq="-1" aria-label="النتيجة السابقة">↑</button><button type="button" class="sq-b" data-sq="1" aria-label="النتيجة التالية">↓</button></div>${x?`<span class="rng">${rng(x)}</span>`:''}${text?`<button class="btn small" data-act="addall" data-src="${src}" data-label="${esc(lbl)}" data-t="${encodeURIComponent(text)}">حفظ النص كاملًا</button>`:''}</div>`}
 function paneBody(k){const a=st.a;const L=LABEL[k];const none=`<div class="empty">لا يوجد في «${esc(L)}» شيء لهذه الآية.</div>`;
   if(k==='mine'){if(!D.mine)return title(L)+`<div class="empty">«تفسيري» لم يُضَف لهذه السورة بعد.</div>`;let h='';const x=seg(D.mine.segs,a);const basm=D.s===1&&a===1&&x;
     const items=[];if(a===1){if(D.mine.intro)items.push(['intro','مقدمة السورة',D.mine.intro]);(D.mine.introExtra||[]).forEach((e,i)=>items.push(['x'+i,e.title,e.t]));if(basm)items.push(['basm','البسملة',x.t])}
