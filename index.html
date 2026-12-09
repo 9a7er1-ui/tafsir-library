@@ -220,6 +220,7 @@ html.lap .mbas.lapb{color:var(--gold);direction:rtl;font-size:1em}
 .rkh{display:none;align-items:center;gap:6px;flex:0 0 auto}.rkh .khp{white-space:nowrap}.mode-khatma .rkh{display:flex}.rkh .khp{font:700 13px "TLKufi"}
 .rbar .rkh button{min-height:34px;font-size:13px}
 @media(max-width:620px){.rbar .ttl{display:none}.rbar .rmodes button{padding:2px 8px;font-size:14px}}
+#upBtn{position:fixed;bottom:calc(18px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%) scale(.8);width:46px;height:46px;border-radius:50%;border:1px solid var(--line);background:var(--paper);color:var(--ink);box-shadow:0 2px 10px rgba(0,0,0,.18);display:none;align-items:center;justify-content:center;opacity:0;transition:opacity .2s,transform .2s;z-index:60;padding:0}#upBtn.on{opacity:.94;transform:translateX(-50%) scale(1)}body.tafopen #upBtn{display:flex}#upBtn:not(.on){pointer-events:none}
 #tafX{display:none}body.tafopen #tafX{display:inline-flex;flex:0 0 46px!important}body.tafopen #toMushaf{display:none}
 .mode-tilawa .mw,.mode-khatma .mw,.mode-hifz .mw{cursor:default}
 .mhead .sn.svg{display:flex;align-items:center;justify-content:center;height:100%;color:#1b211e}
@@ -483,11 +484,13 @@ body.tilawa .stbar{padding-top:calc(6px + env(safe-area-inset-top))}
     <div class="surahs" id="slist"></div>
   </section>
 
+  <button id="upBtn" aria-label="إلى أعلى الصفحة" title="إلى الأعلى" type="button"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button>
   <section class="view" id="v-read">
     <div class="ayahbar">
       <button class="btn" id="tafX" aria-label="إغلاق" title="إغلاق التفسير"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button><span class="ref" id="aref"></span>
       <button class="btn" id="prevA" aria-label="الآية السابقة" title="السابقة"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16M14 6l6 6-6 6"/></svg></button>
       <button class="btn" id="nextA" aria-label="الآية التالية" title="التالية"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4M10 6l-6 6 6 6"/></svg></button>
+      <button class="btn" id="ayS" aria-label="بحث عن آية" title="بحث عن آية"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg></button>
       <button class="btn" id="toMushaf" aria-label="في المصحف" title="في المصحف"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6.5C10 5 7 4.5 3.5 5v13c3.5-.5 6.5 0 8.5 1.5 2-1.5 5-2 8.5-1.5V5C17 4.5 14 5 12 6.5z"/><path d="M12 6.5v13"/></svg></button>
       <button class="btn" id="cmpBtn" aria-label="مقارنة" title="مقارنة"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4.5" width="7.5" height="15" rx="1.5"/><rect x="13.5" y="4.5" width="7.5" height="15" rx="1.5"/></svg></button>
       <button class="btn" id="tafSet" aria-label="إعدادات التفسير" title="إعدادات التفسير"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2.8v2.4M12 18.8v2.4M2.8 12h2.4M18.8 12h2.4M5.5 5.5l1.7 1.7M16.8 16.8l1.7 1.7M5.5 18.5l1.7-1.7M16.8 7.2l1.7-1.7"/></svg></button>
@@ -563,7 +566,7 @@ const EXT=['التفسير المحرر','عون الرحمن (اللاحم)'];
 let Q=null; const cache={};
 const st=Object.assign({s:1,a:1,src:['mine','kathir'],cmp:false,page:1,mode:'ref',fs:28,afs:32,lastM:'tilawa',tmode:'tilawa'},store.get('tl.state',{}));
 const TFONTS={sheh:['شهرزاد','"TLSheh","TLAmiri",serif',1.8],naskh:['نوتو نسخ','"TLNaskh","TLAmiri",serif'],sans:['نوتو سنس','"TLSans","TLAmiri",sans-serif'],amiri:['أميري','"TLAmiri","Amiri",serif'],arial:['Arial','Arial,"TLAmiri",sans-serif'],trad:['Traditional Arabic','"Traditional Arabic","TLAmiri",serif']};
-const save=()=>{const old=store.get('tl.state',{});if(['fs','afs','tf'].some(k=>old[k]!==st[k])){store.set('tl.prefs.u',Date.now());schedSync()}return store.set('tl.state',{s:st.s,a:st.a,src:st.src,cmp:st.cmp,page:st.page,mode:st.mode,fs:st.fs,afs:st.afs,lastM:st.lastM,tmode:st.tmode,tf:st.tf})};
+const save=()=>{const old=store.get('tl.state',{});if(['fs','afs','tf'].some(k=>old[k]!==st[k])){store.set('tl.prefs.u',Date.now());schedSync()}return store.set('tl.state',{s:st.s,a:st.a,src:st.src,cmp:st.cmp,page:st.page,mode:st.mode,fs:st.fs,afs:st.afs,lastM:st.lastM,tmode:st.tmode,tf:st.tf,tafOpen:st.tafOpen})};
 let NB=store.get('tl.nb',{}); // key "s:a" -> {q:[{src,label,t,ts}],my:'',links:[]}
 let UCOL=null;const wq={};
 const docId=k=>'a'+k.replace(':','_');
@@ -643,12 +646,37 @@ const sname=s=>Q.names[s];
 function veNum(q,x){return q.replace(/\s*\(\s*([٠-٩0-9]+)\s*\)/g,(m,n)=>{const v=+String(n).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d));if(x&&x.from&&(v<x.from||v>x.to))return m;return ' <span class="ve" aria-label="'+toAr(v)+'">۝'+toAr(v)+'</span>'})}
 const PROPH=/ﷺ|صلي الله عليه|رسول الله|النبي/,plainAr=t=>t.replace(/<[^>]*>/g,'').replace(/[\u064B-\u065F\u0670\u0640]/g,'').replace(/ى/g,'ي').replace(/ٱ/g,'ا');
 // يميّز نص الحديث النبوي: ما بين علامتي تنصيص بعد ذكر النبي ﷺ مباشرة، ويمتد عبر الفقرات (حتى ٤ فقرات) إذا قُطع بينها
-function hadithHL(arr){const SEP='\u0001',J=arr.join(SEP);
+function hadithHLold(arr){const SEP='\u0001',J=arr.join(SEP);
   const out=J.replace(/&quot;((?:(?!&quot;)[\s\S]){1,2500}?)&quot;/g,(m,inner,off)=>{if((inner.match(/\u0001/g)||[]).length>3)return m;
     if(!PROPH.test(plainAr(J.slice(Math.max(0,off-200),off).replace(/\u0001/g,' ')).slice(-60)))return m;
     if((inner.match(/<span/g)||[]).length!==(inner.match(/<\/span>/g)||[]).length)return m;
     return m.split(SEP).map(z=>z?'<span class="hd">'+z+'</span>':z).join(SEP)});
   return out.split(SEP)}
+// نسخة تفهم الاقتباس داخل الاقتباس بمطابقة علامات التنصيص بمواضعها (فتح/إغلاق)، وتعود للقديمة إن كان النص غير منتظم
+function hadithHLnew(arr,OLD){const SEP='\u0001',Qt='&quot;',J=arr.join(SEP),L=Qt.length;
+  const pos=[];for(let i=J.indexOf(Qt);i>=0;i=J.indexOf(Qt,i+1))pos.push(i);if(!pos.length)return arr;
+  const ws=c=>c===''||/[\s\u0001]/.test(c),pn=c=>/[.,،؛:؟!)\]»؟]/.test(c);
+  const kind=p=>{const b=J[p-1]||'',a=J[p+L]||'';const bo=ws(b)||/[(\[«:،]/.test(b),ac=ws(a)||pn(a);
+    if(bo&&!ac)return 'o';if(!bo&&ac)return 'c';return '?'};
+  const stack=[],found=[];let clean=true;
+  for(const p of pos){const k=kind(p);
+    if(!stack.length){if(k!=='o'){clean=false;break}stack.push(p);continue}
+    if(k==='o'){stack.push(p);continue}
+    if(k!=='c'){clean=false;break}
+    const s=stack.pop();found.push([s,p+L])}
+  if(!clean||stack.length)return OLD(arr);
+  const keep=[];
+  for(const[s,e]of found){const inner=J.slice(s+L,e-L);
+    const prophet=PROPH.test(plainAr(J.slice(Math.max(0,s-200),s).replace(/\u0001/g,' ')).slice(-60));
+    if(!prophet)continue;
+    if(inner.length>2500||(inner.match(/\u0001/g)||[]).length>3)return OLD(arr);
+    if((inner.match(/<span/g)||[]).length!==(inner.match(/<\/span>/g)||[]).length)continue;
+    keep.push([s,e])}
+  keep.sort((a,b)=>a[0]-b[0]||b[1]-a[1]);const top=[];let end=-1;for(const r of keep){if(r[0]>=end){top.push(r);end=r[1]}}
+  if(!top.length)return arr;
+  let o='',last=0;for(const[s,e]of top){o+=J.slice(last,s)+J.slice(s,e).split(SEP).map(z=>z?'<span class="hd">'+z+'</span>':z).join(SEP);last=e}
+  return (o+J.slice(last)).split(SEP)}
+function hadithHL(arr){return hadithHLnew(arr,hadithHLold)}
 /* درجة الحديث: تلوين كلمة الحكم فقط (غامقة) وقت العرض، في عبارات الحكم لا في كل موضع */
 const GR_ST='(?:الحديث|حديث|واسناده|اسناده|وسنده|سنده)',GR_WK='(?:وهذا|هذا|وهو|هو)';
 const GR_ALL='صحيح|حسن|ضعيف|غريب|منكر|مكذوب|موضوع|مرسل|منقطع|مجهول|ضعف',GR_WEAKOK=new Set(['صحيح','ضعيف','مرسل','منقطع']);
@@ -710,7 +738,7 @@ function show(v){if(v==='mushaf')v='tilawa';document.body.classList.remove('tafo
   document.body.classList.toggle('tilawa',v==='tilawa');
   if(v==='tilawa'||v==='mushaf'){st.lastM=v;save()}
   try{history.replaceState(null,'','#'+v)}catch(e){}
-  if(v==='read')renderAyah();if(v==='mushaf')renderPage();if(v==='nb')renderNB();if(v==='tilawa'){applyTMode(true);renderTilawa();showBars(false)}if(v!=='tilawa')window.scrollTo(0,0)}
+  if(v==='read')renderAyah();if(v==='mushaf')renderPage();if(v==='nb')renderNB();if(v==='tilawa'){applyTMode(true);renderTilawa();showBars(false)}if(v!=='tilawa'){st.tafOpen=false;window.scrollTo(0,0)}}
 $('#tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.v==='nb')return openBenefits(`${st.s}:${st.a}`);show(b.dataset.v)});
 
 /* ---------- search ---------- */
@@ -820,7 +848,7 @@ function tafSeq(){const ord=(U.set.tord||[]).filter(k=>TAFS.some(t=>t[0]===k));c
 function fixSrc(){const{vis}=tafSeq();let ch=false;st.src=st.src.map(k=>{if(TAFS.some(t=>t[0]===k)&&!vis.includes(k)){ch=true;return vis[0]}return k});if(ch)save()}
 function chipRow(i){const cur=st.src[i];return tafSeq().vis.map(k=>`<button class="chip${k==='mine'?' mine':''}${cur===k?' on':''}${has(k)?'':' dim'}" data-k="${k}">${LABEL[k]}</button>`).join('')+SECS.map(([k,l])=>`<button class="chip sec${cur===k?' on':''}${has(k)?'':' dim'}" data-k="${k}">${l}</button>`).join('')}
 $('#panes').addEventListener('click',e=>{const ib=e.target.closest('[data-intro]');if(ib){const key=D.s+ib.dataset.intro;if(OPEN.has(key))OPEN.delete(key);else OPEN.add(key);const pn=ib.closest('.pane');pn.querySelector('.pbody').innerHTML=paneBody(st.src[+pn.dataset.p]||'kathir');return}
-  const c=e.target.closest('.chip');if(c){const i=+c.closest('.pane').dataset.p;st.src[i]=c.dataset.k;save();const p=c.closest('.pane');p.querySelector('.chips').innerHTML=chipRow(i);p.querySelector('.pbody').innerHTML=paneBody(c.dataset.k);upgAll(p);decorateSources();const on=p.querySelector('.chip.on');try{on.scrollIntoView({block:'nearest',inline:'nearest'})}catch(e){}return}
+  const c=e.target.closest('.chip');if(c){const i=+c.closest('.pane').dataset.p;st.src[i]=c.dataset.k;save();const p=c.closest('.pane');p.querySelector('.chips').innerHTML=chipRow(i);p.querySelector('.pbody').innerHTML=paneBody(c.dataset.k);upgAll(p);decorateSources();if(p.getBoundingClientRect().top<-4)try{p.scrollIntoView({block:'start'})}catch(e){}const on=p.querySelector('.chip.on');try{on.scrollIntoView({block:'nearest',inline:'nearest'})}catch(e){}return}
   const b=e.target.closest('[data-act]');if(!b)return;const act=b.dataset.act;
   if(act==='addall'){const key=b.closest('.pane')?.dataset.ayah||`${st.s}:${st.a}`;const info={src:b.dataset.src,label:b.dataset.label,t:decodeURIComponent(b.dataset.t),targets:[key],origin:{key,src:b.dataset.src,label:b.dataset.label}};selInfo=info;renderSelection()}
   if(act==='goto'){const[s,a]=b.dataset.k.split(':').map(Number);if(avail(s))go(s,a);else toast('هذه الآية خارج السور المتاحة في النسخة التجريبية')}});
@@ -1307,9 +1335,9 @@ const readPositions=new Map();function rememberRead(){if($('#v-read').classList.
 function restoreRead(){const pos=readPositions.get(`${st.s}:${st.a}:${st.src.join(',')}`);if(pos){$('#v-read').scrollTop=pos.panel;if(!document.body.classList.contains('tilawa'))window.scrollTo(0,pos.win)}}
 let _rd=null;function dock(on){const r=$('#v-read');if(on){if(!_rd)_rd=r.nextElementSibling;$('#v-tilawa').appendChild(r)}else if(_rd&&r.parentNode===$('#v-tilawa')){_rd.parentNode.insertBefore(r,_rd)}}
 function openTaf(k){const[s,a]=k.split(':').map(Number);if(!avail(s)){toast('التفسير لهذه السورة غير محمّل');return}
-  const wasOpen=document.body.classList.contains('tafopen');if(wasOpen)rememberRead();meaningRequest++;hideSelection();getSelection()?.removeAllRanges();if(!wasOpen||`${st.s}:${st.a}`!==k)$('#panes').replaceChildren();$('#rbubble').classList.remove('on');st.s=s;st.a=a;st.hl=k;save();hlAyah(k,rtrack);
+  const wasOpen=document.body.classList.contains('tafopen');if(wasOpen)rememberRead();meaningRequest++;hideSelection();getSelection()?.removeAllRanges();if(!wasOpen||`${st.s}:${st.a}`!==k)$('#panes').replaceChildren();$('#rbubble').classList.remove('on');st.s=s;st.a=a;st.hl=k;st.tafOpen=true;save();hlAyah(k,rtrack);
   dock(true);document.body.classList.add('tafopen');document.body.classList.toggle('taf-wide',tafWide());$('#v-read').classList.add('on');renderAyah();$('#v-read').scrollTop=0}
-function closeTaf(q){rememberRead();if(T.mode==='tafsir')T.keepAt=Date.now();document.body.classList.remove('tafopen');$('#rbubble').classList.remove('on');$('#v-read').classList.remove('on');dock(false);if(!q)st.hl=null;hlAyah(st.hl,rtrack)}
+function closeTaf(q){st.tafOpen=false;save();rememberRead();if(T.mode==='tafsir')T.keepAt=Date.now();document.body.classList.remove('tafopen');$('#rbubble').classList.remove('on');$('#v-read').classList.remove('on');dock(false);if(!q)st.hl=null;hlAyah(st.hl,rtrack)}
 $('#tafX').onclick=()=>{hideSelection();getSelection()?.removeAllRanges();closeTaf(true)};
 function syncTaf(){if(!document.body.classList.contains('tafopen'))return;const k=`${st.s}:${st.a}`,p=Q.page[k];st.hl=k;if(p&&p!==st.page&&!(spread(st.page).includes(p)))setPage(p,{hl:k,push:false});else hlAyah(k,rtrack)}
 $('#rslider').addEventListener('input',e=>{$('#rpn').textContent=toAr(e.target.value)});
@@ -1377,6 +1405,29 @@ async function shareAyah(k){const[s,a]=k.split(':');const txt=`${Q.text[k]} ﴿$
   cv.toBlob(async b=>{if(!b)return toast('تعذّر إنشاء الصورة');const file=new File([b],`آية-${s}-${a}.png`,{type:'image/png'});
     try{if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:`${sname(s)} ${toAr(a)}`});return}}catch(e){if(e&&e.name==='AbortError')return}
     const u=URL.createObjectURL(b);const l=document.createElement('a');l.href=u;l.download=file.name;document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);toast('نُزّلت الصورة')},'image/png')}
+
+/* ---------- ayah search (from tafsir) + back-to-top ---------- */
+function openAyahSearch(){
+  const rec=()=>store.get('tl.recentAy',[]).filter(k=>/^\d+:\d+$/.test(k)&&Q.text[k]);
+  const recHTML=()=>{const r=rec();return r.length?`<div class="small muted">آخر ما انتقلتَ إليه</div>`+r.map(k=>{const[s,a]=k.split(':');return `<button class="res" data-k="${k}"><div class="ref">${esc(sname(s))} ${toAr(a)}</div><div class="small">${esc(Q.text[k])}</div></button>`}).join(''):''};
+  dialog(`<h2 style="margin-top:0">بحث عن آية</h2><input id="aysq" placeholder="اكتب كلمة أو كلمتين من الآية" style="width:100%" autocomplete="off"><div id="aysr" style="margin-top:8px">${recHTML()}</div><div class="row"><button class="btn" data-close>إغلاق</button></div>`);
+  $('#aysq').focus();let h;
+  const run=()=>{const q=$('#aysq').value.trim(),box=$('#aysr');if(!q){box.innerHTML=recHTML();return}
+    const r=parseRef(q);const pre=r?`<button class="res" data-k="${r.s}:${r.a}"><div class="ref">${esc(sname(r.s))} — الآية ${toAr(r.a)}</div></button>`:'';
+    const res=quranMatches(q).filter(k=>avail(k.split(':')[0]));
+    box.innerHTML=pre+`<div class="small muted">${toAr(res.length)} موضعًا</div>`+res.slice(0,100).map(k=>{const[s,a]=k.split(':');return `<button class="res" data-k="${k}"><div class="ref">${esc(sname(s))} ${toAr(a)}</div><div class="small">${hl(Q.text[k],q)}</div></button>`}).join('')};
+  $('#aysq').addEventListener('input',()=>{clearTimeout(h);h=setTimeout(run,200)});
+  $('#aysr').addEventListener('click',e=>{const b=e.target.closest('.res');if(!b)return;const k=b.dataset.k,[s]=k.split(':').map(Number);if(!avail(s)){toast('التفسير لهذه السورة غير محمّل');return}
+    store.set('tl.recentAy',[k,...rec().filter(x=>x!==k)].slice(0,5));closeDlg();
+    if(document.body.classList.contains('tafopen'))openTaf(k);else go(s,+k.split(':')[1])})}
+$('#ayS').onclick=openAyahSearch;
+(()=>{const up=$('#upBtn'),R=()=>$('#v-read');
+  const top=()=>Math.max(R().scrollTop||0,window.scrollY||0,document.scrollingElement?document.scrollingElement.scrollTop:0);
+  const upd=()=>up.classList.toggle('on',document.body.classList.contains('tafopen')&&top()>500);
+  R().addEventListener('scroll',upd,{passive:true});window.addEventListener('scroll',upd,{passive:true});
+  new MutationObserver(upd).observe(document.body,{attributes:true,attributeFilter:['class']});
+  up.onclick=()=>{const el=R(),useEl=el.scrollTop>0,from=useEl?el.scrollTop:window.scrollY,t0=performance.now(),dur=Math.min(650,250+from/12);
+    const ease=x=>1-Math.pow(1-x,3);const stepF=now=>{const p=Math.min(1,(now-t0)/dur),y=Math.round(from*(1-ease(p)));if(useEl)el.scrollTop=y;else window.scrollTo(0,y);if(p<1)requestAnimationFrame(stepF)};requestAnimationFrame(stepF)}})();
 
 /* ---------- reader search ---------- */
 function quranMatches(q){const nq=norm(q),na=NA(nq),lq=LOOSE(q);const res=[];if(!QNA){QNA={};QLO={};for(const k in Q.norm){QNA[k]=NA(Q.norm[k]);QLO[k]=LOOSE(Q.text[k])}}for(const k in Q.norm){if(Q.norm[k].includes(nq)||(na.length>2&&QNA[k].includes(na))||(lq.length>1&&QLO[k].includes(lq)))res.push(k)}
@@ -1603,6 +1654,7 @@ async function openSettings(){let F=null;try{F=await getJSON('files.json')}catch
   if(!store.get('tl.mig.sheh',0)){store.set('tl.mig.sheh',1);if(!st.tf&&(st.fs||19)===19){st.fs=28;save()}}
   $('#loading').remove();applyTheme();wake();fillSurahSelects();setMode(st.mode||'ref');$('#ssurah').value=st.s;
   cloudInit();setCloud();ghSync();const v=(location.hash||'').slice(1);normalizeQuotes();T.mode='tilawa';st.tmode='tilawa';show('tilawa');updateChromeColor();
+  if(st.tafOpen&&avail(st.s)){const k=`${st.s}:${st.a}`,w=()=>{if(T.busy)return setTimeout(w,120);openTaf(k)};setTimeout(w,60)}
   if('serviceWorker' in navigator&&location.protocol==='https:'&&!/claude/.test(location.hostname)){try{navigator.serviceWorker.register('sw.js')}catch(e){}}qg()})();
 }
 </script>
