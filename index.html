@@ -1288,7 +1288,7 @@ async function buildPage(p,box,o){o=o||{};let pg,f;
   const dv=dvOnPage(p);
   const meta=await metaAll(),juz=juzOf(fs0,fa0),rub=(meta.rub||[]).reduce((n,[ss,aa],i)=>ss<fs0||ss===fs0&&aa<=fa0?i:n,0);
   const topOld=`<div class="mtop"><span class="page-surah">${ss.map(x=>toAr(x)+' '+esc(sname(x))+' ('+toAr(Q.counts[x])+')').join(' • ')}</span><span class="page-number">${toAr(p)}</span><span class="page-juz">${pgBook(p,Math.floor(rub/4)+1)}<span>الجزء ${toAr(juz)} (${toAr(rub%8+1)}/٨)</span></span></div>`+(dv.length?`<div class="dvtags">${dv.map(i=>`<i class="c${i}" title="${esc(U.div.names[i-1])}"></i>`).join('')}</div>`:'');
-  const rsm=new Map();if(p>=3&&U.set.hz!==false)(meta.rub||[]).forEach(([a,b],i)=>{if(Q.page[a+':'+b]===p)rsm.set(a+':'+b+':1',i%4)});
+  const rsm=new Map();
   const hzm=l=>{const q=l.words.map(w=>rsm.get(w.location)).find(v=>v!==undefined);return q===undefined?'':`<i class="hzm" aria-hidden="true">${hzSvg(q)}</i>`};
   const bmOn=dv.includes(1),jz=juzIdxOf(p)+1,rj=p===juzPages()[jz-1]?(jz-1)*8:rub;
   const top=p<3?topOld:`<div class="mtop"><span class="page-surah" data-hd="s">${ss.map(x=>toAr(x)+' '+esc(sname(x))+' ('+toAr(Q.counts[x])+')').join(' • ')}</span><span class="page-number" data-hd="p">${toAr(p)}</span><span class="page-juz"><button type="button" class="pgbk" data-hd="bm" aria-label="${bmOn?'إزالة علامة الصفحة':'وضع علامة على الصفحة'}">${pgBook(p,pgInJuz(p),'الصفحة ضمن الجزء')}</button><span data-hd="j">الجزء ${toAr(jz)} (${toAr(rj%8+1)}/٨)</span></span></div>`+(bmOn?'<i class="bmrib" aria-hidden="true"></i>':'')+(dv.some(i=>i!==1)?`<div class="dvtags">${dv.filter(i=>i!==1).map(i=>`<i class="c${i}" title="${esc(U.div.names[i-1])}"></i>`).join('')}</div>`:'');
@@ -1298,7 +1298,7 @@ async function buildPage(p,box,o){o=o||{};let pg,f;
     if(l.type==='basmala'&&LAP&&bm)return `<div class="mbas lapb" style="font-family:'${bm.f}'">${bm.t.split(' ').map(w=>`<span class="bw">${esc(w)}</span>`).join(' ')}</div>`;
     if(l.type==='basmala')return f&&l.qpcV2?`<div class="mbas" style="font-family:'${l.f&&loadedFonts[l.f]===1?l.f:f}'">${esc(l.qpcV2)}</div>`:`<div class="mbas" style="font-family:'TLAmiriQuran','Amiri Quran'">بِسْمِ ٱللَّهِ ٱلرَّحْمَـٰنِ ٱلرَّحِيمِ</div>`;
     const cen=p<3||!!l.c;
-    return `<div class="mline${cen?' center':''}${cen&&p<3?' pg12':''}" style="font-family:${f?`'${f}'`:"'TLAmiriQuran','Amiri Quran',serif;gap:.22em"}">`+(rsm.size?hzm(l):'')+l.words.map(w=>{const[s,a]=w.location.split(':');const k=s+':'+a;const words=w.word.trim().split(/\s+/),glyphs=w.qpcV2.trim().split(/\s+/);let mk='';
+    return `<div class="mline${cen?' center':''}${cen&&p<3?' pg12':''}" style="font-family:${f?`'${f}'`:"'TLAmiriQuran','Amiri Quran',serif;gap:.22em"}">`+(rsm.size?hzm(l):'')+l.words.map(w=>{const[s,a]=w.location.split(':');const k=s+':'+a;const words=w.word.trim().split(/\s+/),glyphs=w.qpcV2.trim().split(/\s+/);if(f&&U.set.hz!==false&&/۞/.test(w.word)&&glyphs.length<words.length)glyphs.unshift(String.fromCharCode(glyphs[0].charCodeAt(0)-1));let mk='';
       if(/^[٠-٩0-9]+$/.test(words.at(-1))){const number=words.pop();mk=f?glyphs.pop():'﴿'+toAr(number)+'﴾'}
       const txt=f?glyphs.join(' '):words.join(' ');
       const di=U.div.pos.indexOf(k)+1;
