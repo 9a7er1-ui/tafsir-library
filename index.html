@@ -500,8 +500,9 @@ body.tilawa .stbar{padding-top:calc(6px + env(safe-area-inset-top))}
 .ixg.pg{grid-template-columns:repeat(auto-fill,minmax(58px,1fr));gap:8px}
 .pgi{display:flex;flex-direction:column;align-items:center;gap:2px;min-height:60px;padding:6px 0;border:0;border-radius:12px;background:var(--paper);color:var(--ink);font-size:14px}
 .pgi[hidden]{display:none}
-.pgi svg{width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;opacity:.75}
-.pgi.cur{background:var(--green);color:#fff}.pgi.cur svg{opacity:1}
+.pgi svg{width:30px;height:30px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.pgi svg path{opacity:.7}.pgi svg path.g{fill:var(--green);stroke:var(--green);opacity:1}
+.pgi.cur{box-shadow:inset 0 0 0 2px var(--green);font-weight:700}
 </style>
 </head>
 <body>
@@ -1611,7 +1612,7 @@ function ringSvg(q,cur){const R=17,C=2*Math.PI*R;const col=cur?'var(--green)':'c
   return `<svg width="34" height="34" viewBox="0 0 44 44"><circle cx="22" cy="22" r="${R}" fill="none" stroke="color-mix(in srgb,var(--ink) 10%,var(--paper))" stroke-width="5"/><circle cx="22" cy="22" r="${R}" fill="none" stroke="${col}" stroke-width="5" stroke-linecap="round" stroke-dasharray="${C*q/4} ${C}" transform="rotate(-90 22 22)"/></svg>`}
 const sRow=(s,key,page,cur,more)=>`<div class="ixr${cur?' cur':''}" role="button" tabindex="0" data-k="${key}" ${cur?'data-cur="1"':''}><span class="cn">${toAr(s)}</span><span class="tx"><b>${esc(sname(s))}</b><span>${ayLabel(Q.counts[s])} · ${MADANI.has(+s)?'مدنية':'مكية'}</span></span>${more?`<button type="button" class="ixm" data-more="s${s}" aria-label="أرقام الصفحات والآيات" aria-expanded="false">⋯</button>`:`<span class="pg">${toAr(page)}<i dir="ltr">‹</i></span>`}</div>`;
 let pxOpen=null,pxTab='p';
-const BKI='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5C6.5 4.5 9.5 4.5 12 6c2.5-1.5 5.5-1.5 8-.5V19c-2.5-1-5.5-1-8 .5-2.5-1.5-5.5-1.5-8-.5z"/><path d="M12 6v13.5"/></svg>';
+const bki=n=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path class="${n%2===0?'g':''}" d="M12 6C9.5 4.5 6.5 4.5 4 5.5V19c2.5-1 5.5-1 8 .5z"/><path class="${n%2?'g':''}" d="M12 6c2.5-1.5 5.5-1.5 8-.5V19c-2.5-1-5.5-1-8 .5z"/></svg>`;
 function ixMore(id){const cp=+st.page||1;
   if(id[0]==='s'){const n=+id.slice(1),a=Q.page[n+':1'],b=Q.page[n+':'+Q.counts[n]];let g='';
     if(pxTab==='p'){for(let p=a;p<=b;p++)g+=`<button type="button" class="ixn${p===cp?' cur':''}" data-pgo="${p}">${toAr(p)}</button>`}
@@ -1636,7 +1637,7 @@ async function pIndex(){const M=await metaAll();const body=$('#pbody');const J=M
       for(let s=s0;s<=last;s++){const first=s===s0;const key=first?`${s}:${a0}`:`${s}:1`;c+=sRow(s,key,Q.page[key],j===curJ&&s===st.s)}
       return `<div class="ixj hd" id="ix-${j+1}"><span>الجزء ${toAr(j+1)}</span><button type="button" class="ixm" data-more="j${j+1}" aria-label="أرقام الصفحات" aria-expanded="false">⋯</button></div><div class="ixc">${c}</div>`}).join('')}
   else if(pidx==='p'){const cp=+st.page||1;
-    rows=`<div class="ixq"><input id="pgq" type="text" inputmode="numeric" placeholder="ابحث برقم الصفحة" autocomplete="off" aria-label="بحث برقم الصفحة"></div><div class="ixg pg">`+Array.from({length:604},(_,i)=>{const n=i+1;return `<button type="button" class="pgi${n===cp?' cur':''}" data-pgo="${n}" ${n===cp?'data-cur="1"':''}>${BKI}<span>${toAr(n)}</span></button>`}).join('')+'</div>'}
+    rows=`<div class="ixq"><input id="pgq" type="text" inputmode="numeric" placeholder="ابحث برقم الصفحة" autocomplete="off" aria-label="بحث برقم الصفحة"></div><div class="ixg pg">`+Array.from({length:604},(_,i)=>{const n=i+1;return `<button type="button" class="pgi${n===cp?' cur':''}" data-pgo="${n}" ${n===cp?'data-cur="1"':''}>${bki(n)}<span>${toAr(n)}</span></button>`}).join('')+'</div>'}
   else{const cr=rubOfKey(M,st.s,st.a);const R=M.rub||[];let h='';
     R.forEach(([s,a],i)=>{if(i%8===0){if(i)h+='</div>';h+=`<div class="ixj" id="ix-${i/8+1}">الجزء ${toAr(i/8+1)}</div><div class="ixc">`}
       const q=i%4,hz=Math.floor(i/4)+1,cur=i===cr;
