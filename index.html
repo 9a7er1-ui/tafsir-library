@@ -661,7 +661,7 @@ let QG=null;async function qg(){if(!QG){try{QG=await getJSON('data/qpc.json')}ca
 const LETTER=/[ء-يٱ-ۓۺ-ۿ]/;
 function tokMap(k){let n=0;return Q.text[k].split(' ').map(t=>LETTER.test(t)?++n:Math.max(n,1))}
 async function qHTML(k,cls){const G=await qg();const g=G&&G[k];if(!g)return null;const fs=await Promise.all(g.map(x=>pageFont(x[0])));if(fs.some(f=>!f))return null;let i=0;
-  return g.map((x,j)=>x.slice(1).map(gl=>{i++;const c=cls?cls(i):null;return `<span class="qw${c&&c[0]?' '+c[0]:''}" data-w="${i}"${c&&c[1]?' '+c[1]:''} style="font-family:'${fs[j]}'">${esc(gl)}</span>`}).join(' ')).join(' ')}
+  return g.map((x,j)=>x.slice(1).map(gl=>{i++;const c=cls?cls(i):null;/* رمز الآية يأتي ملتصقًا بآخر كلمة («كلمة رمز»): يُفصل في عنصر مستقل ليأتي بعدها لا قبلها */return gl.split(/\s+/).filter(Boolean).map(t=>`<span class="qw${c&&c[0]?' '+c[0]:''}" data-w="${i}"${c&&c[1]?' '+c[1]:''} style="font-family:'${fs[j]}'">${esc(t)}</span>`).join(' ')}).join(' ')).join(' ')}
 async function upg(el){if(el._up)return;el._up=1;const k=el.dataset.k;const tc=el.dataset.c?JSON.parse(el.dataset.c):{};const tm=tokMap(k);const cm={};for(const t in tc)cm[tm[t-1]]=tc[t];
   const h=await qHTML(k,i=>[cm[i]||'','']);if(h){el.innerHTML=h;el.classList.add('qpcd')}}
 const qio='IntersectionObserver' in window?new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){qio.unobserve(e.target);upg(e.target)}}),{rootMargin:'300px'}):null;
