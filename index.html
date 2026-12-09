@@ -1298,7 +1298,7 @@ async function buildPage(p,box,o){o=o||{};let pg,f;
     if(l.type==='basmala'&&LAP&&bm)return `<div class="mbas lapb" style="font-family:'${bm.f}'">${bm.t.split(' ').map(w=>`<span class="bw">${esc(w)}</span>`).join(' ')}</div>`;
     if(l.type==='basmala')return f&&l.qpcV2?`<div class="mbas" style="font-family:'${l.f&&loadedFonts[l.f]===1?l.f:f}'">${esc(l.qpcV2)}</div>`:`<div class="mbas" style="font-family:'TLAmiriQuran','Amiri Quran'">بِسْمِ ٱللَّهِ ٱلرَّحْمَـٰنِ ٱلرَّحِيمِ</div>`;
     const cen=p<3||!!l.c;
-    return `<div class="mline${cen?' center':''}${cen&&p<3?' pg12':''}" style="font-family:${f?`'${f}'`:"'TLAmiriQuran','Amiri Quran',serif;gap:.22em"}">`+(rsm.size?hzm(l):'')+l.words.map(w=>{const[s,a]=w.location.split(':');const k=s+':'+a;const words=w.word.trim().split(/\s+/),glyphs=w.qpcV2.trim().split(/\s+/);if(f&&U.set.hz!==false&&/۞/.test(w.word)&&glyphs.length<words.length)glyphs.unshift(String.fromCharCode(glyphs[0].charCodeAt(0)-1));let mk='';
+    return `<div class="mline${cen?' center':''}${cen&&p<3?' pg12':''}" style="font-family:${f?`'${f}'`:"'TLAmiriQuran','Amiri Quran',serif;gap:.22em"}">`+(rsm.size?hzm(l):'')+l.words.map(w=>{const[s,a]=w.location.split(':');const k=s+':'+a;const words=w.word.trim().split(/\s+/),glyphs=w.qpcV2.trim().split(/\s+/);if(f&&U.set.hz!==false&&/۞/.test(w.word)&&glyphs.length<words.length)glyphs.push(String.fromCharCode(glyphs[0].charCodeAt(0)-1));let mk='';
       if(/^[٠-٩0-9]+$/.test(words.at(-1))){const number=words.pop();mk=f?glyphs.pop():'﴿'+toAr(number)+'﴾'}
       const txt=f?glyphs.join(' '):words.join(' ');
       const di=U.div.pos.indexOf(k)+1;
