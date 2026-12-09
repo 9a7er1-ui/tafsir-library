@@ -152,7 +152,7 @@ details.fold summary{cursor:pointer;font-weight:600;min-height:36px;display:flex
 .mline.center{justify-content:center;gap:.25em}
 .mline.center.pg12{gap:0}
 .mline:not(.pg12) .mw{-webkit-text-stroke:.005em currentColor}
-.mpage.fit.wide{padding-inline:0}.mpage.fit.wide .mtop{inset-inline:0}
+.mpage.fit.wide{padding-inline:0}.mpage.fit.wide .mtop{inset-inline:0}.mpage.fit.widet .mtop{width:var(--lw);max-width:100%;margin-inline:auto}
 .mpage.fit .mhead.pg12{margin-bottom:calc(var(--lh)*.83)}
 .mline .mw{cursor:pointer;border-radius:4px}
 .mhead{display:flex;justify-content:center;align-items:center;height:var(--lh,1.75em);margin:0;background:url(img/surah-frame.webp) center/100% 100% no-repeat}
@@ -1230,14 +1230,14 @@ async function buildPage(p,box,o){o=o||{};let pg,f;
   let sf=true;try{[pg,f,,sf]=await Promise.all([pageJSON(p),pageFont(p),fontByName('QCF4_Hafs_01'),surahFont()])}catch(e){box.innerHTML='<p class="muted" style="text-align:center;padding:30px">هذه الصفحة غير محفوظة في الجهاز، ولا يوجد اتصال بالإنترنت.</p>';return false}
   let fs,lh;const nl=pg.lines.length;
   box.classList.remove('scroll');
-  box.classList.toggle('wide',!!(o.fit&&!LAP&&p>=3&&box.clientWidth<600));
+  box.classList.toggle('wide',!!(o.fit&&!LAP&&p>=3));box.classList.toggle('widet',!!(o.fit&&!LAP&&p>=3&&box.clientWidth>=600));
   // لا قياس خاص بحالة «التفسير مفتوح»: الصفحات المرسومة أثناء فتحه (تنقّل الآيات) كانت تبقى بخط كبير بعد الإغلاق
   if(o.fit&&LAP){const W=Math.max(24,box.clientWidth-28),H=Math.max(30,box.clientHeight-62);const fsW=W/(p<3?13:16.2);fs=Math.min(fsW,40);lh=fs*2.1;
     if(lh*nl>H)box.classList.add('scroll');
     box.style.setProperty('--lh',lh+'px');box.style.fontSize=fs+'px';box.dataset.lw=Math.min(W,fs*(p<3?12.6:16.6));box.style.setProperty('--lw',box.dataset.lw+'px')}
-  else if(o.fit){const cw=box.clientWidth,W=Math.max(24,cw*(1-2*(cw>=600?.135:(p<3?.07:.022)))),H=Math.max(30,box.clientHeight-62);const fsW=W/(p<3?13:16.2);lh=H/Math.max(15,nl);const fsH=lh/1.5;
+  else if(o.fit){const cw=box.clientWidth,W=Math.max(24,cw*(1-2*(p>=3?.022:(cw>=600?.135:.07)))),H=Math.max(30,box.clientHeight-62);const fsW=W/(p<3?13:16.2);lh=H/Math.max(15,nl);const fsH=lh/1.5;
     if(fsH<fsW*0.62&&box.clientHeight<520){fs=Math.min(fsW,34);lh=fs*1.9;box.classList.add('scroll')}   // هاتف أفقي: تمرير عمودي بخط مقروء
-    else{fs=Math.min(fsW,fsH,46);if(p>=3&&cw<600)lh=Math.min(lh,fs*2.04)}
+    else{fs=Math.min(fsW,fsH,46);if(p>=3)lh=Math.min(lh,fs*2.04)}
     box.style.setProperty('--lh',lh+'px');box.style.fontSize=fs+'px';box.dataset.lw=Math.min(W,fs*(p<3?12.6:16.6));box.style.setProperty('--lw',box.dataset.lw+'px')}
   else{const W=box.clientWidth-36;fs=Math.min(30,W/(p<3?13:16.2));box.style.fontSize=fs+'px';lh=fs*1.75;box.style.setProperty('--lh','');}
   const first=pg.lines.find(l=>l.type==='text');const[fs0,fa0]=first.words[0].location.split(':').map(Number);
