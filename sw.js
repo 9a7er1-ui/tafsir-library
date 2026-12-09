@@ -1,5 +1,5 @@
 // مكتبة التفسير — العمل بدون إنترنت
-const SHELL='tafsir-shell-v46', DATA='tafsir-data-v7';
+const SHELL='tafsir-shell-v47', DATA='tafsir-data-v7';
 const CORE=['./','index.html','manifest.json','icon.png','img/surah-frame.webp','data/quran.json','data/qpc.json','data/meta.json','data/surah-names.json',
  'fonts/amiri-arabic-400-normal.woff2','fonts/amiri-arabic-700-normal.woff2','fonts/amiri-quran-arabic-400-normal.woff2',
  'fonts/noto-kufi-arabic-arabic-400-normal.woff2','fonts/noto-kufi-arabic-arabic-700-normal.woff2','fonts/noto-naskh-arabic-arabic-400-normal.woff2','fonts/noto-naskh-arabic-arabic-700-normal.woff2','fonts/noto-sans-arabic-arabic-400-normal.woff2','fonts/noto-sans-arabic-arabic-700-normal.woff2','fonts/scheherazade-new-arabic-400-normal.woff2','fonts/scheherazade-new-arabic-700-normal.woff2','fonts/surahs.ttf','fonts/bsml.ttf','files.json'];
@@ -13,4 +13,8 @@ self.addEventListener('fetch',e=>{const r=e.request;if(r.method!=='GET')return;c
     e.respondWith(fetch(r,{cache:'no-cache'}).then(res=>{if(res.ok){const cp=res.clone();caches.open(SHELL).then(c=>c.put(r.mode==='navigate'?'index.html':r,cp))}return res})
       .catch(()=>caches.match(r,{ignoreSearch:true}).then(h=>h||caches.match('index.html'))));return}
   // البيانات والخطوط: المحفوظ أولًا، ثم الشبكة مع الحفظ
-  e.respondWith(caches.match(r,{ignoreSearch:true}).then(h=>h||fetch(r).then(res=>{if(res.ok){const cp=res.clone();caches.open(DATA).then(c=>c.put(r,cp))}return res})))});
+  // وملفات السور والفهرس تُجدَّد في الخلفية عند كل فتح (طلب شرطي رخيص إن لم تتغير)، فتصلك التعديلات في الفتحة التالية
+  e.respondWith(caches.match(r,{ignoreSearch:true}).then(h=>{
+    const net=()=>fetch(r,{cache:'no-cache'}).then(res=>{if(res.ok){const cp=res.clone();caches.open(DATA).then(c=>c.put(r,cp))}return res});
+    if(h){if(/\/data\/(s\d{3}|sidx[^/]*)\.json$/.test(u.pathname))e.waitUntil(net().catch(()=>{}));return h}
+    return net()}))});
