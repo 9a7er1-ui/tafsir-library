@@ -1278,7 +1278,7 @@ async function buildPage(p,box,o){o=o||{};let pg,f;
   if(o.fit&&LAP){const W=Math.max(24,box.clientWidth-28),H=Math.max(30,box.clientHeight-62);const fsW=W/(p<3?13:16.2);fs=Math.min(fsW,40);lh=fs*2.1;
     if(lh*nl>H)box.classList.add('scroll');
     box.style.setProperty('--lh',lh+'px');box.style.fontSize=fs+'px';box.dataset.lw=Math.min(W,fs*(p<3?12.6:16.6));box.style.setProperty('--lw',box.dataset.lw+'px')}
-  else if(o.fit){const cw=box.clientWidth,W=Math.max(24,cw*(1-2*(p>=3?.022:(cw>=600?.135:.07)))),H=Math.max(30,box.clientHeight-62);const fsW=W/(p<3?13:16.2);lh=H/Math.max(15,nl);const fsH=lh/1.5;
+  else if(o.fit){const cw=box.clientWidth,W=Math.max(24,cw*(1-2*(cw>=600?.135:(p>=3?.022:.07)))),H=Math.max(30,box.clientHeight-62);const fsW=W/(p<3?13:16.2);lh=H/Math.max(15,nl);const fsH=lh/1.5;
     if(fsH<fsW*0.62&&box.clientHeight<520){fs=Math.min(fsW,34);lh=fs*1.9;box.classList.add('scroll')}   // هاتف أفقي: تمرير عمودي بخط مقروء
     else{fs=Math.min(fsW,fsH,46);if(p>=3)lh=Math.min(lh,fs*2.04)}
     box.style.setProperty('--lh',lh+'px');box.style.fontSize=fs+'px';box.dataset.lw=Math.min(W,fs*(p<3?12.6:16.6));box.style.setProperty('--lw',box.dataset.lw+'px')}
