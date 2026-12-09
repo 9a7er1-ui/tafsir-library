@@ -12,7 +12,8 @@ paras = [re.sub(r'\s*\([٠-٩]+\)', '', p) for p in paras]   # أرقام الح
 HDR = re.compile(r'^﴿[^﴾]+﴾$')
 heads = [i for i, p in enumerate(paras) if HDR.match(p)]
 assert len(heads) == 7, heads
-preface = [p for p in paras[:heads[0]] if p != 'بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ']   # بلا بسملة الملف الافتتاحية
+strip = lambda x: re.sub(r'[\u064B-\u065F\u0670]', '', x).replace('ٰ', '')
+preface = [p for p in paras[:heads[0]] if strip(p) != 'بسم الله الرحمن الرحيم']   # بلا بسملة الملف الافتتاحية
 entries = []
 for k, h in enumerate(heads):
     end = heads[k + 1] if k + 1 < len(heads) else len(paras)
