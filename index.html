@@ -85,6 +85,7 @@ nav.tabs{flex:1;justify-content:center}nav.tabs button{min-width:46px;padding:6p
 @media(max-width:700px){header.top h1{display:none}}
 @media(max-width:600px){.ayahbar .ref{order:-1;flex-basis:100%;text-align:center}.ayahbar .btn{flex:1 1 auto;padding:6px 8px;font-size:14px}#nbcount{flex-basis:100%!important;order:-1}nav.tabs button{padding:6px 8px;font-size:13px}header.top h1{font-size:16px}}
 .ayahtext{font:var(--afs)/2.1 "TLAmiriQuran","Amiri Quran","TLAmiri","Amiri",serif;text-align:center;padding:16px 12px;background:var(--paper);border:1px solid var(--line);border-radius:16px;border-top:4px solid var(--hdr)}
+.ayahtext{word-spacing:-.22em}
 .ayahtext .w{border-radius:6px;padding:0 1px}
 .ayahtext .w.has{cursor:pointer}
 .ayahtext .w.sel{background:var(--gold2)}
@@ -1180,7 +1181,10 @@ document.addEventListener('visibilitychange',()=>{if(U.set.awake&&document.visib
 const JUZ=[[1,1],[2,142],[2,253],[3,93],[4,24],[4,148],[5,82],[6,111],[7,88],[8,41],[9,93],[11,6],[12,53],[15,1],[17,1],[18,75],[21,1],[23,1],[25,21],[27,56],[29,46],[33,31],[36,28],[39,32],[41,47],[46,1],[51,31],[58,1],[67,1],[78,1]];
 const juzOf=(s,a)=>{let j=1;JUZ.forEach(([x,y],i)=>{if(s>x||(s===x&&a>=y))j=i+1});return j};
 const loadedFonts={};
-async function pageFont(p){const f=`QPC2_p${pad(p)}`;if(loadedFonts[f]===1)return f;if(!loadedFonts[f])loadedFonts[f]=(async()=>{try{const ff=new FontFace(f,`url(fonts/p${pad(p)}.woff2)`);await ff.load();document.fonts.add(ff);loadedFonts[f]=1;return f}catch(e){delete loadedFonts[f];return null}})();return loadedFonts[f]}
+let FM=null;async function fontMap(){if(!FM)FM=getJSON('data/fontmap.json').catch(e=>{FM=null;throw e});return FM}
+async function fontByName(f){if(loadedFonts[f]===1)return f;if(!loadedFonts[f])loadedFonts[f]=(async()=>{try{const ff=new FontFace(f,`url(fonts/${f}_W.woff2)`);await ff.load();document.fonts.add(ff);loadedFonts[f]=1;return f}catch(e){delete loadedFonts[f];return null}})();return loadedFonts[f]}
+// خط مصحف المدينة ١٤٤١هـ (QCF4): ٤٧ ملفًا تغطي ٦٠٤ صفحات
+async function pageFont(p){try{const m=await fontMap();return await fontByName(m[p])}catch(e){return null}}
 const LAP=matchMedia('(hover:hover) and (pointer:fine)').matches;document.documentElement.classList.toggle('lap',LAP);
 let bsmP=null;async function lapBasmala(){if(!bsmP)bsmP=(async()=>{try{const[pg1,f1]=await Promise.all([pageJSON(1),pageFont(1)]);if(!f1)return null;const ws=pg1.lines.filter(l=>l.type==='text').flatMap(l=>l.words).filter(w=>/^1:1:[1-4]$/.test(w.location));if(ws.length<4)return null;return{f:f1,t:ws.map(w=>{const q=w.qpcV2.split(' ');if(q.length>1&&/[٠-٩\d]/.test(w.word))q.pop();return q.join(' ')}).join(' ')}}catch(e){return null}})();return bsmP}
 let SN=null;async function surahFont(){if(!SN){try{SN=await getJSON('data/surah-names.json')}catch(e){SN=false}}return !!SN}
@@ -1198,7 +1202,7 @@ function dvOnPage(p){const o=[];U.div.pos.forEach((k,i)=>{if(k&&Q.page[k]===p)o.
 function pgBook(p,hz){const r=p%2===1,gx=r?22:2,wx=r?2:22;
   return `<svg class="pgbook" viewBox="0 0 42 26" role="img" aria-label="${r?'صفحة يمنى':'صفحة يسرى'}، الحزب ${toAr(hz)}"><rect x="${gx}" y="1" width="18" height="18" fill="currentColor"/><rect x="${wx+.6}" y="1.6" width="16.8" height="16.8" fill="none" stroke="currentColor" stroke-width="1.2"/><text x="${gx+9}" y="11" style="fill:var(--pgbg)" font-size="12" text-anchor="middle" dominant-baseline="central">${toAr(hz)}</text><path d="M1 21.5H19.5L21 23L22.5 21.5H41" fill="none" stroke="currentColor" stroke-width="1.2"/><path d="M19 19.5V25.5L21 24L23 25.5V19.5" style="fill:var(--pgbg)" stroke="currentColor" stroke-width="1.1"/></svg>`}
 async function buildPage(p,box,o){o=o||{};let pg,f;
-  let sf=true;try{[pg,f,,sf]=await Promise.all([pageJSON(p),pageFont(p),bsmlFont(),surahFont()])}catch(e){box.innerHTML='<p class="muted" style="text-align:center;padding:30px">هذه الصفحة غير محفوظة في الجهاز، ولا يوجد اتصال بالإنترنت.</p>';return false}
+  let sf=true;try{[pg,f,,sf]=await Promise.all([pageJSON(p),pageFont(p),fontByName('QCF4_Hafs_01'),surahFont()])}catch(e){box.innerHTML='<p class="muted" style="text-align:center;padding:30px">هذه الصفحة غير محفوظة في الجهاز، ولا يوجد اتصال بالإنترنت.</p>';return false}
   let fs,lh;const nl=pg.lines.length;
   box.classList.remove('scroll');
   // لا قياس خاص بحالة «التفسير مفتوح»: الصفحات المرسومة أثناء فتحه (تنقّل الآيات) كانت تبقى بخط كبير بعد الإغلاق
@@ -1219,8 +1223,8 @@ async function buildPage(p,box,o){o=o||{};let pg,f;
   const bm=LAP?await lapBasmala():null;
   const body=pg.lines.map(l=>{if(l.type==='surah-header'){const sn=parseInt(String(l.surah||'').replace(/\D/g,''))||0;return sf?`<div class="mhead"><span class="sn svg">${snSvg(sn)}</span></div>`:`<div class="mhead"><span class="sn txt">سورة ${esc(sname(sn))}</span></div>`}
     if(l.type==='basmala'&&LAP&&bm)return `<div class="mbas lapb" style="font-family:'${bm.f}'">${esc(bm.t)}</div>`;
-    if(l.type==='basmala')return bsml?`<div class="mbas" style="font-family:QPC2BSML">${esc(l.qpcV2||'')}</div>`:`<div class="mbas" style="font-family:'TLAmiriQuran','Amiri Quran'">بِسْمِ ٱللَّهِ ٱلرَّحْمَـٰنِ ٱلرَّحِيمِ</div>`;
-    const cen=p<3;
+    if(l.type==='basmala')return f&&l.qpcV2?`<div class="mbas" style="font-family:'${l.f&&loadedFonts[l.f]===1?l.f:f}'">${esc(l.qpcV2)}</div>`:`<div class="mbas" style="font-family:'TLAmiriQuran','Amiri Quran'">بِسْمِ ٱللَّهِ ٱلرَّحْمَـٰنِ ٱلرَّحِيمِ</div>`;
+    const cen=p<3||!!l.c;
     return `<div class="mline${cen?' center':''}" style="font-family:${f?`'${f}'`:"'TLAmiriQuran','Amiri Quran',serif;gap:.22em"}">`+l.words.map(w=>{const[s,a]=w.location.split(':');const k=s+':'+a;const words=w.word.trim().split(/\s+/),glyphs=w.qpcV2.trim().split(/\s+/);let mk='';
       if(/^[٠-٩0-9]+$/.test(words.at(-1))){const number=words.pop();mk=f?glyphs.pop():'﴿'+toAr(number)+'﴾'}
       const txt=f?glyphs.join(' '):words.join(' ');
@@ -1228,6 +1232,7 @@ async function buildPage(p,box,o){o=o||{};let pg,f;
       return (txt?`<span class="mw${hk(k)}" data-loc="${w.location}">${esc(txt)}</span>`:"")+(mk?`<span class="mw mkw${hk(k)}" data-loc="${w.location}"><span role="button" tabindex="0" aria-label="الآية ${toAr(a)}" class="mk${di?' dv'+di:''}${U.fav[k]?' fv':''}" data-k="${k}">${esc(mk)}</span></span>`:'')}).join(cen||!f?' ':'')+'</div>'}).join('');
   box.innerHTML=top+(o.fit?`<div class="mlines" style="width:${box.dataset.lw}px;max-width:100%">${body}</div>`:body)+`<div class="mfoot">${toAr(p)}</div>`;
   box.dataset.p=p;
+  if(f){box.querySelectorAll('.mline:not(.center)').forEach(l=>{if(!l.clientWidth)return;let k=1;while(l.scrollWidth>l.clientWidth+1&&k>0.8){k-=0.02;l.style.fontSize=k+'em'}})}
   if(!f){box.style.fontSize=(fs*0.82)+'px';await document.fonts.ready;box.querySelectorAll('.mline').forEach(l=>{let k=1;while(l.scrollWidth>l.clientWidth+1&&k>0.6){k-=0.04;l.style.fontSize=k+'em'}})}
   return true}
 function hlAyah(k,root=document){
