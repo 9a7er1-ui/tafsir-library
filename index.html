@@ -220,6 +220,7 @@ html.lap .mbas.lapb{color:var(--gold);direction:rtl;font-size:1em}
 .rkh{display:none;align-items:center;gap:6px;flex:0 0 auto}.rkh .khp{white-space:nowrap}.mode-khatma .rkh{display:flex}.rkh .khp{font:700 13px "TLKufi"}
 .rbar .rkh button{min-height:34px;font-size:13px}
 @media(max-width:620px){.rbar .ttl{display:none}.rbar .rmodes button{padding:2px 8px;font-size:14px}}
+#sqFloat{position:fixed;left:50%;transform:translateX(-50%);width:min(560px,calc(100vw - 24px));display:none;align-items:center;gap:8px;padding:6px 8px;border:1px solid var(--line);border-radius:14px;background:color-mix(in srgb,var(--paper) 78%,transparent);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);box-shadow:0 2px 10px rgba(0,0,0,.14);opacity:.9;z-index:58}#sqFloat.on{display:flex}#sqFloat input{flex:1;min-width:0;height:34px;padding:0 10px;border:1px solid var(--line);border-radius:10px;background:transparent;color:inherit;font:16px/1 inherit;font-family:inherit}#sqFloat .n{font-size:13px;color:var(--mute);white-space:nowrap}#sqFloat button{width:34px;height:34px;padding:0;border:1px solid var(--line);border-radius:9px;background:transparent;color:inherit;font-size:17px;line-height:1;display:inline-flex;align-items:center;justify-content:center}#sqFloat button:disabled{opacity:.35}
 #upBtn{position:fixed;bottom:calc(18px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%) scale(.8);width:46px;height:46px;border-radius:50%;border:1px solid var(--line);background:var(--paper);color:var(--ink);box-shadow:0 2px 10px rgba(0,0,0,.18);display:none;align-items:center;justify-content:center;opacity:0;transition:opacity .2s,transform .2s;z-index:60;padding:0}#upBtn.on{opacity:.94;transform:translateX(-50%) scale(1)}body.tafopen #upBtn{display:flex}#upBtn:not(.on){pointer-events:none}
 #tafX{display:none}body.tafopen #tafX{display:inline-flex;flex:0 0 46px!important}body.tafopen #toMushaf{display:none}
 .mode-tilawa .mw,.mode-khatma .mw,.mode-hifz .mw{cursor:default}
@@ -485,6 +486,7 @@ body.tilawa .stbar{padding-top:calc(6px + env(safe-area-inset-top))}
   </section>
 
   <button id="upBtn" aria-label="إلى أعلى الصفحة" title="إلى الأعلى" type="button"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button>
+  <div id="sqFloat" role="search" aria-label="البحث في نص التفسير"><input type="search" inputmode="search" enterkeyhint="search" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="بحث في النص" aria-label="كلمة البحث"><span class="n" aria-live="polite"></span><button type="button" data-d="-1" aria-label="النتيجة السابقة">↑</button><button type="button" data-d="1" aria-label="النتيجة التالية">↓</button></div>
   <section class="view" id="v-read">
     <div class="ayahbar">
       <button class="btn" id="tafX" aria-label="إغلاق" title="إغلاق التفسير"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button><span class="ref" id="aref"></span>
@@ -886,6 +888,23 @@ $('#panes').addEventListener('keydown',e=>{const inp=e.target.closest('.sq-in');
   if(e.key==='Enter'){e.preventDefault();clearTimeout(sqTimer);if(!pn._sq||pn._sq.v!==inp.value){sqRun(pn)}else sqGo(pn,pn._sq.cur+(e.shiftKey?-1:1))}
   else if(e.key==='Escape'){inp.value='';sqRun(pn);inp.blur()}e.stopPropagation()});
 $('#panes').addEventListener('click',e=>{const b=e.target.closest('.sq-b');if(!b)return;const pn=b.closest('.pane');if(pn._sq)sqGo(pn,pn._sq.cur+(+b.dataset.sq))});
+/* ---- شريط بحث عائم: يظهر إذا نزلتَ تحت خانة البحث الأصلية أثناء وجود نتائج ---- */
+(()=>{const F=$('#sqFloat'),inp=F.querySelector('input'),nEl=F.querySelector('.n'),bs=F.querySelectorAll('button');let last=null;
+  const cur=()=>{const L=$$('#panes .pane').filter(p=>p._sq&&p.querySelector('.psrch.on'));return L.includes(last)?last:L[0]};
+  const upd=()=>{const pn=cur();if(!pn||!(document.body.classList.contains('tafopen')||$('#v-read').classList.contains('on'))){F.classList.remove('on');return}
+    let top=8;const sb=$('#stbar'),sr=sb?sb.getBoundingClientRect():null;if(sr&&sr.height>0&&sr.bottom>0&&sr.top<90)top=sr.bottom+6;
+    const above=pn.querySelector('.psrch').getBoundingClientRect().bottom<top;F.classList.toggle('on',above);if(!above)return;
+    F.style.top=top+'px';const o=pn.querySelector('.sq-in');if(document.activeElement!==inp)inp.value=o.value;nEl.textContent=pn.querySelector('.sq-n').textContent;bs.forEach(b=>b.disabled=!pn._sq||pn._sq.n<2)};
+  const soon=()=>{setTimeout(upd,60);setTimeout(upd,500)};
+  $('#v-read').addEventListener('scroll',upd,{passive:true});addEventListener('scroll',upd,{passive:true});
+  $('#panes').addEventListener('input',e=>{const pn=e.target.closest('.sq-in')&&e.target.closest('.pane');if(pn){last=pn;soon()}});
+  $('#panes').addEventListener('click',e=>{const pn=e.target.closest('.sq-b')&&e.target.closest('.pane');if(pn){last=pn;soon()}});
+  inp.addEventListener('input',()=>{const pn=cur();if(!pn)return;const o=pn.querySelector('.sq-in');o.value=inp.value;o.dispatchEvent(new Event('input',{bubbles:true}));soon()});
+  inp.addEventListener('keydown',e=>{e.stopPropagation();const pn=cur();if(!pn)return;const o=pn.querySelector('.sq-in');
+    if(e.key==='Enter'){e.preventDefault();clearTimeout(sqTimer);if(!pn._sq||pn._sq.v!==o.value)sqRun(pn);else sqGo(pn,pn._sq.cur+(e.shiftKey?-1:1));soon()}
+    else if(e.key==='Escape'){o.value='';inp.value='';sqRun(pn);inp.blur();upd()}});
+  bs.forEach(b=>b.onclick=()=>{const pn=cur();if(pn&&pn._sq){sqGo(pn,pn._sq.cur+(+b.dataset.d));soon()}});
+  new MutationObserver(upd).observe(document.body,{attributes:true,attributeFilter:['class']})})();
 /* ---- التنقل بين المفسرين: أسهم/سحب + شريط الاسم الثابت ---- */
 const srcSeq=()=>[...tafSeq().vis,...SECS.map(x=>x[0])];
 const scroller=()=>document.body.classList.contains('tilawa')&&document.body.classList.contains('tafopen')?$('#v-read'):window;
