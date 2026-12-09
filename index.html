@@ -1119,8 +1119,8 @@ const saveU=k=>{store.set('tl.'+k,U[k==='set'?'set':k]);store.set('tl.prefs.u',D
 const HLC=['','#ffd60a','#34c759','#0a84ff','#ff2d55'],DVC=['','#d63a3a','#1f8a4c','#2a6fd1','#c98a0a'];
 const SPEED={normal:380,medium:220,fast:90},SPEEDN={normal:'عادي',medium:'متوسط',fast:'سريع'};
 const PCOL=[['maroon','عنابي','#800020','#e8a0b2'],['green','أخضر غامق','#1f4d2c','#8fcf9e'],['black','أسود','#1a1a1a','#e6e6e6']];
-const PBG=[['gray','رمادي فاتح جدًا','#f4f4f4','#232a26'],['gray2','رمادي','#e9e9e9','#2c342f'],['white','أبيض','#ffffff','#1b221e'],['cream','كريمي','#fbf3e6','#2b2618'],['green','أخضر باهت','#eaf2ea','#1f2e25']];
-const PHL=[['tg','أخضر','color-mix(in srgb,var(--pb) 74%,light-dark(#4caf50,#6fbf7c))'],['tb','أزرق','color-mix(in srgb,var(--pb) 74%,light-dark(#3b82c4,#6fa8dc))'],['tk','رمادي','color-mix(in srgb,var(--pb) 86%,light-dark(#000,#fff))'],['def','الافتراضي','var(--gold2)']];
+const PBG=[['gray','رمادي فاتح جدًا','#f4f4f4','#232a26'],['gray2','رمادي','#e9e9e9','#2c342f'],['white','أبيض','#ffffff','#1b221e'],['cream','أبيض دافئ','#faf9f7','#262a27'],['green','أخضر باهت','#eaf2ea','#1f2e25']];
+const PHL=[['tg','أخضر','color-mix(in srgb,var(--pb) 74%,light-dark(#4caf50,#6fbf7c))'],['tb','أزرق','color-mix(in srgb,var(--pb) 74%,light-dark(#3b82c4,#6fa8dc))'],['tk','رمادي','color-mix(in srgb,var(--pb) 86%,light-dark(#000,#fff))'],['def','الافتراضي','color-mix(in srgb,var(--pb) 94%,light-dark(#5f6f66,#a9bdb0))']];
 const PHL_DEF='def',phk=v=>PHL.some(x=>x[0]===v)?v:PHL_DEF;
 const LHS={tight:['ضيّق',.9],normal:['عادي',1],wide:['واسع',1.15]};
 const pick=(L,k)=>L.find(x=>x[0]===k)||L[0];
@@ -1154,8 +1154,8 @@ async function buildPage(p,box,o){o=o||{};let pg,f;
   let sf=true;try{[pg,f,,sf]=await Promise.all([pageJSON(p),pageFont(p),bsmlFont(),surahFont()])}catch(e){box.innerHTML='<p class="muted" style="text-align:center;padding:30px">هذه الصفحة غير محفوظة في الجهاز، ولا يوجد اتصال بالإنترنت.</p>';return false}
   let fs,lh;const nl=pg.lines.length;
   box.classList.remove('scroll');
-  if(o.fit&&document.body.classList.contains("tafopen")){const W=Math.max(24,box.clientWidth-10);fs=W/(p<3?13:16.6);lh=fs*1.95;box.style.fontSize=fs+"px";box.style.setProperty("--lh",lh+"px");box.dataset.lw=W}
-  else if(o.fit&&LAP){const W=Math.max(24,box.clientWidth-28),H=Math.max(30,box.clientHeight-62);const fsW=W/(p<3?13:16.2);fs=Math.min(fsW,40);lh=fs*2.1;
+  // لا قياس خاص بحالة «التفسير مفتوح»: الصفحات المرسومة أثناء فتحه (تنقّل الآيات) كانت تبقى بخط كبير بعد الإغلاق
+  if(o.fit&&LAP){const W=Math.max(24,box.clientWidth-28),H=Math.max(30,box.clientHeight-62);const fsW=W/(p<3?13:16.2);fs=Math.min(fsW,40);lh=fs*2.1;
     if(lh*nl>H)box.classList.add('scroll');
     box.style.setProperty('--lh',lh+'px');box.style.fontSize=fs+'px';box.dataset.lw=Math.min(W,fs*(p<3?13.4:16.6));box.style.setProperty('--lw',box.dataset.lw+'px')}
   else if(o.fit){const cw=box.clientWidth,W=Math.max(24,cw*(1-2*(cw>=600?.135:.07))),H=Math.max(30,box.clientHeight-62);const fsW=W/(p<3?13:16.2);lh=H/Math.max(15,nl);const fsH=lh/1.5;
