@@ -1243,7 +1243,7 @@ function ovSpan(paras,e){const{refs,C}=ovIndex(paras),o=nzs(e.orig);if(!o)return
   const a=refs[p],b=refs[p+o.length-1];let end=b[1];const bp=paras[b[0]];while(end+1<bp.length&&bp[end+1].k==='c'&&ovDia.test(bp[end+1].c))end++;return{a,b,end}}
 function ovEachChar(paras,sp,fn){for(let pi=sp.a[0];pi<=sp.b[0];pi++){const its=paras[pi],s=pi===sp.a[0]?sp.a[1]:0,en=pi===sp.b[0]?sp.end:its.length-1;for(let i=s;i<=en;i++)if(its[i].k==='c'&&!its[i].del)fn(its[i],pi,i)}}
 function ovText(paras,e){const sp=ovSpan(paras,e);if(!sp)return;const first=paras[sp.a[0]][sp.a[1]],hd=first.hd,g=first.g;
-  const nw=[...toAr(String(e.repl||'')).replace(/\s*\n\s*/g,' ')].map(ch=>({k:'c',r:esc(ch),c:ch,hd,g,b:null}));
+  const nw=[...toAr(String(e.repl||'')).replace(/\r/g,'').replace(/[ \t]*\n[ \t]*/g,'\n')].map(ch=>ch==='\n'?{k:'t',s:'<br>'}:{k:'c',r:esc(ch),c:ch,hd,g,kk:first.kk,b:null});
   ovEachChar(paras,sp,it=>{it.del=true});paras[sp.a[0]].splice(sp.a[1],0,...nw)}
 function ovColor(paras,e){const sp=ovSpan(paras,e);if(!sp)return;ovEachChar(paras,sp,it=>{if(e.cls==='hd')it.hd=true;else if(e.cls==='nohd')it.hd=false;else if(e.cls==='none'){it.hd=false;it.g=null;it.kk=null}else if(/^k\d+$/.test(e.cls))it.kk=e.cls;else it.g=e.cls})}
 const OVRK={hg1:4,hg2:3,hr:2,ho:1};
@@ -1303,7 +1303,7 @@ function ovOpenEdit(){const s=ovSelSnap();if(!s||!s.text){ovEndSel();return toas
   dialog(`<h2>تعديل</h2><label class="field">النص<textarea id="ovT" class="compact" dir="rtl" rows="3" style="font-size:19px"></textarea></label><div class="ovdots">${[['none','أسود','#111111'],...OVKC].map(([c,l,col])=>`<button type="button" class="ovd" data-c="${c}" title="${l}" aria-label="${l}" aria-pressed="false" style="background:${col}"></button>`).join('')}</div><div class="ovhd"><span>تعديل اللون الحديث</span><button type="button" class="ovd" data-c="hd" title="لوّنه حديثًا" aria-label="لوّنه حديثًا" aria-pressed="false" style="background:#7a4a06"></button><button type="button" class="ovd ovx" data-c="nohd" title="إلغاء لون الحديث" aria-label="إلغاء لون الحديث" aria-pressed="false"></button></div><div class="row" style="display:flex;gap:8px;margin-top:10px"><button class="btn pri" id="ovOk" type="button">موافق</button><button class="btn" data-close type="button">إلغاء</button></div>`);
   const ta=$('#ovT');ta.value=s.text;
   $('#dlgbox').onclick=e=>{const b=e.target.closest('.ovd');if(!b)return;cls=cls===b.dataset.c?'':b.dataset.c;$$('#dlgbox .ovd').forEach(x=>x.setAttribute('aria-pressed',x.dataset.c===cls))};
-  $('#ovOk').onclick=()=>{const nv=ta.value.trim(),ch=nzs(nv)!==nzs(s.text)||nv.replace(/\s+/g,' ')!==s.text;if(!ch&&!cls){closeDlg();return}
+  $('#ovOk').onclick=()=>{const nv=ta.value.trim(),ch=nv!==s.text;if(!ch&&!cls){closeDlg();return}
     const base={loc:s.loc,orig:s.text,ctx_b:s.cb,ctx_a:s.ca};
     if(cls)ovAdd('edits',{...base,kind:'color',cls,repl:null});
     if(ch){ovAdd('edits',{...base,kind:'text',repl:nv,cls:null})}
