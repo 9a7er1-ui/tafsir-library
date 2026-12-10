@@ -1206,9 +1206,11 @@ const OV=Object.assign({edits:[],grades:[],le:'',lg:''},store.get('tl.ov',{}));
 let ovSess=store.get('tl.sb.sess',null),ovBusy=false,ovErr='',ovT=0,ovLast=0;
 const ovSave=()=>store.set('tl.ov',OV);
 const ovTs=()=>(ovLast=Math.max(Date.now(),ovLast+1));
-const ovDia=/[ً-ٰٟۖ-ۭ]/;
-const nzc=c=>{if(c==='ـ')return'';c=c.replace(/[ٱأإآ]/,'ا').replace('ى','ي');return/^[ء-يٮ-ۓ٠-٩0-9]$/.test(c)?c:''};
+const ovDia=/[ً-ٰٟۖ-ۜ۟-ۭ]/;
+const nzc=c=>{if(c==='ـ'||/[\s\u200b-\u200f\u00a0]/.test(c)||ovDia.test(c))return'';return c.replace(/[ٱأإآ]/,'ا').replace('ى','ي').replace(/[٠-٩]/,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d))};
+const nzl=c=>{c=nzc(c);return/^[ء-يٮ-ۓ0-9]$/.test(c)?c:''};
 const nzs=s=>{let o='';for(const c of String(s||''))o+=nzc(c);return o};
+const nzls=s=>{let o='';for(const c of String(s||''))o+=nzl(c);return o};
 const ovPlain=s=>String(s||'').replace(/[ً-ٰٟـ]/g,'').replace(/[ٱأإآ]/g,'ا').replace(/ى/g,'ي');
 const OVENT={'&quot;':'"','&amp;':'&','&lt;':'<','&gt;':'>','&#39;':"'"};
 const ovDec=s=>OVENT[s]||(s[1]==='#'?String.fromCodePoint(s[2]==='x'?parseInt(s.slice(3,-1),16):+s.slice(2,-1)):s);
@@ -1234,7 +1236,7 @@ function ovSer(its){let o='',ho=false,gc=null,kc=null;const close=()=>{if(kc){o+
       if(it.kk){o+='<span class="'+it.kk+'">';kc=it.kk}}
     o+=it.r;if(it.b){close();o+=it.b}}
   close();return o}
-function ovIndex(paras){const refs=[];let C='';paras.forEach((its,p)=>its.forEach((it,i)=>{if(it.k==='c'&&!it.del){const z=nzc(it.c);if(z){refs.push([p,i]);C+=z}}}));return{refs,C}}
+function ovIndex(paras,L){const refs=[];let C='';paras.forEach((its,p)=>its.forEach((it,i)=>{if(it.k==='c'&&!it.del){const z=(L?nzl:nzc)(it.c);if(z){refs.push([p,i]);C+=z}}}));return{refs,C}}
 function ovFind(C,o,cb,ca){const xs=[];let i=-1;while((i=C.indexOf(o,i+1))>=0)xs.push(i);if(!xs.length)return -1;if(xs.length===1)return xs[0];
   let best=-1,bs=-1;for(const p of xs){const s=(cb&&C.slice(Math.max(0,p-cb.length),p)===cb?2:0)+(ca&&C.substr(p+o.length,ca.length)===ca?1:0);if(s>bs){bs=s;best=p}}return bs>0?best:-1}
 function ovSpan(paras,e){const{refs,C}=ovIndex(paras),o=nzs(e.orig);if(!o)return null;const p=ovFind(C,o,e.ctx_b,e.ctx_a);if(p<0)return null;
@@ -1245,7 +1247,7 @@ function ovText(paras,e){const sp=ovSpan(paras,e);if(!sp)return;const first=para
   ovEachChar(paras,sp,it=>{it.del=true});paras[sp.a[0]].splice(sp.a[1],0,...nw)}
 function ovColor(paras,e){const sp=ovSpan(paras,e);if(!sp)return;ovEachChar(paras,sp,it=>{if(e.cls==='hd')it.hd=true;else if(e.cls==='nohd')it.hd=false;else if(e.cls==='none'){it.hd=false;it.g=null;it.kk=null}else if(/^k\d+$/.test(e.cls))it.kk=e.cls;else it.g=e.cls})}
 const OVRK={hg1:4,hg2:3,hr:2,ho:1};
-function ovBadges(paras,gs){const{refs,C}=ovIndex(paras),best=new Map();
+function ovBadges(paras,gs){const{refs,C}=ovIndex(paras,true),best=new Map();
   for(const g of gs){const k=g.gkey;if(!k||k.length<8)continue;let i=-1;while((i=C.indexOf(k,i+1))>=0){const[p,ii0]=refs[i+k.length-1],its=paras[p],nxt=j=>{let n=j+1;while(n<its.length&&(its[n].k==='t'||its[n].del))n++;return n};let j=ii0;
     for(let n=nxt(j);n<its.length&&its[n].k==='c'&&ovDia.test(its[n].c);n=nxt(j))j=n;
     if(its[j].hd){for(let n=nxt(j);n<its.length&&its[n].k==='c'&&its[n].hd;n=nxt(j))j=n}
@@ -1254,8 +1256,8 @@ function ovBadges(paras,gs){const{refs,C}=ovIndex(paras),best=new Map();
 function ovApply(arr,loc){
   const eds=loc?OV.edits.filter(e=>!e.deleted&&e.loc===loc).sort((a,b)=>a.ts-b.ts):[],gs=OV.grades.filter(g=>!g.deleted);
   if(!eds.length&&!gs.length)return arr;
-  if(!eds.length){const plain=nzs(arr.join(' ').replace(/<[^>]*>/g,'').replace(/&#?\w+;/g,''));if(!gs.some(g=>g.gkey&&plain.includes(g.gkey)))return arr}
-  try{const paras=arr.map(ovParse);for(const e of eds){if(e.kind==='text')ovText(paras,e);else ovColor(paras,e)}if(gs.length)ovBadges(paras,gs);return paras.map(ovSer)}catch(err){return arr}}
+  if(!eds.length){const plain=nzls(arr.join(' ').replace(/<[^>]*>/g,'').replace(/&#?\w+;/g,''));if(!gs.some(g=>g.gkey&&plain.includes(g.gkey)))return arr}
+  try{const paras=arr.map(ovParse);for(const e of eds){if(e.kind==='text')ovText(paras,e);else ovColor(paras,e)}if(gs.length)ovBadges(paras,gs);return paras.map(ovSer).map(h=>h.replace(/<span class="ve"[^>]*><\/span>/g,''))}catch(err){return arr}}
 function ovRerender(){if(!D||!$('#v-read').classList.contains('on'))return;const y=scrollY;$$('#panes .pane').forEach((p,i)=>{const b=p.querySelector('.pbody');if(b&&st.src[i]){b.innerHTML=paneBody(st.src[i]);upgAll(p)}});decorateSources();scrollTo(0,y)}
 /* ---------- الدخول والمزامنة (Supabase) ---------- */
 const ovH=tok=>({apikey:SBK,Authorization:'Bearer '+(tok||SBJ),'Content-Type':'application/json'});
@@ -1287,7 +1289,7 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 /* ---------- حفظ التعديلات ---------- */
 function ovAdd(tb,rec){rec.id=uid();rec.ts=ovTs();rec.dirty=true;rec.deleted=false;OV[tb].push(rec);ovSave();ovSched();return rec}
 function ovMark(tb,id,patch){const r=OV[tb].find(x=>x.id===id);if(!r)return;Object.assign(r,patch,{ts:ovTs(),dirty:true});ovSave();ovSched()}
-const ovTail=s=>nzs(s).slice(-70);
+const ovTail=s=>nzls(s).slice(-70);
 function ovCtx(range,box){const a=document.createRange();a.setStart(box,0);a.setEnd(range.startContainer,range.startOffset);const b=document.createRange();b.selectNodeContents(box);b.setStart(range.endContainer,range.endOffset);return{cb:nzs(a.toString()).slice(-16),ca:nzs(b.toString()).slice(0,16)}}
 function ovSelSnap(){const info=selInfo;if(!info||!info.range)return null;let n=info.range.commonAncestorContainer;n=n.nodeType===1?n:n.parentElement;const box=n?.closest?.('.txt[data-src]');if(!box)return null;
   return{text:info.range.toString().replace(/\s+/g,' ').trim(),loc:box.dataset.loc||'',...ovCtx(info.range,box)}}
@@ -1304,7 +1306,7 @@ function ovOpenEdit(){const s=ovSelSnap();if(!s||!s.text){ovEndSel();return toas
   $('#ovOk').onclick=()=>{const nv=ta.value.trim(),ch=nzs(nv)!==nzs(s.text)||nv.replace(/\s+/g,' ')!==s.text;if(!ch&&!cls){closeDlg();return}
     const base={loc:s.loc,orig:s.text,ctx_b:s.cb,ctx_a:s.ca};
     if(cls)ovAdd('edits',{...base,kind:'color',cls,repl:null});
-    if(ch){if(!nv)return toast('اكتب النص الصحيح');ovAdd('edits',{...base,kind:'text',repl:nv,cls:null})}
+    if(ch){ovAdd('edits',{...base,kind:'text',repl:nv,cls:null})}
     closeDlg();ovRerender();toast('تم التعديل')}}
 /* ---------- البحث في الدرر ---------- */
 const OVWHO=['البخاري','مسلم','الألباني','ابن باز','ابن عثيمين','ابن حجر','الترمذي','أحمد شاكر','شعيب','الأرناؤوط','النووي','الذهبي','ابن حبان','الحاكم','ابن خزيمة','الدارقطني','أبو داود','النسائي','ابن ماجه','البيهقي','ابن كثير','ابن القيم','ابن تيمية','العراقي','المنذري','الهيثمي'];
