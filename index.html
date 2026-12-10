@@ -705,75 +705,238 @@ const sname=s=>Q.names[s];
 
 /* text formatting: paragraphs + highlight quran quotes */
 function veNum(q,x){return q.replace(/\s*\(\s*([٠-٩0-9]+)\s*\)/g,(m,n)=>{const v=+String(n).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d));if(x&&x.from&&(v<x.from||v>x.to))return m;return ' <span class="ve" aria-label="'+toAr(v)+'">۝'+toAr(v)+'</span>'})}
-const PROPH=/ﷺ|صلي الله عليه|رسول الله|النبي/,plainAr=t=>t.replace(/<[^>]*>/g,'').replace(/[\u064B-\u065F\u0670\u0640]/g,'').replace(/ى/g,'ي').replace(/ٱ/g,'ا');
-// يميّز نص الحديث النبوي: ما بين علامتي تنصيص بعد ذكر النبي ﷺ مباشرة، ويمتد عبر الفقرات (حتى ٤ فقرات) إذا قُطع بينها
-function hadithHLold(arr){const SEP='\u0001',J=arr.join(SEP);
-  const out=J.replace(/&quot;((?:(?!&quot;)[\s\S]){1,2500}?)&quot;/g,(m,inner,off)=>{if((inner.match(/\u0001/g)||[]).length>3)return m;
-    if(!PROPH.test(plainAr(J.slice(Math.max(0,off-200),off).replace(/\u0001/g,' ')).slice(-60)))return m;
-    if((inner.match(/<span/g)||[]).length!==(inner.match(/<\/span>/g)||[]).length)return m;
-    return m.split(SEP).map(z=>z?'<span class="hd">'+z+'</span>':z).join(SEP)});
-  return out.split(SEP)}
-// نسخة تفهم الاقتباس داخل الاقتباس بمطابقة علامات التنصيص بمواضعها (فتح/إغلاق)، وتعود للقديمة إن كان النص غير منتظم
-function hadithHLnew(arr,OLD){const SEP='\u0001',Qt='&quot;',J=arr.join(SEP),L=Qt.length;
-  const pos=[];for(let i=J.indexOf(Qt);i>=0;i=J.indexOf(Qt,i+1))pos.push(i);if(!pos.length)return arr;
-  const ws=c=>c===''||/[\s\u0001]/.test(c),pn=c=>/[.,،؛:؟!)\]»؟]/.test(c);
-  const kind=p=>{const b=J[p-1]||'',a=J[p+L]||'';const bo=ws(b)||/[(\[«:،]/.test(b),ac=ws(a)||pn(a);
-    if(bo&&!ac)return 'o';if(!bo&&ac)return 'c';return '?'};
-  const stack=[],found=[];let clean=true;
-  for(const p of pos){const k=kind(p);
-    if(!stack.length){if(k!=='o'){clean=false;break}stack.push(p);continue}
-    if(k==='o'){stack.push(p);continue}
-    if(k!=='c'){clean=false;break}
-    const s=stack.pop();found.push([s,p+L])}
-  if(!clean||stack.length)return OLD(arr);
-  const keep=[];
-  for(const[s,e]of found){const inner=J.slice(s+L,e-L);
-    const prophet=PROPH.test(plainAr(J.slice(Math.max(0,s-200),s).replace(/\u0001/g,' ')).slice(-60));
-    if(!prophet)continue;
-    if(inner.length>2500||(inner.match(/\u0001/g)||[]).length>3)return OLD(arr);
-    if((inner.match(/<span/g)||[]).length!==(inner.match(/<\/span>/g)||[]).length)continue;
-    keep.push([s,e])}
-  keep.sort((a,b)=>a[0]-b[0]||b[1]-a[1]);const top=[];let end=-1;for(const r of keep){if(r[0]>=end){top.push(r);end=r[1]}}
-  if(!top.length)return arr;
-  let o='',last=0;for(const[s,e]of top){o+=J.slice(last,s)+J.slice(s,e).split(SEP).map(z=>z?'<span class="hd">'+z+'</span>':z).join(SEP);last=e}
-  return (o+J.slice(last)).split(SEP)}
-function hadithHL(arr){return hadithHLnew(arr,hadithHLold)}
-/* درجة الحديث: تلوين كلمة الحكم فقط (غامقة) وقت العرض، في عبارات الحكم لا في كل موضع */
-const GR_ST='(?:الحديث|حديث|واسناده|اسناده|وسنده|سنده)',GR_WK='(?:وهذا|هذا|وهو|هو)';
-const GR_ALL='صحيح|حسن|ضعيف|غريب|منكر|مكذوب|موضوع|مرسل|منقطع|مجهول|ضعف',GR_WEAKOK=new Set(['صحيح','ضعيف','مرسل','منقطع']);
-const GR_CLS={صحيح:'hg1',حسن:'hg2',ضعيف:'hr',غريب:'hr',منكر:'hr',مكذوب:'hr',موضوع:'hr',ضعف:'hr',مرسل:'ho',منقطع:'ho',مجهول:'ho'};
-const GR_RUN=new RegExp('(^|[^ء-ي])('+GR_ST+'|'+GR_WK+')(\\s+'+GR_ST+')?\\s+((?:و?(?:'+GR_ALL+')(?:\\s+جدا)?(?![ء-ي])[\\s،]*)+)','g');
-const GR_QL=new RegExp('(^|[^ء-ي])(?:قال|وقال|فقال)\\s+(?:[ء-ي]+\\s+){0,2}[ء-ي]+\\s*:\\s*((?:(?:'+GR_ALL.replace('|ضعف','')+')(?:\\s+جدا)?[\\s،]*)+)(?=[.؛]|$|\\u0002)','g');
-const GR_NOT=new RegExp('(^|[^ء-ي])(?:('+GR_ST+'|'+GR_WK+')\\s+(?:'+GR_ST+'\\s+)?)?(?:و|ف)?(لا\\s+(?:يصح|يثبت))(?![ء-ي])','g');
-const GR_NOT2=/(^|[^ء-ي])(?:و|ف)?(لا\s+(?:يصح|يثبت))\s+(?:هذا\s+)?(?:الحديث|حديث|اسناده|سنده)(?![ء-ي])/g;
-const GR_VERB=/(^|[^ء-ي])(?:و|ف)?(صححه|صححها|صححهما|حسنه|حسنها|ضعفه|ضعفها)(?![ء-ي])/g;
-const GR_NAMES=/^(ابن|ابو|الامام|الشيخ|الحافظ|الترمذي|الالباني|الحاكم|الذهبي|الهيثمي|البيهقي|النسائي|الدارقطني|البخاري|مسلم|احمد|العقيلي|الطبراني|العراقي|المنذري|النووي|السيوطي|المحقق|شعيب|الارناؤوط|غير|جماعه|بعضهم|كثير|الجمهور|اهل)/;
-const GR_OK=/(^|[^ء-ي])(?:و|ف)?((?:متفق\s+عليه|في\s+الصحيحين|اخرجاه|(?:رواه|اخرجه)\s+(?:الشيخان|البخاري|مسلم)(?:\s+(?:والبخاري|ومسلم))?))(?![ء-ي])/g;
-const GR_CTX=/حديث|رواه|اخرجه|اسناد|سند|رسول الله|النبي|ﷺ|صلي الله عليه|رواية|راو/;
-function gradeHL(h){const MAP=[],stk=[];let P='';
-  for(let i=0,n=h.length;i<n;i++){const c=h[i];
-    if(c==='<'){const j=h.indexOf('>',i),tag=h.slice(i,j+1);if(/^<span\b/.test(tag))stk.push(/class="qq"/.test(tag)?1:0);else if(tag==='</span>')stk.pop();MAP.push(i);P+='\u0002';i=j;continue}
-    if(c==='&'){const j=h.indexOf(';',i);if(j>0&&j-i<8){MAP.push(i);P+='\u0003';i=j;continue}}
-    if(/[ً-ٰٟـ]/.test(c))continue;
-    MAP.push(i);P+=stk.includes(1)?'\u0002':c==='ٱ'||c==='أ'||c==='إ'||c==='آ'?'ا':c==='ى'?'ي':c}
-  const R=[];const add=(a,b,cls)=>R.push([a,b,cls]);
-  const tail=(s,e)=>{while(e<h.length&&/[ً-ٰٟـ]/.test(h[e]))e++;return e};
-  let m;GR_RUN.lastIndex=0;
-  while((m=GR_RUN.exec(P))){const pre=m[2],strong=new RegExp('^'+GR_ST+'$').test(pre)||!!m[3];if(!strong&&!GR_CTX.test(P.slice(Math.max(0,m.index-300),m.index)))continue;
-    const run=m[4],base=m.index+m[0].length-run.length,wr=/[ء-ي]+/g;let w;
-    while((w=wr.exec(run))){let word=w[0];if(word.length>2&&word[0]==='و'&&GR_CLS[word.slice(1)])word=word.slice(1);if(!GR_CLS[word])continue;
-      if(word==='ضعف'&&!/اسناده|سنده/.test(pre))continue;if(!strong&&!GR_WEAKOK.has(word))continue;
-      const st=base+w.index+(w[0].length-word.length);add(st,st+word.length,GR_CLS[word])}}
-  GR_QL.lastIndex=0;while((m=GR_QL.exec(P))){const run=m[2],base=m.index+m[0].length-run.length,wr=/[ء-ي]+/g;let w;while((w=wr.exec(run))){if(GR_CLS[w[0]])add(base+w.index,base+w.index+w[0].length,GR_CLS[w[0]])}}
-  for(const re of [GR_NOT,GR_NOT2]){re.lastIndex=0;while((m=re.exec(P))){const t=m[3]||m[2];const st=m.index+m[0].indexOf(t);
-    if(re===GR_NOT&&!m[2]&&!GR_CTX.test(P.slice(Math.max(0,st-300),st)))continue;if(re===GR_NOT&&m[2]&&!new RegExp('^'+GR_ST+'$').test(m[2])&&!GR_CTX.test(P.slice(Math.max(0,st-300),st)))continue;add(st,st+t.length,'hr')}}
-  GR_VERB.lastIndex=0;while((m=GR_VERB.exec(P))){const v=m[2],st=m.index+m[0].lastIndexOf(v),en=st+v.length;
-    if(/^(حسن|ضعف)/.test(v)){const raw=h.slice(MAP[st],MAP[en-1]+1);const nx=/^[\s،]*([ء-ي]+)/.exec(P.slice(en));if(!(/ّ/.test(raw)||(nx&&GR_NAMES.test(nx[1]))))continue}
+/* تلوين الحديث النبوي (المقدمة والسند والمتن) ودرجة الحديث */
+/* محرك تلوين الحديث النبوي (المقدمة + السند + المتن) ودرجة الحديث.
+   يعمل على مصفوفة فقرات HTML مهرَّبة (esc) ويعيد المصفوفة نفسها بعد إضافة <span class="hd|hg1|hg2|hr|ho"> */
+const SEPC='\u0001',OPQ='\u0002',ENT='\u0003';
+const HDIAC=/[ً-ٰٟـ‌-‏‪-‮⁦-⁩]/;
+const normCh=c=>c==='ٱ'||c==='أ'||c==='إ'||c==='آ'?'ا':c==='ى'?'ي':c;
+function hbuild(h){
+  const S=[],E=[];let P='',qd=0;
+  const stk=[];
+  for(let i=0,n=h.length;i<n;i++){
+    const c=h[i];
+    if(c==='<'){const j=h.indexOf('>',i);if(j<0)break;const tag=h.slice(i,j+1);
+      if(/^<span\b/.test(tag))stk.push(/class="qq"/.test(tag)?1:0),qd+=stk[stk.length-1];
+      else if(tag==='</span>'){const v=stk.pop();qd-=v||0}
+      S.push(i);E.push(j+1);P+=OPQ;i=j;continue}
+    if(c==='&'){const j=h.indexOf(';',i);if(j>0&&j-i<8){const ent=h.slice(i,j+1);S.push(i);E.push(j+1);
+      P+=qd?OPQ:(ent==='&quot;'?'"':ENT);i=j;continue}}
+    if(HDIAC.test(c))continue;
+    S.push(i);E.push(i+1);P+=qd?OPQ:normCh(c);
+  }
+  return {P,S,E};
+}
+const B='(^|[^ء-ي])',A='(?![ء-ي])';
+const SAL='(?:\\s*[-–]?\\s*(?:ﷺ|\\(?صلي\\s+الله\\s+عليه(?:\\s+و(?:علي\\s+)?اله)?\\s+وسلم\\)?|عليه\\s+الصلا[هة]\\s+والسلام)\\s*[-–]?)?';
+const PRO='(?:رسول\\s+الله|النبي|نبي\\s+الله|الرسول)';
+const OPEN_AHEAD='(?=\\s*[\\u0001]?\\s*["«»“”„(\\)\\[\\]])';
+const OBJ='(?:\\s+(?:له|لها|لهما|لهم|لهن|لنا|لي|لك|لكم))?';
+const POSTP='(?:\\s*-[^:\\-\\u0001]{1,50}-)?(?:\\s+(?:[ء-ي\\[\\]]+)){0,6}?(?:\\s*-[^:\\-\\u0001]{1,50}-)?';
+const OP1='(?:[وف]?قال|[وف]?قالت|[وف]?يقول|قائلا)'+OBJ+'\\s+'+PRO+SAL+POSTP;
+const OP2='(?:عن|ان|سمعت|سمعنا|سمع|وسمعت|فسمعت|حدث|انه)\\s+'+PRO+SAL+'(?:\\s+(?:انه|ان|وهو|حين))?\\s+(?:قال|يقول|قالت)';
+const OP3='(?:[وف]?قال|[وف]?يقول|قوله|لقوله|كقوله|وقوله|بقوله)\\s*ﷺ';
+const OP4='(?:وفي|في|كما\\s+في|ومنه|وجاء\\s+في)\\s+الحديث(?:\\s+(?:الصحيح|الاخر|المشهور|القدسي|الاتي|المتفق\\s+عليه))?';
+const OP5='(?:قوله|لقوله|كقوله|وقوله|بقوله)\\s+'+PRO+SAL;
+const OPENER=new RegExp(B+'((?:'+[OP1,OP2,OP3,OP5].join('|')+')\\s*(?::|'+OPEN_AHEAD+')|'+OP4+'\\s*:(?=\\s*[\\u0001]?\\s*["«»“”„(\\)\\[\\]]))','g');
+
+/* ---- مطابقة علامات التنصيص ---- */
+const MIR={'(':')',')':'(','«':'»','»':'«','[':']',']':'['};
+const QCH=c=>c==='"'||c==='“'||c==='”'||c==='„';
+const SPEECHW=/(?:^|[^ء-ي])(?:قال|قوله|وقوله|يقول|فقال|قرا|وفيه|يعني|بلفظ|وقال|لفظه|ويقول|وقالت|قالت)\s*$/;
+function nextNonSpace(P,i){while(i<P.length&&P[i]===' ')i++;return i}
+function prevNonSpace(P,i){i--;while(i>=0&&P[i]===' ')i--;return i}
+/* يعيد نهاية المتن (غير شاملة) أو -1. o = موضع علامة الافتتاح */
+const NOCONT=/^[\s]*(?:[*⁕=]|[٠-٩0-9]+\s*[-–]|(?:و?قوله|و?قال\s+(?:ابو|ابن|الامام|الشيخ|الحافظ|الترمذي|البخاري|مسلم|احمد|الطبراني|[ء-ي]+\s+بن)|و?رواه|و?روي|و?روى|و?رواها|ثم\s+رواه|و?هذا|و?هكذا|و?هذه|قلت|و?قد|حدثنا|اخبرنا|و?اخرجه|ا?نفرد|تفرد|حديث|فصل|و?اما|و?ان\s+قيل|فان\s+قيل|قيل|و?قيل|والصواب|و?معني|و?قال\s+اخرون|و?واما|و?فيه|و?فهذ[اه]|اسناده|و?اسناده|و?ذكر|و?نقل|و?من\s+طريق|و?لهذا|و?ولهذا)(?![ء-ي]))/;
+function scanClose(P,o,limit){
+  const c0=P[o],end=Math.min(P.length,o+(limit||3600));let seps=0;
+  const stopAt=i=>{let q=P.indexOf(SEPC,o);if(q<0||q>o+900)q=Math.min(P.length,o+900);return -(q+1)};
+  const blocked=i=>c0!=='"'||++seps>2||NOCONT.test(P.slice(i+1,i+70));
+  if(QCH(c0)){
+    const curly=c0!=='"';let d=1;
+    for(let i=o+1;i<end;i++){const c=P[i];
+      if(c===SEPC){if(blocked(i))return -(i+1);continue}
+      if(curly?(c==='“'||c==='”'||c==='„'):c==='"'){
+        const pi=prevNonSpace(P,i),pv=pi>=0?P[pi]:SEPC;
+        const opens=pv===':'||pv==='،'||pv==='('||pv==='['||pv==='-'||pv==='–'||pv===SEPC&&false||SPEECHW.test(P.slice(Math.max(0,i-14),i));
+        if(curly){ // الاقتباس المنحني: العلامة المخالفة للافتتاح تُغلق، والمماثلة تفتح
+          if(c!==c0&&!(c0==='“'&&c==='”'||c0==='”'&&c==='“')){continue}
+          if(c===c0&&opens){d++}else{d--;if(!d)return i+1}
+        }else{ if(opens){d++}else{d--;if(!d)return i+1} }
+      }}
+    return -(Math.min(P.length,o+900)+1)}
+  if(c0==='('||c0===')'){ // الأقواس في بعض النصوص معكوسة أو مكررة؛ يُحكم بموضعها من الكلمات لا بشكلها
+    let d=1;
+    for(let i=o+1;i<end;i++){const c=P[i];
+      if(c===SEPC){if(blocked(i))return -(i+1);continue}
+      if(c!=='('&&c!==')')continue;
+      const pi=prevNonSpace(P,i),pv=pi>=0?P[pi]:SEPC;
+      const nx=P[i+1]||' ',spaceBefore=P[i-1]===' ';
+      const opens=nx!==' '&&nx!==SEPC&&!/[.،؛:؟!\]"]/.test(nx)&&(pv===':'||pv==='،'||pv==='-'||pv==='('||pv===')'&&false||SPEECHW.test(P.slice(Math.max(0,i-14),i)));
+      if(opens)d++;else{d--;if(!d)return i+1}}
+    return -(Math.min(P.length,o+900)+1)}
+  const m=MIR[c0];let d=1;
+  for(let i=o+1;i<end;i++){const c=P[i];
+    if(c===SEPC){if(blocked(i))return -(i+1);continue}
+    if(c===c0)d++;else if(c===m){d--;if(!d)return i+1}}
+  return -(Math.min(P.length,o+900)+1)}
+/* نهاية متن غير محاط بعلامات: أول نهاية جملة أو نهاية فقرة أو = */
+function unquotedEnd(P,from){
+  const end=Math.min(P.length,from+700);
+  for(let i=from;i<end;i++){const c=P[i];
+    if(c===SEPC||c==='=')return i;
+    if((c==='.'||c==='؟'||c==='!'||c==='…')){let j=i+1;while(j<end&&/["»”“)\]]/.test(P[j]))j++;if(j>=P.length||P[j]===' '||P[j]===SEPC)return j}
+  }
+  return end}
+
+/* ---- مقدمة الحديث (الراوي والسند) ---- */
+const RX=(s,f)=>new RegExp(B+'('+s+')'+A,f||'g');
+const STRONG=new RegExp(B+'(?:و?عن|حدثنا|حدثني|اخبرنا|اخبرني|انبانا|ثنا|و?روي|و?روى|و?رواه|و?اخرجه|و?اخرج|و?خرجه|و?اسنده)'+A,'g');
+const ANC_VERB='(?:و?قد\\s+|ثم\\s+|و?ما\\s+)?(?:[وف]?(?:روى|رواه|رواها|روي|اخرج|اخرجه|اخرجها|اخرجاه|خرج|خرجه|اسنده|اورده))';
+const ANC_QAL='(?:[وف]|ثم\\s+)?قال\\s+(?:[ء-ي]+\\s+){0,4}[ء-ي]+\\s*:\\s*(?=(?:حدثنا|حدثني|اخبرنا|اخبرني|انبانا|ثنا|عن)'+A+')';
+const ANC_BOOK='[وف]?(?:في|ثبت\\s+في|جاء\\s+في|ورد\\s+في)\\s+(?:صحيح|سنن|مسند|موطا|مستدرك|معجم|مصنف|جامع|الصحيحين|الصحيح|الصحاح|السنن|المسند|الموطا|المستدرك|المعجم|المصنف|الجامع|كتاب)';
+const ANC_HDS='[وف]?(?:حدثنا|حدثني|اخبرنا|اخبرني|انبانا|ثنا)';
+const ANC_MIN='(?:و?من\\s+حديث|و?من\\s+طريق)';
+const ANCHORS=RX('(?:'+[ANC_VERB,ANC_QAL,ANC_BOOK,ANC_HDS,ANC_MIN].join('|')+')');
+const ANC_AN=new RegExp('(^|[،,؛;:\\-–(\\[]\\s*|\\s)(و?عن)'+A+'(?=\\s+[ء-ي])','g');
+const QNAME=new RegExp('(^|[^ء-ي])((?:[وف]|ثم\\s+)?قال\\s+(?:[ء-ي]+\\s+){0,2}[ء-ي]+\\s*:?\\s*)$');
+const wc=s=>(s.trim().match(/\S+/g)||[]).length;
+const HLABEL=/^[\s*⁕•\-–]*(?:[٠-٩0-9]+\s*[-–.]\s*)?/;
+function introFor(P,os,lowerBound){
+  const ps=P.lastIndexOf(SEPC,os-1)+1;let lb=Math.max(ps,lowerBound);
+  if(lb===ps){const m=HLABEL.exec(P.slice(ps,os));if(m)lb=ps+m[0].length}
+  let region=P.slice(lb,os);
+  // لا تشمل المقدمة اقتباسًا أو آية أو جملة سابقة
+  let cut=0;
+  const bad=/["«»“”„\u0002=]/g;let m;while((m=bad.exec(region)))cut=m.index+1;
+  const sent=/[.؟!]\s/g;while((m=sent.exec(region)))cut=Math.max(cut,m.index+2);
+  region=region.slice(cut);lb+=cut;
+  if(!region.trim())return null;
+  const cands=[];
+  ANCHORS.lastIndex=0;while((m=ANCHORS.exec(region)))cands.push(m.index+m[1].length);
+  const strongC=cands.slice().sort((a,b)=>a-b);
+  const weakC=[];ANC_AN.lastIndex=0;while((m=ANC_AN.exec(region)))weakC.push(m.index+m[1].length);
+  const order=strongC.filter(x=>!weakC.includes(x)).concat(weakC.sort((a,b)=>a-b));
+  for(const p of order){const R=region.slice(p);if(wc(R)>260)continue;
+    // آخر كلمة سند قوية، وما بعدها (اسم الراوي وما يتصل به) لا يتجاوز حدًّا معقولًا
+    let ls=-1;STRONG.lastIndex=0;while((m=STRONG.exec(R)))ls=m.index+m[1].length;
+    if(ls<0)continue;
+    const tail=wc(R.slice(ls))-1;
+    if(tail<=18)return {start:lb+p,end:os,contig:true};
+    // قصة بين السند والمتن: يُلوَّن السند وحده حتى «قال/أن»
+    const after=R.slice(ls);const e=/(?:^|\s)(?:قال|قالا|قالت|انه|ان|يقول)(?![ء-ي])\s*:?/.exec(after.slice(3));
+    if(e)return {start:lb+p,end:lb+p+ls+3+e.index+e[0].length,contig:false};
+  }
+  const q=QNAME.exec(region);
+  if(q){const st=q.index+q[1].length;if(!/^(?:[وف]|ثم\s+)?قال\s+(?:الله|ربكم|ربنا|تعالي)/.test(region.slice(st)))return {start:lb+st,end:os,contig:true}}
+  return null}
+
+/* ---- تجميع نطاقات الحديث ---- */
+const POSTM=new RegExp(B+'(?:رواه|اخرجه|اخرجاه|رواها)'+A);
+function hadithRanges(P){
+  const R=[];let last=0,m;OPENER.lastIndex=0;
+  const push=(a,b)=>{while(b>a&&P[b-1]===' ')b--;if(b<=a)return;
+    if(R.length&&a<=R[R.length-1][1]){R[R.length-1][1]=Math.max(R[R.length-1][1],b)}else R.push([a,b]);last=Math.max(last,b)};
+  while((m=OPENER.exec(P))){
+    const os=m.index+m[1].length,oe=os+m[2].length;
+    if(os<last)continue;
+    if(/^(?:[وف]?قال|[وف]?قالت|[وف]?يقول|قائلا)/.test(m[2])&&/(?:^|[\s\]])[وف]?(?:قال|قالوا|يقول|قلت|قالت|سال|يسال|سالت|فقلت)(?![ء-ي])/.test(m[2].replace(/^.*?(?:رسول\s+الله|النبي|نبي\s+الله|الرسول)/,'')))continue;
+    let i=oe,sp=0;while(i<P.length&&(P[i]===' '||(P[i]===SEPC&&sp++<2)))i++;
+    {const lm=/^[*⁕]?\s*[٠-٩0-9]+\s*[-–]\s*/.exec(P.slice(i,i+20));if(lm&&sp)i+=lm[0].length}
+    if(i>=P.length)continue;
+    const c=P[i],quoted=/["«»“”„()\[\]]/.test(c);
+    const needQ=!/:\s*$/.test(m[2]);                 // فتحة بلا نقطتين تستلزم اقتباسًا
+    if(!quoted&&needQ)continue;
+    if(/^(?:وفي|في|كما|ومنه|وجاء)/.test(m[2])&&!quoted)continue;
+    let me;
+    if(quoted){me=scanClose(P,i);if(me<0){me=-me-1;if(me-i>600){const e2=unquotedEnd(P,i+1);if(e2<me)me=e2}}}
+    else{me=unquotedEnd(P,i)}
+    // احتراز: إن ظهر في المتن «رواه/أخرجه» فالاقتباس تجاوز موضعه
+    const body=P.slice(i,me),pm=POSTM.exec(body);
+    if(pm&&quoted){const q=i+pm.index+pm[1].length;let k=q;while(k>i&&!/["”“».؟!]/.test(P[k-1]))k--;me=k>i?k:q}
+    if(me<=i)continue;
+    const it=/^(?:وفي|في|كما|ومنه|وجاء)/.test(m[2])?null:introFor(P,os,last);
+    if(it){ if(it.contig)push(it.start,me); else{push(it.start,it.end);push(i,me)} }
+    else push(i,me);
+  }
+  return R}
+
+/* ---- درجة الحديث ---- */
+const GW='صحيح|حسن|ضعيف|منكر|موضوع|مكذوب|باطل|غريب|مرسل|منقطع|مجهول|ضعف';
+const GCLS={صحيح:'hg1',حسن:'hg2',ضعيف:'hr',غريب:'hr',منكر:'hr',مكذوب:'hr',موضوع:'hr',باطل:'hr',ضعف:'hr',مرسل:'ho',منقطع:'ho',مجهول:'ho'};
+const GRUN='((?:و?(?:'+GW+')(?:\\s+جدا)?'+A+'[\\s،]*)+)';
+const NOUN='(?:و|ف|ل|ب)?(?:حديث|الحديث|اثر|الاثر|خبر|الخبر|اسناد|الاسناد|اسناده|اسنادها|سنده|السند|سند|بسند|باسناد|رواية|الرواية|طريق|الطريق|متنه|رجاله)';
+const NOUN_SND=/^(?:و|ف|ل|ب)?(?:اسناد|الاسناد|اسناده|اسنادها|سنده|السند|سند|بسند|باسناد)$/;
+const P_NOUN=new RegExp(B+'('+NOUN+')((?:\\s+(?:هذا|ايضا|مرفوع|مرفوعا|موقوف|موقوفا|اخر|ايضا))*)\\s+'+GRUN,'g');
+const P_PRON=new RegExp(B+'(?:هذا|وهذا|فهذا|هو|وهو|فهو|لكنه|ولكنه|وهذه|هذه)(?:\\s+ايضا)?(?:\\s+((?:الحديث|حديث|الاثر|اثر|الخبر|خبر|الاسناد|اسناد|السند|سند|الطريق|طريق|الوجه)))?(?:\\s+(?:ايضا|مرفوع|موقوف|اخر))*\\s+'+GRUN,'g');
+const CRITICS=/^(?:ال)?(?:ترمذي|بخاري|مسلم|حاكم|ذهبي|دارقطني|بيهقي|طبراني|نسائي|هيثمي|منذري|عراقي|البزار|بزار|عقيلي|الباني|حافظ|شيخ|محقق|حميدان|ضياء|نووي|سيوطي|خطيب|صنعاني|شوكاني|زيلعي|ابو|ابن|احمد|الامام|شعيب|ارناؤوط|مقبل|وادعي|شاكر|عيسي|عيسى|مصنف|مؤلف|مخرج|بغوي|قرطبي|مزي|مناوي|ملقن|رجب|باز|عثيمين)/;
+const P_QL=new RegExp(B+'(?:[وف]|ثم\\s+|وقد\\s+)?(?:قال|يقول|قالا)(?:\\s+(?:عقبه|عنه|فيه|بعده))?((?:\\s+[ء-ي]+){0,3}?)\\s*:\\s*'+GRUN,'g');
+const P_VERB=/(^|[^ء-ي])(?:و|ف)?(صححه|صححها|صححهما|حسنه|حسنها|ضعفه|ضعفها|ضعفوه|انكره|استنكره|استغربه)(?![ء-ي])/g;
+const VNAME=/^(?:ابن|ابو|الامام|الشيخ|الحافظ|الترمذي|الالباني|الحاكم|الذهبي|الهيثمي|البيهقي|النسائي|الدارقطني|البخاري|مسلم|احمد|العقيلي|الطبراني|العراقي|المنذري|النووي|السيوطي|المحقق|شعيب|الارناؤوط|غير|جماعه|بعضهم|كثير|الجمهور|اهل|الوادعي|مقبل)/;
+const P_NOT=/(^|[^ء-ي])(?:و|ف)?(لا\s+(?:يصح|يثبت)|لم\s+(?:يصح|يثبت))(?![ء-ي])/g;
+const P_OK=/(^|[^ء-ي])(?:و|ف)?((?:متفق\s+عليه|في\s+الصحيحين|اخرجاه|(?:رواه|اخرجه)\s+(?:الشيخان|البخاري|مسلم)(?:\s+(?:والبخاري|ومسلم))?))(?![ء-ي])/g;
+const GCTX=/حديث|روي|رواه|اخرجه|اسناد|سند|رسول الله|النبي|ﷺ|صلي الله عليه|رواية|راو|الترمذي|اخرجا/;
+function gradeRanges(P,H){
+  const out=[];const add=(a,b,cls)=>{const t=P.slice(a,b);if(/[\u0001\u0002\u0003]/.test(t))return;out.push([a,b,cls])};
+  const zoneH=pos=>{for(const [a,b] of H){if(pos>=a&&pos<b+450)return true}return false};
+  const zone=pos=>{for(const [a,b] of H){if(pos>=a&&pos<b+500)return true}return GCTX.test(P.slice(Math.max(0,pos-300),pos))};
+  const runWords=(run,base,noun,strong)=>{const wr=/[ء-ي]+/g;let w;
+    while((w=wr.exec(run))){let word=w[0],st=base+w.index;
+      if(!GCLS[word]&&word.length>2&&word[0]==='و'&&GCLS[word.slice(1)]){word=word.slice(1);st++}
+      const cls=GCLS[word];if(!cls)continue;
+      if((word==='باطل'||word==='مكذوب')&&!noun&&!strong)continue;
+      const nx=/^\s+([ء-ي]+)/.exec(P.slice(st+word.length,st+word.length+16));
+      if(word==='حسن'&&nx&&(nx[1]==='بن'||nx[1]==='ابن'))continue;
+      if(word==='صحيح'&&nx&&/^(?:مسلم|البخاري|ابن|الترمذي)$/.test(nx[1]))continue;
+      if(word==='ضعف'&&!(noun&&NOUN_SND.test(noun)))continue;
+      add(st,st+word.length,cls)}};
+  let m;
+  P_NOUN.lastIndex=0;while((m=P_NOUN.exec(P))){const run=m[4],base=m.index+m[0].length-run.length;runWords(run,base,m[2])}
+  P_PRON.lastIndex=0;while((m=P_PRON.exec(P))){const run=m[3],base=m.index+m[0].length-run.length;
+    const strong=!!m[2];if(!strong&&!zoneH(m.index))continue;
+    runWords(run,base,null,strong)}
+  P_QL.lastIndex=0;while((m=P_QL.exec(P))){const run=m[3],base=m.index+m[0].length-run.length;
+    const nm=(m[2]||'').trim().split(/\s+/).filter(Boolean);
+    const named=nm.length&&CRITICS.test(nm[0]);
+    if(!named&&!zone(m.index))continue;
+    runWords(run,base,null)}
+  P_VERB.lastIndex=0;while((m=P_VERB.exec(P))){const v=m[2],st=m.index+m[0].lastIndexOf(v),en=st+v.length;
+    if(/^(?:حسن|ضعف)/.test(v)){const nx=/^[\s،]*([ء-ي]+)/.exec(P.slice(en));if(!(nx&&VNAME.test(nx[1])))continue}
+    if(/^(?:انكره|استنكره|استغربه)/.test(v)&&!zone(m.index))continue;
     add(st,en,v[0]==='ص'?'hg1':v[0]==='ح'?'hg2':'hr')}
-  GR_OK.lastIndex=0;while((m=GR_OK.exec(P))){const en=m.index+m[0].length,st=en-m[2].length;add(st,en,'hg1')}
-  if(!R.length)return h;R.sort((a,b)=>a[0]-b[0]);let o='',last=0,lastP=0;
-  for(const[a,b,cls]of R){if(a<lastP)continue;const s0=MAP[a];const e0=tail(0,MAP[b-1]+1);const seg=h.slice(s0,e0);if(/[<]/.test(seg)||P.slice(a,b).includes('\u0002'))continue;o+=h.slice(last,s0)+'<span class="'+cls+'">'+seg+'</span>';last=e0;lastP=b}
-  return o+h.slice(last)}
+  P_NOT.lastIndex=0;while((m=P_NOT.exec(P))){const st=m.index+m[0].indexOf(m[2]);if(!zoneH(st)&&!/حديث|اسناد|سند|رواي|مرفوع|رواه/.test(P.slice(Math.max(0,st-80),st)))continue;add(st,st+m[2].length,'hr')}
+  P_OK.lastIndex=0;while((m=P_OK.exec(P))){const en=m.index+m[0].length,st=en-m[2].length;if(/^متفق/.test(m[2])&&!zoneH(st)&&!/حديث|رواه|اخرجه|النبي|ﷺ/.test(P.slice(Math.max(0,st-90),st)))continue;add(st,en,'hg1')}
+  out.sort((x,y)=>x[0]-y[0]||y[1]-x[1]);
+  const res=[];let end=-1;for(const r of out){if(r[0]>=end){res.push(r);end=r[1]}}
+  return res}
+
+/* ---- التصيير ---- */
+const DIAC_AFTER=/[ً-ٰٟـ]/;
+function hadithFmt(arr,skip){
+  const J=arr.map((p,i)=>skip&&skip[i]?'':p).join(SEPC);
+  if(!/ﷺ|صل[ىي]\s+الله|رسول|النبي|حديث|اسناد|سند|صحيح|حسن|ضعيف|منكر|غريب|رواه|اخرج|روى|حدثنا|اخبرنا/.test(J.replace(/[ً-ْٰـ]/g,'')))return arr;
+  const {P,S,E}=hbuild(J);
+  const H=hadithRanges(P),G=gradeRanges(P,H);
+  if(!H.length&&!G.length)return arr;
+  const segs=[];
+  const hpos=(a,b)=>{let he=E[b-1];while(he<J.length&&DIAC_AFTER.test(J[he]))he++;return [S[a],he]};
+  for(const [a,b] of H){const [hs,he]=hpos(a,b);let st=hs;
+    while(st<he){let q=J.indexOf(SEPC,st);if(q<0||q>=he)q=he;if(q>st){segs.push([st,q,'hd'])}st=q+1}}
+  for(const [a,b,c] of G){const [hs,he]=hpos(a,b);segs.push([hs,he,c])}
+  // ترتيب: الأوسع أولًا عند التساوي في البداية
+  segs.sort((x,y)=>x[0]-y[0]||y[1]-x[1]);
+  let o='',last=0;const stack=[];
+  const flush=pos=>{while(stack.length&&stack[stack.length-1]<=pos){const e=stack.pop();o+=J.slice(last,e)+'</span>';last=e}};
+  for(const [s0,e0,cls] of segs){
+    flush(s0);
+    const piece=J.slice(s0,e0);
+    const bal=(piece.match(/<span\b/g)||[]).length===(piece.match(/<\/span>/g)||[]).length;
+    if(!bal)continue;
+    if(stack.length&&e0>stack[stack.length-1])continue;     // لا تداخل جزئي
+    o+=J.slice(last,s0)+'<span class="'+cls+'">';last=s0;stack.push(e0)}
+  flush(Infinity);o+=J.slice(last);
+  return o.split(SEPC).map((p,i)=>skip&&skip[i]?arr[i]:p)}
+
 function fmt(t,x,source){
   const raw=toAr(String(t)).split(/\n+/).filter(p=>p.trim());
   const isHead=p=>source==='kathir'&&p.length<130&&(()=>{const z=p.replace(/[\u064B-\u065F\u0670\u0640]/g,'').trim();return z.length<=90&&/^(ذكر|فصل|حديث آخر)(\s|$)/.test(z)&&!/[.:؟!؛،"﴿\[]/.test(z)})();
@@ -787,7 +950,7 @@ function fmt(t,x,source){
     }
     return '<span class="qq">'+(m[0]==='﴿'?veNum(m,x):m)+'</span>';
   }));
-  return hadithHL(ps).map((p,i)=>isHead(raw[i])?'<p class="sh">'+p+'</p>':'<p>'+gradeHL(p)+'</p>').join('');
+  return hadithFmt(ps,raw.map(isHead)).map((p,i)=>isHead(raw[i])?'<p class="sh">'+p+'</p>':'<p>'+p+'</p>').join('');
 }
 function passageHTML(s,x,cur){if(!x||x.to<=x.from)return'';let h='';for(let a=x.from;a<=x.to;a++)h+=`<span class="pa${a===cur&&x.to>x.from?' cur':''}">${esc(Q.text[s+':'+a]||'')} <span class="ve">۝${toAr(a)}</span></span> `;return `<div class="passage">${h}</div>`}
 const seg=(arr,a)=>(arr||[]).find(x=>x.from<=a&&a<=x.to);
