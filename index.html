@@ -142,6 +142,16 @@ details.fold summary{cursor:pointer;font-weight:600;min-height:36px;display:flex
 /* selection bar */
 #selbar{position:fixed;inset-inline:0;bottom:0;z-index:40;display:none;justify-content:center;padding:10px 10px max(10px,env(safe-area-inset-bottom));background:linear-gradient(transparent,rgba(0,0,0,.18))}
 #selbar.on{display:flex}
+#selbar{width:330px;max-width:calc(100vw - 16px)}
+#selbar button[data-act=edit]{background:#fbeae0}#selbar button[data-act=grade]{background:#e1f5ee}
+.gbadge{display:inline-block;vertical-align:middle;margin-inline:6px 2px;padding:0 9px;border:1px solid;border-radius:6px;font:500 12.5px/22px system-ui,sans-serif;cursor:pointer;white-space:nowrap;user-select:none;-webkit-user-select:none}
+.gbadge::before{content:attr(data-t)}
+.hg1b{color:#0a6b2d;border-color:#0a6b2d;background:rgba(10,107,45,.08)}.hg2b{color:#4d8a17;border-color:#5a9e1f;background:rgba(90,158,31,.1)}.hrb{color:#d10a1e;border-color:#d10a1e;background:rgba(209,10,30,.07)}.hob{color:#c25f06;border-color:#e8740a;background:rgba(232,116,10,.09)}
+.ovchips{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.ovc{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:8px;padding:6px 10px;background:transparent;color:inherit;font:inherit;cursor:pointer}
+.ovc[aria-pressed=true]{outline:2px solid var(--green);outline-offset:1px}
+.ovc i{width:12px;height:12px;border-radius:50%;display:inline-block}
+.ovres{border:1px solid var(--line);border-radius:10px;padding:10px;margin:8px 0}
 #selbar button{box-shadow:0 6px 20px rgba(0,0,0,.25)}
 /* mushaf */
 .mushafwrap{display:flex;flex-direction:column;align-items:center;gap:10px}
@@ -514,6 +524,7 @@ body.tilawa .stbar{padding-top:calc(6px + env(safe-area-inset-top))}
     <button data-v="tilawa" aria-label="المصحف" title="المصحف"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6.5C10 5 7 4.5 3.5 5v13c3.5-.5 6.5 0 8.5 1.5 2-1.5 5-2 8.5-1.5V5C17 4.5 14 5 12 6.5z"/><path d="M12 6.5v13"/></svg></button>
     <button data-v="nb" aria-label="الفوائد" title="الفوائد"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3.5h11a1.5 1.5 0 011.5 1.5v14A1.5 1.5 0 0116 20.5H5z"/><path d="M8 8h6M8 12h4"/><path d="M20.5 8l-5.5 5.5-.8 2.8 2.8-.8L22.5 10z"/></svg></button>
   </nav>
+  <button class="gear" id="ovBtn" aria-label="درجة الحديث" title="درجة الحديث"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6z"/><path d="M9 12l2 2 4-4"/></svg></button>
   <button class="gear" id="panelBtn" aria-label="اللوحة الجانبية" title="القائمة"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
   <button class="gear" id="gear" aria-label="الإعدادات والمزامنة" title="الإعدادات"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2.8v2.4M12 18.8v2.4M2.8 12h2.4M18.8 12h2.4M5.5 5.5l1.7 1.7M16.8 16.8l1.7 1.7M5.5 18.5l1.7-1.7M16.8 7.2l1.7-1.7"/></svg></button>
   </header>
@@ -950,7 +961,7 @@ function hadithFmt(arr,skip){
     o+=J.slice(last,s0)+'<span class="'+cls+'">';last=s0;stack.push(e0)}
   flush(Infinity);o+=J.slice(last);
   return o.split(SEPC).map((p,i)=>skip&&skip[i]?arr[i]:p)}
-function fmt(t,x,source){
+function fmt(t,x,source,loc){
   const raw=toAr(String(t)).split(/\n+/).filter(p=>p.trim());
   const isHead=p=>source==='kathir'&&p.length<130&&(()=>{const z=p.replace(/[\u064B-\u065F\u0670\u0640]/g,'').trim();return z.length<=90&&/^(ذكر|فصل|حديث آخر)(\s|$)/.test(z)&&!/[.:؟!؛،"﴿\[]/.test(z)})();
   const ps=raw.map(p=>esc(p).replace(/(﴿[^﴾]*﴾|ﵟ[^ﵞ]*ﵞ|\{[^}]*\})/g,m=>{
@@ -963,7 +974,7 @@ function fmt(t,x,source){
     }
     return '<span class="qq">'+(m[0]==='﴿'?veNum(m,x):m)+'</span>';
   }));
-  return hadithFmt(ps,raw.map(isHead)).map((p,i)=>isHead(raw[i])?'<p class="sh">'+p+'</p>':'<p>'+p+'</p>').join('');
+  return ovApply(hadithFmt(ps,raw.map(isHead)),loc).map((p,i)=>isHead(raw[i])?'<p class="sh">'+p+'</p>':'<p>'+p+'</p>').join('');
 }
 function passageHTML(s,x,cur){if(!x||x.to<=x.from)return'';let h='';for(let a=x.from;a<=x.to;a++)h+=`<span class="pa${a===cur&&x.to>x.from?' cur':''}">${esc(Q.text[s+':'+a]||'')} <span class="ve">۝${toAr(a)}</span></span> `;return `<div class="passage">${h}</div>`}
 const seg=(arr,a)=>(arr||[]).find(x=>x.from<=a&&a<=x.to);
@@ -1166,21 +1177,21 @@ function paneBody(k){const a=st.a;const L=LABEL[k];const none=`<div class="empty
   if(k==='mine'){if(!D.mine)return title(L)+`<div class="empty">«تفسيري» لم يُضَف لهذه السورة بعد.</div>`;let h='';const x=seg(D.mine.segs,a);const basm=D.s===1&&a===1&&x;
     const items=[];if(a===1){if(D.mine.intro)items.push(['intro','مقدمة السورة',D.mine.intro]);(D.mine.introExtra||[]).forEach((e,i)=>items.push(['x'+i,e.title,e.t]));if(basm)items.push(['basm','البسملة',x.t])}
     if(items.length){h+=`<div class="introbar">`+items.map(([id,t])=>`<button class="chip${OPEN.has(D.s+id)?' on':''}" data-intro="${id}">${esc(t)}</button>`).join('')+`</div>`;
-      items.forEach(([id,t,body])=>{if(OPEN.has(D.s+id))h+=`<div class="card" style="margin:8px 0"><div class="txt" data-src="mine" data-label="${esc(L)} — ${esc(t)}">${fmt(body)}</div></div>`})}
-    return title(L,x,x?'mine':null,x&&x.t)+h+(x&&!basm?`<div class="txt" data-src="mine" data-label="${L}">${fmt(x.t)}</div>`:(h?'':none))}
+      items.forEach(([id,t,body])=>{if(OPEN.has(D.s+id))h+=`<div class="card" style="margin:8px 0"><div class="txt" data-src="mine" data-loc="mine|${D.s}:${id}" data-label="${esc(L)} — ${esc(t)}">${fmt(body,null,null,'mine|'+D.s+':'+id)}</div></div>`})}
+    return title(L,x,x?'mine':null,x&&x.t)+h+(x&&!basm?`<div class="txt" data-src="mine" data-loc="mine|${D.s}:${x.from??0}" data-label="${L}">${fmt(x.t,null,null,'mine|'+D.s+':'+(x.from??0))}</div>`:(h?'':none))}
   if(k==='siraj'){const xs=D.siraj.filter(x=>x.a===a);return title('معاني المفردات')+(xs.length?`<div class="txt" data-src="siraj" data-label="معاني المفردات">`+xs.map(x=>`<p><b class="qq">${esc(x.w)}</b>: ${esc(x.m)}</p>`).join('')+'</div>':none)}
   if(k==='qiraat'){const x=seg(D.src.qiraat,a),y=seg(D.src.nashr,a);if(!x&&!y)return title(L)+none;
-    return title(L)+(x?`<h4 class="txt" style="font:700 15px 'Noto Kufi Arabic';color:var(--gold)">الموسوعة القرآنية <span class="tag">${rng(x)}</span></h4><div class="txt" data-src="qiraat" data-label="القراءات (الموسوعة القرآنية)">${fmt(x.t)}</div>`:'')+(y?`<h4 style="color:var(--gold)">النشر في القراءات العشر — ابن الجزري <span class="tag">${rng(y)}</span></h4><div class="txt" data-src="nashr" data-label="النشر لابن الجزري">${fmt(y.t)}</div>`:'')}
+    return title(L)+(x?`<h4 class="txt" style="font:700 15px 'Noto Kufi Arabic';color:var(--gold)">الموسوعة القرآنية <span class="tag">${rng(x)}</span></h4><div class="txt" data-src="qiraat" data-loc="qiraat|${D.s}:${x.from??0}" data-label="القراءات (الموسوعة القرآنية)">${fmt(x.t,null,null,'qiraat|'+D.s+':'+(x.from??0))}</div>`:'')+(y?`<h4 style="color:var(--gold)">النشر في القراءات العشر — ابن الجزري <span class="tag">${rng(y)}</span></h4><div class="txt" data-src="nashr" data-loc="nashr|${D.s}:${y.from??0}" data-label="النشر لابن الجزري">${fmt(y.t,null,null,'nashr|'+D.s+':'+(y.from??0))}</div>`:'')}
   if(k==='asbab'){const m=(D.asbab.muqbil||[]).filter(x=>x.from<=a&&a<=x.to),w=(D.asbab.wahidi||[]).filter(x=>x.from<=a&&a<=x.to);if(!m.length&&!w.length)return title(L)+`<div class="empty">لم يُذكر لهذه الآية سبب نزول في الكتابين.</div>`;
-    return title(L)+m.map(x=>`<h4>الصحيح المسند من أسباب النزول — الوادعي <span class="tag">صحيح</span> <span class="tag">${x.whole?'سبب نزول السورة':rng(x)}</span></h4><div class="txt" data-src="muqbil" data-label="الصحيح المسند (الوادعي)">${fmt(x.t)}</div>`+(x.fn?`<details class="fold"><summary>الحواشي</summary><div class="txt small">${fmt(x.fn)}</div></details>`:'')).join('')
-      +w.map(x=>`<h4>أسباب النزول — الواحدي <span class="tag">${x.whole?'سبب نزول السورة':rng(x)}</span></h4><div class="txt" data-src="wahidi" data-label="أسباب النزول (الواحدي)">${fmt(x.t)}</div>`+(x.fn?`<details class="fold"><summary>تخريج المحقق (الحميدان)</summary><div class="txt">${fmt(x.fn)}</div></details>`:'')).join('')}
+    return title(L)+m.map(x=>`<h4>الصحيح المسند من أسباب النزول — الوادعي <span class="tag">صحيح</span> <span class="tag">${x.whole?'سبب نزول السورة':rng(x)}</span></h4><div class="txt" data-src="muqbil" data-loc="muqbil|${D.s}:${x.from??0}" data-label="الصحيح المسند (الوادعي)">${fmt(x.t,null,null,'muqbil|'+D.s+':'+(x.from??0))}</div>`+(x.fn?`<details class="fold"><summary>الحواشي</summary><div class="txt small">${fmt(x.fn)}</div></details>`:'')).join('')
+      +w.map(x=>`<h4>أسباب النزول — الواحدي <span class="tag">${x.whole?'سبب نزول السورة':rng(x)}</span></h4><div class="txt" data-src="wahidi" data-loc="wahidi|${D.s}:${x.from??0}" data-label="أسباب النزول (الواحدي)">${fmt(x.t,null,null,'wahidi|'+D.s+':'+(x.from??0))}</div>`+(x.fn?`<details class="fold"><summary>تخريج المحقق (الحميدان)</summary><div class="txt">${fmt(x.fn)}</div></details>`:'')).join('')}
   if(k==='mut'){const rel=D.mut[a];if(!rel)return title(L)+`<div class="empty">${Object.keys(D.mut).length?'لا توجد آيات متشابهة مسجّلة لهذه الآية.':'المتشابهات لم تُضَف لهذه السورة بعد.'}</div>`;
     return title(`المتشابهات — ${toAr(rel.length)} آية`)+'<p class="small muted">الأخضر: الألفاظ المشتركة • الأحمر: موضع الاختلاف</p>'+rel.map(r=>{const[s2,a2]=r.to.split(':');
       return `<div class="mut"><div class="small"><b>${esc(sname(s2))} ${toAr(a2)}</b> ${r.c==='high'?'<span class="tag">قوي</span>':'<span class="tag gold">متوسط</span>'} <button class="linkbtn" data-act="goto" data-k="${r.to}">افتح</button></div>
       <div class="q qup" data-k="${r.to}" data-c='${JSON.stringify(markTok(r.so,r.do))}'>${marks(r.t,r.so,r.do)}</div><div class="small muted">الآية الحالية:</div><div class="q qup" data-k="${st.s}:${a}" data-c='${JSON.stringify(markTok(r.sm,r.dm))}'>${marks(D.ayahs[a-1],r.sm,r.dm)}</div></div>`}).join('')}
 function markTok(sh,df){const c={};(sh||[]).forEach(([p,q])=>{for(let i=p;i<=q;i++)c[i]='s'});(df||[]).forEach(([p,q])=>{for(let i=p;i<=q;i++)c[i]='d'});return c}
   if(!D.src[k]||!D.src[k].length)return title(L)+`<div class="empty">«${esc(L)}» لم يُحمَّل لهذه السورة بعد؛ يأتي في مرحلة لاحقة.</div>`;
-  const x=seg(D.src[k],a);if(!x)return title(L)+none;return title(L,x,k,x.t)+passageHTML(D.s,x,a)+`<div class="txt" data-src="${k}" data-label="${esc(L)}">${fmt(k==='uthaymeen'?x.t.replace(/^\ufd3f[^\n]*\ufd3e\s*\n\n/,''):x.t,x,k)}</div>`}
+  const x=seg(D.src[k],a);if(!x)return title(L)+none;return title(L,x,k,x.t)+passageHTML(D.s,x,a)+`<div class="txt" data-src="${k}" data-loc="${k}|${D.s}:${x.from}" data-label="${esc(L)}">${fmt(k==='uthaymeen'?x.t.replace(/^\ufd3f[^\n]*\ufd3e\s*\n\n/,''):x.t,x,k,k+'|'+D.s+':'+x.from)}</div>`}
 function marks(text,sh,df){const w=text.split(' ');const c=new Array(w.length).fill('');(sh||[]).forEach(([p,q])=>{for(let i=p;i<=q;i++)if(i>=1&&i<=w.length)c[i-1]='s'});(df||[]).forEach(([p,q])=>{for(let i=p;i<=q;i++)if(i>=1&&i<=w.length)c[i-1]='d'});
   return w.map((x,i)=>c[i]?`<span class="${c[i]}">${esc(x)}</span>`:esc(x)).join(' ')}
 
@@ -1188,10 +1199,174 @@ function entry(k){return NB[k]||(NB[k]={q:[],my:'',links:[]})}
 function dialog(html){$('#dlgbox').innerHTML=html;$('#dlg').classList.add('on');$('#dlg').setAttribute('role','dialog');$('#dlg').setAttribute('aria-modal','true')}
 const closeDlg=()=>$('#dlg').classList.remove('on');
 $('#dlg').addEventListener('click',e=>{if(e.target.id==='dlg'||e.target.dataset.close!=null)closeDlg()});
+/* ===== تعديلاتي وأحكامي: تعديل النص واللون، شارة الدرجة، البحث في الدرر، المزامنة ===== */
+const SBU='https://omriwhzsihyoceqomeqn.supabase.co',SBK='sb_publishable_2VMvI2S7o_o6NZmbD2jFzA_68TQR5eQ',SBJ='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im9tcml3aHpzaWh5b2NlcW9tZXFuIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY0NTk4MzcsImV4cCI6MjExMjAzNTgzN30.ng6sDkaYWvJ2p76_GJPlacKJCPTIZwrdvfhqh3y-COk';
+const OV=Object.assign({edits:[],grades:[],le:'',lg:''},store.get('tl.ov',{}));
+let ovSess=store.get('tl.sb.sess',null),ovBusy=false,ovErr='',ovT=0,ovLast=0;
+const ovSave=()=>store.set('tl.ov',OV);
+const ovTs=()=>(ovLast=Math.max(Date.now(),ovLast+1));
+const ovDia=/[ً-ٰٟۖ-ۭ]/;
+const nzc=c=>{if(c==='ـ')return'';c=c.replace(/[ٱأإآ]/,'ا').replace('ى','ي');return/^[ء-يٮ-ۓ٠-٩0-9]$/.test(c)?c:''};
+const nzs=s=>{let o='';for(const c of String(s||''))o+=nzc(c);return o};
+const ovPlain=s=>String(s||'').replace(/[ً-ٰٟـ]/g,'').replace(/[ٱأإآ]/g,'ا').replace(/ى/g,'ي');
+const OVENT={'&quot;':'"','&amp;':'&','&lt;':'<','&gt;':'>','&#39;':"'"};
+const ovDec=s=>OVENT[s]||(s[1]==='#'?String.fromCodePoint(s[2]==='x'?parseInt(s.slice(3,-1),16):+s.slice(2,-1)):s);
+/* تفكيك فقرة HTML إلى عناصر: وسوم، وحروف لكل حرف حالة اللون (حديث/درجة) */
+function ovParse(h){const out=[],stk=[],tok=/<[^>]*>|&#?\w+;|[\s\S]/g;let hd=false,g=null,m;
+  while((m=tok.exec(h))){const s=m[0];
+    if(s[0]==='<'&&s.length>1){
+      if(s==='</span>'){const p=stk.pop();if(p&&p.c){if(p.c==='hd')hd=false;else g=null;continue}out.push({k:'t',s});continue}
+      if(/^<span\b/.test(s)){const mm=/^<span class="(hd|hg1|hg2|hr|ho)">$/.exec(s);stk.push({c:mm?mm[1]:null});if(mm){if(mm[1]==='hd')hd=true;else g=mm[1];continue}}
+      out.push({k:'t',s});continue}
+    out.push({k:'c',r:s,c:s[0]==='&'&&s.length>1?ovDec(s):s,hd,g,b:null})}
+  return out}
+function ovSer(its){let o='',ho=false,gc=null;const close=()=>{if(gc){o+='</span>';gc=null}if(ho){o+='</span>';ho=false}};
+  for(const it of its){
+    if(it.k==='t'){close();o+=it.s;continue}
+    if(it.del){if(it.b){close();o+=it.b}continue}
+    if(it.hd!==ho||it.g!==gc){
+      if(gc){o+='</span>';gc=null}
+      if(ho&&!it.hd){o+='</span>';ho=false}
+      if(!ho&&it.hd){o+='<span class="hd">';ho=true}
+      if(it.g){o+='<span class="'+it.g+'">';gc=it.g}}
+    o+=it.r;if(it.b){close();o+=it.b}}
+  close();return o}
+function ovIndex(paras){const refs=[];let C='';paras.forEach((its,p)=>its.forEach((it,i)=>{if(it.k==='c'&&!it.del){const z=nzc(it.c);if(z){refs.push([p,i]);C+=z}}}));return{refs,C}}
+function ovFind(C,o,cb,ca){const xs=[];let i=-1;while((i=C.indexOf(o,i+1))>=0)xs.push(i);if(!xs.length)return -1;if(xs.length===1)return xs[0];
+  let best=-1,bs=-1;for(const p of xs){const s=(cb&&C.slice(Math.max(0,p-cb.length),p)===cb?2:0)+(ca&&C.substr(p+o.length,ca.length)===ca?1:0);if(s>bs){bs=s;best=p}}return bs>0?best:-1}
+function ovSpan(paras,e){const{refs,C}=ovIndex(paras),o=nzs(e.orig);if(!o)return null;const p=ovFind(C,o,e.ctx_b,e.ctx_a);if(p<0)return null;
+  const a=refs[p],b=refs[p+o.length-1];let end=b[1];const bp=paras[b[0]];while(end+1<bp.length&&bp[end+1].k==='c'&&ovDia.test(bp[end+1].c))end++;return{a,b,end}}
+function ovEachChar(paras,sp,fn){for(let pi=sp.a[0];pi<=sp.b[0];pi++){const its=paras[pi],s=pi===sp.a[0]?sp.a[1]:0,en=pi===sp.b[0]?sp.end:its.length-1;for(let i=s;i<=en;i++)if(its[i].k==='c'&&!its[i].del)fn(its[i],pi,i)}}
+function ovText(paras,e){const sp=ovSpan(paras,e);if(!sp)return;const first=paras[sp.a[0]][sp.a[1]],hd=first.hd,g=first.g;
+  const nw=[...toAr(String(e.repl||'')).replace(/\s*\n\s*/g,' ')].map(ch=>({k:'c',r:esc(ch),c:ch,hd,g,b:null}));
+  ovEachChar(paras,sp,it=>{it.del=true});paras[sp.a[0]].splice(sp.a[1],0,...nw)}
+function ovColor(paras,e){const sp=ovSpan(paras,e);if(!sp)return;ovEachChar(paras,sp,it=>{if(e.cls==='hd')it.hd=true;else if(e.cls==='none'){it.hd=false;it.g=null}else it.g=e.cls})}
+const OVRK={hg1:4,hg2:3,hr:2,ho:1};
+function ovBadges(paras,gs){const{refs,C}=ovIndex(paras),best=new Map();
+  for(const g of gs){const k=g.gkey;if(!k||k.length<8)continue;let i=-1;while((i=C.indexOf(k,i+1))>=0){const[p,ii0]=refs[i+k.length-1],its=paras[p],nxt=j=>{let n=j+1;while(n<its.length&&(its[n].k==='t'||its[n].del))n++;return n};let j=ii0;
+    for(let n=nxt(j);n<its.length&&its[n].k==='c'&&ovDia.test(its[n].c);n=nxt(j))j=n;
+    if(its[j].hd){for(let n=nxt(j);n<its.length&&its[n].k==='c'&&its[n].hd;n=nxt(j))j=n}
+    const key=p+':'+j,cur=best.get(key);if(!cur||OVRK[g.grade]>OVRK[cur.grade]||(OVRK[g.grade]===OVRK[cur.grade]&&g.ts>cur.ts))best.set(key,g)}}
+  for(const[key,g]of best){const[p,ii]=key.split(':').map(Number),t=g.label+(g.who?' · '+g.who:'');paras[p][ii].b=` <span class="gbadge ${g.grade}b" data-gk="${esc(g.gkey)}" data-t="${esc(t)}" role="note" aria-label="${esc(t)}"></span>`}}
+function ovApply(arr,loc){
+  const eds=loc?OV.edits.filter(e=>!e.deleted&&e.loc===loc).sort((a,b)=>a.ts-b.ts):[],gs=OV.grades.filter(g=>!g.deleted);
+  if(!eds.length&&!gs.length)return arr;
+  if(!eds.length){const plain=nzs(arr.join(' ').replace(/<[^>]*>/g,'').replace(/&#?\w+;/g,''));if(!gs.some(g=>g.gkey&&plain.includes(g.gkey)))return arr}
+  try{const paras=arr.map(ovParse);for(const e of eds){if(e.kind==='text')ovText(paras,e);else ovColor(paras,e)}if(gs.length)ovBadges(paras,gs);return paras.map(ovSer)}catch(err){return arr}}
+function ovRerender(){if(!D||!$('#v-read').classList.contains('on'))return;const y=scrollY;$$('#panes .pane').forEach((p,i)=>{const b=p.querySelector('.pbody');if(b&&st.src[i]){b.innerHTML=paneBody(st.src[i]);upgAll(p)}});decorateSources();scrollTo(0,y)}
+/* ---------- الدخول والمزامنة (Supabase) ---------- */
+const ovH=tok=>({apikey:SBK,Authorization:'Bearer '+(tok||SBJ),'Content-Type':'application/json'});
+function ovSetSess(j,email){ovSess={at:j.access_token,rt:j.refresh_token,exp:Date.now()+Math.max(60,(j.expires_in||3600)-60)*1000,email:email||ovSess?.email||''};store.set('tl.sb.sess',ovSess)}
+async function ovAuth(email,password,signup){const r=await fetch(SBU+'/auth/v1/'+(signup?'signup':'token?grant_type=password'),{method:'POST',headers:ovH(),body:JSON.stringify({email,password})});const j=await r.json().catch(()=>({}));
+  if(!r.ok)throw new Error(j.msg||j.error_description||j.message||'تعذّر الدخول');if(!j.access_token)throw new Error('أُرسل إلى بريدك رابط تأكيد، افتحه ثم ادخل');ovSetSess(j,email)}
+async function ovTok(){if(!ovSess)return null;if(Date.now()<ovSess.exp)return ovSess.at;
+  const r=await fetch(SBU+'/auth/v1/token?grant_type=refresh_token',{method:'POST',headers:ovH(),body:JSON.stringify({refresh_token:ovSess.rt})});const j=await r.json().catch(()=>({}));
+  if(!r.ok){if(r.status<500){ovSess=null;store.set('tl.sb.sess',null)}throw new Error('انتهت الجلسة، ادخل من جديد')}ovSetSess(j);return ovSess.at}
+const OVCOLS={tafsir_edits:['id','loc','kind','orig','ctx_b','ctx_a','repl','cls','deleted','ts'],tafsir_grades:['id','gkey','grade','label','who','source','num','txt','deleted','ts']};
+async function ovSync(){if(ovBusy||!ovSess||!navigator.onLine)return;ovBusy=true;ovErr='';let changed=false;
+  try{const tok=await ovTok(),H=ovH(tok);
+    for(const[tb,arr,lk]of[['tafsir_edits',OV.edits,'le'],['tafsir_grades',OV.grades,'lg']]){
+      const dirty=arr.filter(x=>x.dirty);
+      if(dirty.length){const body=dirty.map(x=>{const o={};for(const c of OVCOLS[tb])o[c]=x[c]??(c==='deleted'?false:null);return o});
+        const r=await fetch(`${SBU}/rest/v1/${tb}?on_conflict=id`,{method:'POST',headers:{...H,Prefer:'resolution=merge-duplicates,return=minimal'},body:JSON.stringify(body)});if(!r.ok)throw new Error('تعذّر الإرسال');dirty.forEach(x=>{if(x.ts===body.find(b=>b.id===x.id)?.ts)delete x.dirty})}
+      const q=OV[lk]?`&updated_at=gt.${encodeURIComponent(OV[lk])}`:'';
+      const r=await fetch(`${SBU}/rest/v1/${tb}?select=*&order=updated_at.asc&limit=1000${q}`,{headers:H});if(!r.ok)throw new Error('تعذّر الجلب');
+      const rows=await r.json();
+      for(const row of rows){OV[lk]=row.updated_at>OV[lk]?row.updated_at:OV[lk];const cur=arr.find(x=>x.id===row.id),n={};for(const c of OVCOLS[tb])n[c]=row[c];n.ts=+n.ts;
+        if(!cur){arr.push(n);changed=true}else if(n.ts>cur.ts&&!cur.dirty){Object.assign(cur,n);changed=true}}}
+    ovSave();if(changed)ovRerender()}
+  catch(e){ovErr=e.message||'تعذّرت المزامنة'}
+  finally{ovBusy=false;ovPaint()}}
+const ovSched=()=>{clearTimeout(ovT);ovT=setTimeout(ovSync,500)};
+function ovPaint(){const el=$('#ovSt');if(el)el.textContent=!ovSess?'المزامنة غير مفعّلة — ادخل بالبريد لتصل التعديلات إلى بقية أجهزتك':ovErr?ovErr:ovBusy?'جارٍ المزامنة…':'مزامنة فعّالة — '+(ovSess.email||'')}
+setInterval(()=>{if(document.visibilityState==='visible')ovSync()},25000);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')ovSync()});window.addEventListener('online',ovSync);
+/* ---------- حفظ التعديلات ---------- */
+function ovAdd(tb,rec){rec.id=uid();rec.ts=ovTs();rec.dirty=true;rec.deleted=false;OV[tb].push(rec);ovSave();ovSched();return rec}
+function ovMark(tb,id,patch){const r=OV[tb].find(x=>x.id===id);if(!r)return;Object.assign(r,patch,{ts:ovTs(),dirty:true});ovSave();ovSched()}
+const ovTail=s=>nzs(s).slice(-70);
+function ovCtx(range,box){const a=document.createRange();a.setStart(box,0);a.setEnd(range.startContainer,range.startOffset);const b=document.createRange();b.selectNodeContents(box);b.setStart(range.endContainer,range.endOffset);return{cb:nzs(a.toString()).slice(-16),ca:nzs(b.toString()).slice(0,16)}}
+function ovSelSnap(){const info=selInfo;if(!info||!info.range)return null;let n=info.range.commonAncestorContainer;n=n.nodeType===1?n:n.parentElement;const box=n?.closest?.('.txt[data-src]');if(!box)return null;
+  return{text:info.range.toString().replace(/\s+/g,' ').trim(),loc:box.dataset.loc||'',...ovCtx(info.range,box)}}
+function ovEndSel(){hideSelection();try{getSelection()?.removeAllRanges()}catch(e){}}
+/* ---------- لوحة التعديل ---------- */
+const OVCH=[['hd','لوّنه حديثًا','#7a4a06'],['hg1','صحيح','#0a6b2d'],['hg2','حسن','#5a9e1f'],['hr','ضعيف','#d10a1e'],['ho','توقف','#e8740a'],['none','بلا لون','#8a8a8a']];
+function ovOpenEdit(){const s=ovSelSnap();if(!s||!s.text){ovEndSel();return toast('حدّد كلمة أو أكثر أولًا')}
+  if(!s.loc){ovEndSel();return toast('التعديل متاح في نصوص التفاسير')}
+  ovEndSel();let cls='';
+  dialog(`<h2>تعديل</h2><label class="field">النص<textarea id="ovT" class="compact" dir="rtl" rows="3" style="font-size:19px"></textarea></label><div class="small muted">اللون</div><div class="ovchips">${OVCH.map(([c,l,col])=>`<button type="button" class="ovc" data-c="${c}" aria-pressed="false"><i style="background:${col}"></i>${l}</button>`).join('')}</div><div class="row" style="display:flex;gap:8px;margin-top:10px"><button class="btn pri" id="ovOk" type="button">موافق</button><button class="btn" data-close type="button">إلغاء</button></div>`);
+  const ta=$('#ovT');ta.value=s.text;
+  $('#dlgbox').querySelector('.ovchips').onclick=e=>{const b=e.target.closest('.ovc');if(!b)return;cls=cls===b.dataset.c?'':b.dataset.c;$$('#dlgbox .ovc').forEach(x=>x.setAttribute('aria-pressed',x.dataset.c===cls))};
+  $('#ovOk').onclick=()=>{const nv=ta.value.trim(),ch=nzs(nv)!==nzs(s.text)||nv.replace(/\s+/g,' ')!==s.text;if(!ch&&!cls){closeDlg();return}
+    const base={loc:s.loc,orig:s.text,ctx_b:s.cb,ctx_a:s.ca};
+    if(cls)ovAdd('edits',{...base,kind:'color',cls,repl:null});
+    if(ch){if(!nv)return toast('اكتب النص الصحيح');ovAdd('edits',{...base,kind:'text',repl:nv,cls:null})}
+    closeDlg();ovRerender();toast('تم التعديل')}}
+/* ---------- البحث في الدرر ---------- */
+const OVWHO=['البخاري','مسلم','الألباني','ابن باز','ابن عثيمين','ابن حجر','الترمذي','أحمد شاكر','شعيب','الأرناؤوط','النووي','الذهبي','ابن حبان','الحاكم','ابن خزيمة','الدارقطني','أبو داود','النسائي','ابن ماجه','البيهقي','ابن كثير','ابن القيم','ابن تيمية','العراقي','المنذري','الهيثمي'];
+function ovCls(v){const z=ovPlain(v);
+  if(/(?:لا|ليس|لم|غير)\s+(?:ب)?(?:يصح|صحيح|يثبت|ثابت|حسن)/.test(z))return'hr';
+  if(/صحيح|متفق عليه|اخرجاه/.test(z))return'hg1';if(/حسن|جيد|ثابت/.test(z))return'hg2';
+  if(/ضعيف|ضعف|منكر|موضوع|باطل|مكذوب|واه|متروك|لا اصل له/.test(z))return'hr';
+  if(/غريب|مرسل|مجهول|فيه نظر|شاذ|معلول|منقطع/.test(z))return'ho';return''}
+function ovLabel(c,v){const z=ovPlain(v);return c==='hg1'?'صحيح':c==='hg2'?'حسن':c==='hr'?(/موضوع/.test(z)?'موضوع':/منكر/.test(z)?'منكر':/باطل/.test(z)?'باطل':'ضعيف'):(/مرسل/.test(z)?'مرسل':/غريب/.test(z)?'غريب':/فيه نظر/.test(z)?'فيه نظر':'توقف')}
+async function ovDorar(q){let j=null;
+  try{const r=await fetch('https://dorar.net/dorar_api.json?skey='+encodeURIComponent(q),{cache:'no-store'});if(r.ok)j=await r.json()}catch(e){}
+  if(!j){const tok=await ovTok().catch(()=>null);const r=await fetch(SBU+'/functions/v1/tafsir-dorar?q='+encodeURIComponent(q),{headers:{apikey:SBK,Authorization:'Bearer '+(tok||SBJ)}});if(!r.ok)throw new Error('تعذّر الاتصال بالدرر السنية');j=await r.json()}
+  const html=(j.ahadith&&j.ahadith.result)||'';const d=new DOMParser().parseFromString('<div>'+html+'</div>','text/html'),out=[];let cur=null;
+  d.querySelectorAll('.hadith, .hadith-info').forEach(el=>{
+    if(el.classList.contains('hadith')){cur={text:el.textContent.replace(/\s+/g,' ').replace(/^\s*[\d٠-٩]+\s*-\s*/,'').trim()};out.push(cur);return}
+    if(!cur)return;const t=el.textContent.replace(/\s+/g,' '),f=(a,b)=>((new RegExp(a+'\\s*:\\s*(.*?)\\s*(?='+b+'|$)')).exec(t)||[])[1]?.trim()||'';
+    cur.narr=f('الراوي','المحدث\\s*:|المصدر\\s*:|الصفحة|خلاصة');cur.who=f('المحدث','المصدر\\s*:|الصفحة|خلاصة');cur.src=f('المصدر','الصفحة|خلاصة');cur.num=f('الصفحة أو الرقم','خلاصة');cur.verdict=f('خلاصة حكم المحدث','$$$');cur.cls=ovCls(cur.verdict);cur=null});
+  const rank=w=>{const i=OVWHO.findIndex(x=>w.includes(x));return i<0?99:i};
+  return out.filter(x=>x.verdict||x.who).map((x,i)=>({...x,i})).sort((a,b)=>rank(a.who||'')-rank(b.who||'')||a.i-b.i)}
+let ovQ={key:'',txt:''};
+function ovQuery(t){const w=t.replace(/[ً-ٰٟـ]/g,'').replace(/[^\sء-ي٠-٩0-9]/g,' ').trim().split(/\s+/).filter(Boolean);return w.slice(-12).join(' ')}
+function ovOpenGrade(from,text){let src='';if(from==='sel'){const s=ovSelSnap();ovEndSel();if(!s||!s.text)return toast('حدّد كلمات من الحديث أولًا');src=s.text}else src=text||'';
+  ovQ={key:ovTail(src),txt:src};
+  dialog(`<h2>درجة الحديث</h2><form id="ovF" class="searchbox" style="display:flex;gap:8px"><input id="ovq" autocomplete="off" placeholder="اكتب كلمات من الحديث" aria-label="كلمات من الحديث" style="flex:1"><button class="btn pri" type="submit">بحث</button></form><div id="ovR" class="small muted" style="margin:8px 0"></div><div class="row" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button class="btn" id="ovMine" type="button">أحكامي</button><button class="btn" id="ovFix" type="button">تصحيحاتي</button><button class="btn" id="ovAcc" type="button">الحساب والمزامنة</button><button class="btn" data-close type="button">إغلاق</button></div><div id="ovSt" class="small muted" style="margin-top:8px"></div>`);
+  const inp=$('#ovq');inp.value=ovQuery(src);ovPaint();
+  inp.oninput=()=>{ovQ={key:ovTail(inp.value),txt:inp.value}};
+  $('#ovF').onsubmit=e=>{e.preventDefault();ovRun(inp.value.trim())};
+  $('#ovMine').onclick=ovGrades;$('#ovFix').onclick=ovFixes;$('#ovAcc').onclick=ovAccount;
+  if(inp.value.trim().length>=2)ovRun(inp.value.trim())}
+async function ovRun(q){const box=$('#ovR');if(!box)return;if(q.length<2){box.textContent='اكتب كلمتين على الأقل';return}
+  box.textContent='جارٍ البحث في الدرر السنية…';let rs;
+  try{rs=await ovDorar(q)}catch(e){box.textContent=(navigator.onLine?e.message:'لا يوجد اتصال بالإنترنت')||'تعذّر البحث';return}
+  if(!rs.length){box.innerHTML='لا نتائج. جرّب كلمات أقل أو أدق، أو اختر حكمًا بنفسك:'+ovManual();ovBindManual(box);return}
+  let shown=5;const paint=()=>{box.innerHTML=rs.slice(0,shown).map((r,i)=>`<div class="ovres"><div class="txt" style="font-size:18px;line-height:2">${esc(r.text)}</div><div class="small muted">${esc([r.narr&&'الراوي: '+r.narr,r.who&&'المحدث: '+r.who,r.src&&'المصدر: '+r.src+(r.num?' ('+r.num+')':'')].filter(Boolean).join(' — '))}</div><div class="${r.cls||''}" style="font-weight:700;margin:4px 0">${esc(r.verdict||'بلا حكم')}</div>${r.cls?`<button class="btn" data-ap="${r.i}" type="button">اعتماد</button>`:''}</div>`).join('')+(rs.length>shown?`<button class="btn" id="ovMore" type="button">المزيد</button>`:'')+'<div class="small muted" style="margin-top:8px">أو اختر حكمًا بنفسك:</div>'+ovManual();
+    $$('#ovR [data-ap]').forEach(b=>b.onclick=()=>{const r=rs.find(x=>x.i===+b.dataset.ap);ovApprove(r)});const m=$('#ovMore');if(m)m.onclick=()=>{shown+=5;paint()};ovBindManual(box)};paint()}
+const ovManual=()=>`<div class="ovchips">${[['hg1','صحيح'],['hg2','حسن'],['hr','ضعيف'],['ho','توقف']].map(([c,l])=>`<button type="button" class="ovc" data-man="${c}">${l}</button>`).join('')}</div>`;
+function ovBindManual(box){box.querySelectorAll('[data-man]').forEach(b=>b.onclick=()=>ovApprove({cls:b.dataset.man,label:{hg1:'صحيح',hg2:'حسن',hr:'ضعيف',ho:'توقف'}[b.dataset.man],who:'حكمي',src:'',num:'',verdict:''}))}
+function ovApprove(r){if(!ovQ.key||ovQ.key.length<8)return toast('حدّد جملة أطول من الحديث ليُربط الحكم بها');
+  ovAdd('grades',{gkey:ovQ.key,grade:r.cls,label:r.label||ovLabel(r.cls,r.verdict),who:r.who||'',source:r.src||'',num:r.num||'',txt:(r.verdict||'')+'||'+ovPlain(ovQ.txt).replace(/\s+/g,' ').slice(0,90)});
+  closeDlg();ovRerender();toast('اعتُمد الحكم')}
+/* ---------- القوائم والحساب ---------- */
+function ovGrades(){const gs=OV.grades.filter(g=>!g.deleted).sort((a,b)=>b.ts-a.ts);
+  dialog(`<h2>أحكامي</h2>${gs.length?gs.map(g=>{const[v,sn]=(g.txt||'').split('||');return `<div class="ovres"><div class="${g.grade}" style="font-weight:700">${esc(g.label)}${g.who?' · '+esc(g.who):''}</div><div class="small">${esc(sn||'')}</div><div class="small muted">${esc([g.source,v].filter(Boolean).join(' — '))}</div><button class="btn" data-del="${g.id}" type="button">إلغاء الحكم</button></div>`}).join(''):'<p class="muted">لا أحكام معتمدة بعد.</p>'}<div class="row" style="margin-top:10px"><button class="btn" data-close type="button">إغلاق</button></div>`);
+  $$('#dlgbox [data-del]').forEach(b=>b.onclick=()=>{ovMark('grades',b.dataset.del,{deleted:true});ovRerender();ovGrades()})}
+function ovFixes(){const es=OV.edits.filter(e=>!e.deleted).sort((a,b)=>b.ts-a.ts),nm=Object.fromEntries(OVCH.map(([c,l])=>[c,l]));
+  dialog(`<h2>تصحيحاتي</h2>${es.length?es.map(e=>`<div class="ovres"><div class="small muted">${e.kind==='text'?'تعديل نص':'تلوين: '+esc(nm[e.cls]||'')}</div><div class="txt" style="font-size:18px">${esc(e.orig)}${e.kind==='text'?' ← '+esc(e.repl):''}</div><button class="btn" data-del="${e.id}" type="button">إلغاء التعديل</button></div>`).join(''):'<p class="muted">لا تعديلات بعد.</p>'}<div class="row" style="margin-top:10px"><button class="btn" data-close type="button">إغلاق</button></div>`);
+  $$('#dlgbox [data-del]').forEach(b=>b.onclick=()=>{ovMark('edits',b.dataset.del,{deleted:true});ovRerender();ovFixes()})}
+function ovAccount(){dialog(`<h2>الحساب والمزامنة</h2><div id="ovSt" class="small muted"></div>${ovSess?`<div class="row" style="display:flex;gap:8px;flex-wrap:wrap;margin:10px 0"><button class="btn" id="ovNow" type="button">زامن الآن</button><button class="btn" id="ovOut" type="button">خروج</button></div>`:`<label class="field">البريد<input id="ovE" type="email" autocomplete="email" dir="ltr"></label><label class="field">كلمة السر<input id="ovP" type="password" autocomplete="current-password" dir="ltr"></label><div class="row" style="display:flex;gap:8px;margin-top:10px"><button class="btn pri" id="ovIn" type="button">دخول</button><button class="btn" id="ovUp" type="button">حساب جديد</button></div>`}<div class="small muted" style="margin:12px 0 6px">نسخة احتياطية</div><div class="row" style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="ovExp" type="button">حفظ نسخة</button><label class="btn" style="cursor:pointer">استعادة<input id="ovImp" type="file" accept="application/json" hidden></label><button class="btn" data-close type="button">إغلاق</button></div>`);ovPaint();
+  const go=async su=>{try{await ovAuth($('#ovE').value.trim(),$('#ovP').value,su);OV.le='';OV.lg='';OV.edits.forEach(x=>x.dirty=true);OV.grades.forEach(x=>x.dirty=true);ovSave();toast('تم الدخول');ovAccount();ovSync()}catch(e){$('#ovSt').textContent=e.message}};
+  if($('#ovIn')){$('#ovIn').onclick=()=>go(false);$('#ovUp').onclick=()=>go(true)}
+  if($('#ovNow'))$('#ovNow').onclick=()=>{ovSync();toast('جارٍ المزامنة')};
+  if($('#ovOut'))$('#ovOut').onclick=()=>{ovSess=null;store.set('tl.sb.sess',null);ovAccount()};
+  $('#ovExp').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({edits:OV.edits,grades:OV.grades})],{type:'application/json'}));a.download='tafsir-ov-backup.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000)};
+  $('#ovImp').onchange=async e=>{try{const j=JSON.parse(await e.target.files[0].text());for(const[tb,k]of[['edits','edits'],['grades','grades']])for(const x of j[k]||[]){const c=OV[tb].find(y=>y.id===x.id);if(!c)OV[tb].push({...x,dirty:true});else if(x.ts>c.ts)Object.assign(c,x,{dirty:true})}ovSave();ovSched();ovRerender();toast('استُعيدت النسخة')}catch(err){toast('الملف غير صالح')}}}
+/* نقرة على شارة الدرجة تفتح تفاصيلها، ونقرة على الحديث الملوّن تبحث عن درجته */
+document.addEventListener('click',e=>{if(e.target.closest('#dlg,#selbar'))return;
+  const b=e.target.closest('.gbadge');if(b){const gs=OV.grades.filter(g=>!g.deleted&&g.gkey===b.dataset.gk);
+    dialog(`<h2>درجة الحديث</h2>${gs.map(g=>{const[v,sn]=(g.txt||'').split('||');return `<div class="ovres"><div class="${g.grade}" style="font-weight:700">${esc(g.label)}${g.who?' · '+esc(g.who):''}</div><div class="small muted">${esc([g.source,v].filter(Boolean).join(' — '))}</div><button class="btn" data-del="${g.id}" type="button">إلغاء الحكم</button></div>`}).join('')}<div class="row" style="margin-top:10px"><button class="btn" data-close type="button">إغلاق</button></div>`);
+    $$('#dlgbox [data-del]').forEach(x=>x.onclick=()=>{ovMark('grades',x.dataset.del,{deleted:true});ovRerender();closeDlg()});return}
+  const h=e.target.closest('#panes .txt .hd');if(h&&getSelection().isCollapsed&&!e.target.closest('a,button'))ovOpenGrade('tap',h.textContent)});
+setTimeout(()=>{if(ovSess)ovSync()},1500);
+$('#ovBtn').onclick=()=>ovOpenGrade('top','');
 /* ---------- تفسير وفوائد: المقتطف الواحد، ووجهات عرضه ---------- */
 const KINDS=[['tafsir','تفسير'],['benefit','الفوائد'],['reference','نقل توثيقي'],['question','إشكال للبحث']];
 const TAGS=['عقدية','فقهية','بلاغية','لغوية','أدبية','تاريخية','تربوية','مناسبات الآيات والسور'];
-const ICONS={tafsir:'<path d="M12 6C9 4 6 4 3 5v14c3-1 6-1 9 1 3-2 6-2 9-1V5c-3-1-6-1-9 1Zm0 0v14"/>',benefit:'<path d="M9 17c0-3-4-4-4-9a7 7 0 0 1 14 0c0 5-4 6-4 9M9 18h6M10 21h4"/>',reference:'<path d="M4 6h6v7H5c0 3 2 4 4 4M14 6h6v7h-5c0 3 2 4 4 4"/>',question:'<circle cx="12" cy="12" r="9"/><path d="M9.5 8a2.8 2.8 0 0 1 5.4 1c0 2-3 2-3 5M12 17h.01"/>',author:'<circle cx="12" cy="7" r="4"/><path d="M4 21v-2a8 8 0 0 1 16 0v2"/>',collection:'<path d="M3 5h5v15H3zM10 3h5v17h-5zM17 5l4-1 3 15-4 1z"/>',both:'<path d="M12 18v-6M6 6v3a3 3 0 0 0 3 3h6a3 3 0 0 0 3-3V6"/><circle cx="6" cy="3" r="3" fill="#dceadd"/><circle cx="18" cy="3" r="3" fill="#dbe9f4"/><circle cx="12" cy="21" r="3" fill="#e9cf88"/>'};
+const ICONS={edit:'<path d="M4 20l1-4L16.5 4.5a2.1 2.1 0 0 1 3 3L8 19z"/><path d="M14.5 6.5l3 3"/>',grade:'<path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6z"/><path d="M9 12l2 2 4-4"/>',tafsir:'<path d="M12 6C9 4 6 4 3 5v14c3-1 6-1 9 1 3-2 6-2 9-1V5c-3-1-6-1-9 1Zm0 0v14"/>',benefit:'<path d="M9 17c0-3-4-4-4-9a7 7 0 0 1 14 0c0 5-4 6-4 9M9 18h6M10 21h4"/>',reference:'<path d="M4 6h6v7H5c0 3 2 4 4 4M14 6h6v7h-5c0 3 2 4 4 4"/>',question:'<circle cx="12" cy="12" r="9"/><path d="M9.5 8a2.8 2.8 0 0 1 5.4 1c0 2-3 2-3 5M12 17h.01"/>',author:'<circle cx="12" cy="7" r="4"/><path d="M4 21v-2a8 8 0 0 1 16 0v2"/>',collection:'<path d="M3 5h5v15H3zM10 3h5v17h-5zM17 5l4-1 3 15-4 1z"/>',both:'<path d="M12 18v-6M6 6v3a3 3 0 0 0 3 3h6a3 3 0 0 0 3-3V6"/><circle cx="6" cy="3" r="3" fill="#dceadd"/><circle cx="18" cy="3" r="3" fill="#dbe9f4"/><circle cx="12" cy="21" r="3" fill="#e9cf88"/>'};
 const icon=k=>`<svg viewBox="0 0 24 24" aria-hidden="true">${ICONS[k]}</svg>`;
 let quoteClock=Date.now();const nextStamp=(...ns)=>(quoteClock=Math.max(Date.now(),quoteClock+1,...ns.map(n=>Number(n||0)+1)));
 const uid=()=>globalThis.crypto?.randomUUID?.()||('q-'+Date.now()+'-'+Math.random().toString(36).slice(2));
@@ -1283,7 +1458,7 @@ function captureSelection(){if(selectionBusy())return pauseSelection();const sel
   const k=box.dataset.readKey||`${st.s}:${st.a}`,src=box.dataset.src;
   selInfo={src,label:box.dataset.label||LABEL[src],t:sel.toString().trim(),targets:[k],origin:{key:k,src,label:box.dataset.label||LABEL[src],context:box.innerText},range:sel.getRangeAt(0).cloneRange()};renderSelection()}
 function hideSelection(){selInfo=null;pauseSelection()}
-function renderSelection(){if(selectionBusy())return pauseSelection();const bar=$('#selbar');bar.innerHTML=`<div class="pick-row" role="group" aria-label="نوع النص">${KINDS.map(([k,l])=>`<button type="button" data-kind="${k}" data-tip="${l}" title="${l}" aria-label="${l}" aria-pressed="${selectionKind===k}">${icon(k)}</button>`).join('')}</div><div class="pick-row" role="group" aria-label="وجهة الحفظ">${[['author','للمؤلف'],['collection','للمجموع'],['both','لكليهما']].map(([k,l])=>`<button type="button" data-dest="${k}" data-tip="${l}" title="${l}" aria-label="${l}">${icon(k)}</button>`).join('')}</div><div id="selectionHint">${KINDS.find(x=>x[0]===selectionKind)[1]}</div>${lastQuoteId&&findQuote(lastQuoteId)?.src===selInfo?.src&&findQuote(lastQuoteId)?.origin?.key===selInfo?.origin?.key&&qAlive(findQuote(lastQuoteId))?'<button class="append-previous" data-append title="إلحاق النص بالمقتطف السابق" aria-label="إلحاق بالسابق">إلحاق بالسابق</button>':''}`;bar.classList.add('on');
+function renderSelection(){if(selectionBusy())return pauseSelection();const bar=$('#selbar');bar.innerHTML=`<div class="pick-row" role="group" aria-label="نوع النص">${KINDS.map(([k,l])=>`<button type="button" data-kind="${k}" data-tip="${l}" title="${l}" aria-label="${l}" aria-pressed="${selectionKind===k}">${icon(k)}</button>`).join('')}<button type="button" data-act="edit" data-tip="تعديل" title="تعديل" aria-label="تعديل">${icon('edit')}</button><button type="button" data-act="grade" data-tip="درجة الحديث" title="درجة الحديث" aria-label="درجة الحديث">${icon('grade')}</button></div><div class="pick-row" role="group" aria-label="وجهة الحفظ">${[['author','للمؤلف'],['collection','للمجموع'],['both','لكليهما']].map(([k,l])=>`<button type="button" data-dest="${k}" data-tip="${l}" title="${l}" aria-label="${l}">${icon(k)}</button>`).join('')}</div><div id="selectionHint">${KINDS.find(x=>x[0]===selectionKind)[1]}</div>${lastQuoteId&&findQuote(lastQuoteId)?.src===selInfo?.src&&findQuote(lastQuoteId)?.origin?.key===selInfo?.origin?.key&&qAlive(findQuote(lastQuoteId))?'<button class="append-previous" data-append title="إلحاق النص بالمقتطف السابق" aria-label="إلحاق بالسابق">إلحاق بالسابق</button>':''}`;bar.classList.add('on');
   if(LAP&&selInfo?.range){const r=selInfo.range.getBoundingClientRect(),h=bar.offsetHeight,w=bar.offsetWidth;bar.style.left=Math.max(w/2+8,Math.min(innerWidth-w/2-8,r.left+r.width/2))+'px';bar.style.bottom='auto';bar.style.top=Math.max(8,Math.min(innerHeight-h-8,r.bottom+10))+'px'}else{bar.style.left='50%';bar.style.top='auto';bar.style.bottom='max(22px,env(safe-area-inset-bottom))'}}
 const onSelectionToolbar=e=>!!e.target?.closest?.('#selbar');
 document.addEventListener('pointerdown',e=>{if(onSelectionToolbar(e))return;selectionMotion.pointers.add(e.pointerId);if(selInfo&&!selInfo.range)selInfo=null;pauseSelection()},true);
@@ -1298,7 +1473,7 @@ document.addEventListener('scrollend',finishSelectionScroll,{capture:true,passiv
 document.addEventListener('selectionchange',()=>{pauseSelection();queueSelection()});
 window.addEventListener('blur',()=>{selectionMotion.pointers.clear();selectionMotion.touches=0;clearTimeout(selectionMotion.scrollTimer);selectionMotion.scrolling=false;hideSelection()});
 $('#selbar').onpointerdown=e=>{if(e.target.closest('button'))e.preventDefault()};
-$('#selbar').onclick=e=>{const b=e.target.closest('button');if(!b||!selInfo)return;if(b.hasAttribute('data-append'))return appendSelection();if(b.dataset.kind){selectionKind=b.dataset.kind;renderSelection();return}if(b.dataset.dest){const info=selInfo;hideSelection();getSelection()?.removeAllRanges();saveSelection(info,selectionKind,b.dataset.dest)}};
+$('#selbar').onclick=e=>{const b=e.target.closest('button');if(!b||!selInfo)return;if(b.dataset.act==='edit')return ovOpenEdit();if(b.dataset.act==='grade')return ovOpenGrade('sel');if(b.hasAttribute('data-append'))return appendSelection();if(b.dataset.kind){selectionKind=b.dataset.kind;renderSelection();return}if(b.dataset.dest){const info=selInfo;hideSelection();getSelection()?.removeAllRanges();saveSelection(info,selectionKind,b.dataset.dest)}};
 const selectionBar=$('#selbar');
 let iconTouch=null;
 function showIconName(button){
