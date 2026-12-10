@@ -146,6 +146,7 @@ details.fold summary{cursor:pointer;font-weight:600;min-height:36px;display:flex
 .gbadge{display:inline-block;vertical-align:middle;margin-inline:6px 2px;padding:0 9px;border:1px solid;border-radius:6px;font:500 12.5px/22px system-ui,sans-serif;cursor:pointer;white-space:nowrap;user-select:none;-webkit-user-select:none}
 .gbadge::before{content:attr(data-t)}
 .hg1b{color:#0a6b2d;border-color:#0a6b2d;background:rgba(10,107,45,.08)}.hg2b{color:#4d8a17;border-color:#5a9e1f;background:rgba(90,158,31,.1)}.hrb{color:#d10a1e;border-color:#d10a1e;background:rgba(209,10,30,.07)}.hob{color:#c25f06;border-color:#e8740a;background:rgba(232,116,10,.09)}
+.k1{color:#3f9bdc}.k2{color:#1d5fb4}.k3{color:#14285e}.k4{color:#6b3f1d}.k5{color:#e8740a}.k6{color:#d10a1e}.k7{color:#1f8a3c}.k8{color:#7b3fa0}.k9{color:#d6447f}.k10{color:#b8860b}.k11{color:#666}
 .ovchips{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
 .ovc{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:8px;padding:6px 10px;background:transparent;color:inherit;font:inherit;cursor:pointer}
 .ovc[aria-pressed=true]{outline:2px solid var(--green);outline-offset:1px}
@@ -1219,15 +1220,17 @@ function ovParse(h){const out=[],stk=[],tok=/<[^>]*>|&#?\w+;|[\s\S]/g;let hd=fal
       out.push({k:'t',s});continue}
     out.push({k:'c',r:s,c:s[0]==='&'&&s.length>1?ovDec(s):s,hd,g,b:null})}
   return out}
-function ovSer(its){let o='',ho=false,gc=null;const close=()=>{if(gc){o+='</span>';gc=null}if(ho){o+='</span>';ho=false}};
+function ovSer(its){let o='',ho=false,gc=null,kc=null;const close=()=>{if(kc){o+='</span>';kc=null}if(gc){o+='</span>';gc=null}if(ho){o+='</span>';ho=false}};
   for(const it of its){
     if(it.k==='t'){close();o+=it.s;continue}
     if(it.del){if(it.b){close();o+=it.b}continue}
-    if(it.hd!==ho||it.g!==gc){
+    if(it.hd!==ho||it.g!==gc||(it.kk||null)!==kc){
+      if(kc){o+='</span>';kc=null}
       if(gc){o+='</span>';gc=null}
       if(ho&&!it.hd){o+='</span>';ho=false}
       if(!ho&&it.hd){o+='<span class="hd">';ho=true}
-      if(it.g){o+='<span class="'+it.g+'">';gc=it.g}}
+      if(it.g){o+='<span class="'+it.g+'">';gc=it.g}
+      if(it.kk){o+='<span class="'+it.kk+'">';kc=it.kk}}
     o+=it.r;if(it.b){close();o+=it.b}}
   close();return o}
 function ovIndex(paras){const refs=[];let C='';paras.forEach((its,p)=>its.forEach((it,i)=>{if(it.k==='c'&&!it.del){const z=nzc(it.c);if(z){refs.push([p,i]);C+=z}}}));return{refs,C}}
@@ -1239,7 +1242,7 @@ function ovEachChar(paras,sp,fn){for(let pi=sp.a[0];pi<=sp.b[0];pi++){const its=
 function ovText(paras,e){const sp=ovSpan(paras,e);if(!sp)return;const first=paras[sp.a[0]][sp.a[1]],hd=first.hd,g=first.g;
   const nw=[...toAr(String(e.repl||'')).replace(/\s*\n\s*/g,' ')].map(ch=>({k:'c',r:esc(ch),c:ch,hd,g,b:null}));
   ovEachChar(paras,sp,it=>{it.del=true});paras[sp.a[0]].splice(sp.a[1],0,...nw)}
-function ovColor(paras,e){const sp=ovSpan(paras,e);if(!sp)return;ovEachChar(paras,sp,it=>{if(e.cls==='hd')it.hd=true;else if(e.cls==='none'){it.hd=false;it.g=null}else it.g=e.cls})}
+function ovColor(paras,e){const sp=ovSpan(paras,e);if(!sp)return;ovEachChar(paras,sp,it=>{if(e.cls==='hd')it.hd=true;else if(e.cls==='nohd')it.hd=false;else if(e.cls==='none'){it.hd=false;it.g=null;it.kk=null}else if(/^k\d+$/.test(e.cls))it.kk=e.cls;else it.g=e.cls})}
 const OVRK={hg1:4,hg2:3,hr:2,ho:1};
 function ovBadges(paras,gs){const{refs,C}=ovIndex(paras),best=new Map();
   for(const g of gs){const k=g.gkey;if(!k||k.length<8)continue;let i=-1;while((i=C.indexOf(k,i+1))>=0){const[p,ii0]=refs[i+k.length-1],its=paras[p],nxt=j=>{let n=j+1;while(n<its.length&&(its[n].k==='t'||its[n].del))n++;return n};let j=ii0;
@@ -1289,7 +1292,8 @@ function ovSelSnap(){const info=selInfo;if(!info||!info.range)return null;let n=
   return{text:info.range.toString().replace(/\s+/g,' ').trim(),loc:box.dataset.loc||'',...ovCtx(info.range,box)}}
 function ovEndSel(){hideSelection();try{getSelection()?.removeAllRanges()}catch(e){}}
 /* ---------- لوحة التعديل ---------- */
-const OVCH=[['hd','لوّنه حديثًا','#7a4a06'],['hg1','صحيح','#0a6b2d'],['hg2','حسن','#5a9e1f'],['hr','ضعيف','#d10a1e'],['ho','توقف','#e8740a'],['none','بلا لون','#8a8a8a']];
+const OVKC=[['k1','أزرق فاتح','#3f9bdc'],['k2','أزرق غامق','#1d5fb4'],['k3','كحلي','#14285e'],['k4','بني','#6b3f1d'],['k5','برتقالي','#e8740a'],['k6','أحمر','#d10a1e'],['k7','أخضر','#1f8a3c'],['k8','بنفسجي','#7b3fa0'],['k9','وردي','#d6447f'],['k10','ذهبي','#b8860b'],['k11','رمادي','#666666']];
+const OVCH=[['hd','لوّنه حديثًا','#7a4a06'],['nohd','أزل لون الحديث','#8a8a8a'],...OVKC,['none','بلا لون','#8a8a8a']];
 function ovOpenEdit(){const s=ovSelSnap();if(!s||!s.text){ovEndSel();return toast('حدّد كلمة أو أكثر أولًا')}
   if(!s.loc){ovEndSel();return toast('التعديل متاح في نصوص التفاسير')}
   ovEndSel();let cls='';
