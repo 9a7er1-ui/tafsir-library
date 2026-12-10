@@ -883,9 +883,7 @@ function hadithRanges(P){
     const body=P.slice(i,me),pm=POSTM.exec(body);
     if(pm&&quoted){const q=i+pm.index+pm[1].length;let k=q;while(k>i&&!/["”“».؟!]/.test(P[k-1]))k--;me=k>i?k:q}
     if(me<=i)continue;
-    const it=/^(?:وفي|في|كما|ومنه|وجاء)/.test(m[2])?null:introFor(P,os,last);
-    if(it){ if(it.contig)push(it.start,me); else{push(it.start,it.end);push(i,me)} }
-    else push(i,me);
+    push(i,me);   // الإسناد يبقى بلون النص العادي؛ يُلوَّن كلام النبي ﷺ وحده
   }
   return R}
 
@@ -982,7 +980,11 @@ function fmt(t,x,source,loc){
   const raw=toAr(String(t)).split(/\n+/).filter(p=>p.trim());
   if(loc){const mi=ovMovesIn(loc);if(mi.length){const g=m=>toAr(String(m.t)).split(/\n+/).filter(q=>q.trim());raw.unshift(...mi.filter(m=>m.p==='start').flatMap(g));raw.push(...mi.filter(m=>m.p!=='start').flatMap(g))}}
   const isHead=p=>source==='kathir'&&p.length<130&&(()=>{const z=p.replace(/[\u064B-\u065F\u0670\u0640]/g,'').trim();return z.length<=90&&/^(ذكر|فصل|حديث آخر)(\s|$)/.test(z)&&!/[.:؟!؛،"﴿\[]/.test(z)})();
-  const ps=raw.map(p=>esc(p).replace(/(﴿[^﴾]*﴾|ﵟ[^ﵞ]*ﵞ|\{[^}]*\})/g,m=>{
+  const uth=source==='uthaymeen'?h=>h
+    .replace(/﴿\s*([٠-٩]+)\s*﴾/g,(m,n)=>'<span class="ve" aria-label="'+n+'">۝'+n+'</span>')
+    .replace(/\[\s*([٠-٩]+)\s*\]/g,(m,n)=>'<span class="ve" aria-label="'+n+'">۝'+n+'</span>')
+    .replace(/([\[(])([ء-ي][ء-ي ]*?)\s*:\s*([٠-٩][٠-٩ ،.\-–]*)([\])])/g,(m,o,n,v,c)=>'<bdi class="cit" dir="rtl">'+o+n+': '+v.trim()+c+'</bdi>'):h=>h;
+  const ps=raw.map(p=>uth(esc(p)).replace(/(﴿[^﴾]*﴾|ﵟ[^ﵞ]*ﵞ|\{[^}]*\})/g,m=>{
     if(source==='saadi'&&m[0]==='{'){
       const content=m.slice(1,-1).trim();
       if(/^[٠-٩]+(?:\s*[-–—ـ]+\s*[٠-٩]+)?$/.test(content)){
