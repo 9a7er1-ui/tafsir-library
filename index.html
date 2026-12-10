@@ -1297,7 +1297,7 @@ function ovSelSnap(){const info=selInfo;if(!info||!info.range)return null;let n=
   return{text:info.range.toString().replace(/\s+/g,' ').trim(),loc:box.dataset.loc||'',...ovCtx(info.range,box)}}
 function ovEndSel(){hideSelection();try{getSelection()?.removeAllRanges()}catch(e){}}
 /* ---------- لوحة التعديل ---------- */
-const OVKC=[['k12','لون الآيات','#800020'],['k13','أخضر غامق','#0a6b2d'],['k14','أخضر فاتح','#5a9e1f'],['k1','أزرق فاتح','#3f9bdc'],['k2','أزرق غامق','#1d5fb4'],['k3','كحلي','#14285e'],['k4','بني','#6b3f1d'],['k5','برتقالي','#e8740a'],['k6','أحمر','#d10a1e'],['k7','أخضر','#1f8a3c'],['k8','بنفسجي','#7b3fa0'],['k9','وردي','#d6447f'],['k10','ذهبي','#b8860b'],['k11','رمادي','#666666']];
+const OVKC=[['k12','لون الآيات','#800020'],['k13','أخضر غامق','#0a6b2d'],['k14','أخضر فاتح','#5a9e1f'],['k1','أزرق فاتح','#3f9bdc'],['k2','أزرق غامق','#1d5fb4'],['k3','كحلي','#14285e'],['k4','بني','#6b3f1d'],['k5','برتقالي','#e8740a'],['k6','أحمر','#d10a1e'],['k8','بنفسجي','#7b3fa0'],['k10','ذهبي','#b8860b'],['k11','رمادي','#666666']];
 const OVCH=[['hd','لون الحديث','#7a4a06'],['nohd','إلغاء لون الحديث','#8a8a8a'],['none','أسود','#111111'],...OVKC];
 function ovOpenEdit(){const s=ovSelSnap();if(!s||!s.text){ovEndSel();return toast('حدّد كلمة أو أكثر أولًا')}
   if(!s.loc){ovEndSel();return toast('التعديل متاح في نصوص التفاسير')}
