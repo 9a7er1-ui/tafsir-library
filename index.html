@@ -248,7 +248,8 @@ html.lap .mbas.lapb{color:light-dark(#000,var(--ink));direction:rtl;font-size:1e
 @media(max-width:620px){.rbar .ttl{display:none}.rbar .rmodes button{padding:2px 8px;font-size:14px}}
 #sqFloat{position:fixed;left:50%;transform:translateX(-50%);width:min(560px,calc(100vw - 24px));display:none;align-items:center;gap:8px;padding:6px 8px;border:1px solid var(--line);border-radius:14px;background:color-mix(in srgb,var(--paper) 78%,transparent);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);box-shadow:0 2px 10px rgba(0,0,0,.14);opacity:.9;z-index:58}#sqFloat.on{display:flex}#sqFloat input{flex:1;min-width:0;height:34px;padding:0 10px;border:1px solid var(--line);border-radius:10px;background:transparent;color:inherit;font:16px/1 inherit;font-family:inherit}#sqFloat .n{font-size:13px;color:var(--mute);white-space:nowrap}#sqFloat button{width:34px;height:34px;padding:0;border:1px solid var(--line);border-radius:9px;background:transparent;color:inherit;font-size:17px;line-height:1;display:inline-flex;align-items:center;justify-content:center}#sqFloat button:disabled{opacity:.35}
 #upBtn{position:fixed;bottom:calc(18px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%) scale(.8);width:46px;height:46px;border-radius:50%;border:1px solid var(--line);background:var(--paper);color:var(--ink);box-shadow:0 2px 10px rgba(0,0,0,.18);display:none;align-items:center;justify-content:center;opacity:0;transition:opacity .2s,transform .2s;z-index:60;padding:0}#upBtn.on{opacity:.94;transform:translateX(-50%) scale(1)}body.tafopen #upBtn{display:flex}#upBtn:not(.on){pointer-events:none}
-#v-read>.ayahbar:first-child .btn.dd{flex:1.7 1 0!important;font:700 13px "TLKufi","Noto Kufi Arabic",sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#v-read>.ayahbar:first-child{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}#v-read>.ayahbar:first-child .ref{grid-column:1/-1}#v-read>.ayahbar:first-child .btn{width:100%;height:42px;min-height:42px;box-sizing:border-box}@media(min-width:760px){#v-read>.ayahbar:first-child{grid-template-columns:repeat(9,minmax(0,1fr))}}
+#v-read>.ayahbar:first-child .btn.dd{font:700 13px "TLKufi","Noto Kufi Arabic",sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #ddpop{position:fixed;z-index:80;display:none;flex-direction:column;background:var(--paper);color:var(--ink);border:1px solid var(--line);border-radius:12px;box-shadow:0 8px 28px rgba(0,0,0,.25);max-height:min(62vh,460px);overflow:hidden}
 #ddpop.on{display:flex}
 #ddpop .ddh{padding:8px;border-bottom:1px solid var(--line);background:var(--paper)}
@@ -564,6 +565,7 @@ body.tilawa .stbar{padding-top:calc(6px + env(safe-area-inset-top))}
       <button class="btn" id="prevA" aria-label="الآية السابقة" title="السابقة"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16M14 6l6 6-6 6"/></svg></button>
       <button class="btn" id="nextA" aria-label="الآية التالية" title="التالية"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4M10 6l-6 6 6 6"/></svg></button>
       <button class="btn" id="ayS" aria-label="بحث عن آية" title="بحث عن آية"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg></button>
+      <button class="btn" id="ayGrade" aria-label="البحث في درجة الحديث" title="درجة الحديث"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M7.7 10.7l2 2 3.6-3.8"/><path d="M15.5 15.5l5 5"/></svg></button>
       <button class="btn dd" id="ddS" type="button" aria-label="اختيار السورة" title="السورة"></button><button class="btn dd" id="ddA" type="button" aria-label="اختيار الآية" title="الآية"></button>
       
       
@@ -1384,7 +1386,7 @@ document.addEventListener('click',e=>{if(e.target.closest('#dlg,#selbar'))return
     $$('#dlgbox [data-del]').forEach(x=>x.onclick=()=>{ovMark('grades',x.dataset.del,{deleted:true});ovRerender();closeDlg()});return}
   const h=e.target.closest('#panes .txt .hd');if(h&&getSelection().isCollapsed&&!e.target.closest('a,button'))ovOpenGrade('tap',h.textContent)});
 setTimeout(()=>{if(ovSess)ovSync()},1500);
-$('#ovBtn').onclick=()=>ovOpenGrade('top','');$('#rGrade').onclick=()=>ovOpenGrade('top','');
+$('#ovBtn').onclick=()=>ovOpenGrade('top','');$('#rGrade').onclick=()=>ovOpenGrade('top','');$('#ayGrade').onclick=()=>ovOpenGrade('top','');
 /* ---------- تفسير وفوائد: المقتطف الواحد، ووجهات عرضه ---------- */
 const KINDS=[['tafsir','تفسير'],['benefit','الفوائد'],['reference','نقل توثيقي'],['question','إشكال للبحث']];
 const TAGS=['عقدية','فقهية','بلاغية','لغوية','أدبية','تاريخية','تربوية','مناسبات الآيات والسور'];
