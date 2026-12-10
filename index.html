@@ -142,7 +142,6 @@ details.fold summary{cursor:pointer;font-weight:600;min-height:36px;display:flex
 /* selection bar */
 #selbar{position:fixed;inset-inline:0;bottom:0;z-index:40;display:none;justify-content:center;padding:10px 10px max(10px,env(safe-area-inset-bottom));background:linear-gradient(transparent,rgba(0,0,0,.18))}
 #selbar.on{display:flex}
-#selbar{width:330px;max-width:calc(100vw - 16px)}
 #selbar button[data-act=edit]{background:#fbeae0}#selbar button[data-act=grade]{background:#e1f5ee}
 .gbadge{display:inline-block;vertical-align:middle;margin-inline:6px 2px;padding:0 9px;border:1px solid;border-radius:6px;font:500 12.5px/22px system-ui,sans-serif;cursor:pointer;white-space:nowrap;user-select:none;-webkit-user-select:none}
 .gbadge::before{content:attr(data-t)}
@@ -389,8 +388,8 @@ html,body,body.tilawa,#v-tilawa{background:var(--pgbg)}
 body:not(.tilawa){background:var(--bg)}
 .rstage{background:var(--pgbg)}
 #v-read .txt{user-select:text;-webkit-user-select:text;-webkit-touch-callout:default}
-#selbar{inset:auto;bottom:max(16px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);width:232px;z-index:72;padding:10px;border:1px solid var(--line);border-radius:20px;background:var(--paper);box-shadow:0 5px 24px #0002;flex-direction:column;gap:10px;user-select:none;-webkit-user-select:none}
-#selbar .pick-row{display:flex;justify-content:center;gap:9px}
+#selbar{inset:auto;bottom:max(16px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);width:max-content;max-width:calc(100vw - 16px);box-sizing:border-box;z-index:72;padding:10px;border:1px solid var(--line);border-radius:20px;background:var(--paper);box-shadow:0 5px 24px #0002;flex-direction:column;gap:10px;user-select:none;-webkit-user-select:none}
+#selbar .pick-row{display:flex;justify-content:center;gap:9px;flex-wrap:wrap}#selbar .pick-row button{flex:none}
 #selbar .pick-row+.pick-row{padding-top:9px;border-top:1px solid var(--line)}
 #selbar button,.scope-circle{width:43px;height:43px;min-height:43px;padding:9px;border:1px solid transparent;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;color:#252525;box-shadow:none;position:relative;touch-action:manipulation}
 #selbar svg,.scope-circle svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.2;stroke-linecap:round;stroke-linejoin:round}
