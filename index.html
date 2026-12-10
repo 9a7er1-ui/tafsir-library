@@ -699,9 +699,22 @@ setInterval(()=>{if(document.visibilityState==='visible')ghSync()},120000);
 const DIAC=/[ؐ-ًؚ-ٰٟۖ-ۭـ]/g;
 const norm=t=>String(t).replace(/ٱ/g,'ا').replace(DIAC,'').replace(/[أإآ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').replace(/ؤ/g,'و').replace(/ئ/g,'ي').replace(/\s+/g,' ').trim();
 
-async function getJSON(u,onp){const r=await fetch(u);if(!r.ok)throw new Error(u);
+/* ملفات السور وفهرس البحث محفوظة مضغوطة (.gz) لتقلّ حجمها؛ نفكّها هنا، وإن تعذّر الفك نرجع للملف العادي */
+const GZ=/^data\/(s\d{3}|sidx)\.json$/;let FFP=null;
+const loadFflate=()=>FFP||(FFP=new Promise((ok,no)=>{if(window.fflate)return ok();const e=document.createElement('script');e.src='fflate.min.js';e.onload=ok;e.onerror=()=>{FFP=null;no(new Error('fflate'))};document.head.appendChild(e)}));
+async function gunz(buf){const u=new Uint8Array(buf);if(u[0]!==0x1f||u[1]!==0x8b)return u;/* المتصفح فكّه سابقًا */
+  if(typeof DecompressionStream==='function'){try{return new Uint8Array(await new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer())}catch(e){}}
+  await loadFflate();return window.fflate.gunzipSync(u)}
+async function getJSON(u,onp){
+  if(GZ.test(u)){try{const g=await fetch(u+'.gz');if(g.ok)return JSON.parse(new TextDecoder().decode(await gunz(await g.arrayBuffer())))}catch(e){}}
+  const r=await fetch(u);if(!r.ok)throw new Error(u);
   if(!onp||!r.body)return r.json();const rd=r.body.getReader();let n=0,ch=[];for(;;){const{done,value}=await rd.read();if(done)break;ch.push(value);n+=value.length;onp(n)}
   return JSON.parse(new TextDecoder().decode(await new Blob(ch).arrayBuffer()))}
+/* يحوّل ما حُفظ سابقًا من ملفات السور العادية إلى المضغوطة ثم يحذف العادي، فيتحرر نحو ١٤٠ م.ب. لا يحذف الأصل إلا بعد حفظ المضغوط؛ وإن انقطع الاتصال يكمل في فتحة لاحقة */
+async function packMigrate(){try{if(!navigator.onLine||!window.caches)return;const c=await caches.open('tafsir-data-v7');const ks=(await c.keys()).filter(q=>/\/data\/(s\d{3}|sidx)\.json$/.test(new URL(q.url).pathname));let i=0;
+  const w=async()=>{while(i<ks.length){const q=ks[i++],g=q.url+'.gz';try{if(!(await c.match(g))){const r=await fetch(g);if(!r.ok)continue;await r.arrayBuffer();if(!(await c.match(g)))await c.put(g,new Response(await (await fetch(g)).blob()))}if(await c.match(g))await c.delete(q)}catch(e){return}}};
+  await Promise.all([w(),w()])}catch(e){}}
+window.packMigrate=packMigrate;setTimeout(packMigrate,8000);
 const pad=n=>String(n).padStart(3,'0');
 async function surah(s){if(!cache[s])cache[s]=await getJSON(`data/s${pad(s)}.json`);return cache[s]}
 

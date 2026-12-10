@@ -29,3 +29,4 @@ data = {'v': 1, 'segs': segs, 'w': words, 'p': [enc(post[w]) for w in words]}
 with open('data/sidx.json', 'w', encoding='utf-8') as fo:
     json.dump(data, fo, ensure_ascii=False, separators=(',',':'))
 print(len(segs), 'segments', len(words), 'words', os.path.getsize('data/sidx.json')/1e6, 'MB')
+print('الآن شغّل: python3 tools/pack-data.py ثم ارفع ملفات .gz وfiles.json')
