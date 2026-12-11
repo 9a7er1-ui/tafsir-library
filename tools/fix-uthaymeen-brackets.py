@@ -13,7 +13,7 @@ Q = json.load(open('data/quran.json', encoding='utf8'))
 MARK = re.compile(r'[ۖ-ۜ۞۩‏]')
 HARAKA = re.compile(r'[ً-ْ]')
 ALLD = re.compile(r'[ً-ٰٟۖ-ۭـ]')
-LET = re.compile(r'[ء-يٱ]')
+LET = re.compile(r'[ء-ؿف-يٱ]')   # دون التطويل ـ
 DIAC = re.compile(r'[ً-ٰٟ]')
 
 
@@ -38,6 +38,8 @@ def units_of(word):
 
 
 def put_diac(tw, qw):
+    qw = re.sub('ـ([ً-ْ]*)[ٕٔ]', r'ء\1', qw)   # ـَٔ = همزة بحركتها
+    qw = re.sub('ءَا', 'آ', qw).replace('ـ', '').replace('ٰ', 'ا')   # ألف الخنجر تصير ألفًا ليطابق رسم المؤلف
     tl = [c for c in tw if LET.match(c)]
     qu = units_of(qw)
     a = [canon(c) for c in tl]
@@ -545,4 +547,5 @@ def main():
     print('review:', len(REVIEW))
 
 
-main()
+if __name__ == '__main__':
+    main()
