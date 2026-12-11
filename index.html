@@ -643,12 +643,14 @@ const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v)
 
 /* sources */
 const TAFS=[['mine','تفسيري'],['kathir','ابن كثير'],['tabari','الطبري'],['baghawi','البغوي'],['qurtubi','القرطبي'],['saadi','السعدي'],['mukhtasar','المختصر'],['uthaymeen','ابن عثيمين'],['adwa','أضواء البيان']];
-const SECS=[['siraj','معاني المفردات'],['jadwal','الإعراب (الجدول)'],['qiraat','القراءات'],['mut','المتشابهات'],['asbab','أسباب النزول']];
-const LABEL=Object.fromEntries([...TAFS,...SECS,['kathir','ابن كثير']]);
+const SECS=[['siraj','معاني المفردات'],['irab','الإعراب'],['qiraat','القراءات'],['mut','المتشابهات'],['asbab','أسباب النزول']];
+const IRAB=[['irab_jadwal','الجدول في إعراب القرآن — محمود صافي'],['irab_daas','إعراب القرآن وبيانه — الدعاس وآخرون'],['irab_mujtaba','المجتبى من مشكل إعراب القرآن — الخراط']];
+const LABEL=Object.fromEntries([...TAFS,...SECS,...IRAB,['kathir','ابن كثير']]);
 const EXT=['التفسير المحرر','عون الرحمن (اللاحم)'];
 
 let Q=null; const cache={};
 const st=Object.assign({s:1,a:1,src:['mine','kathir'],cmp:false,page:1,mode:'ref',fs:28,afs:32,lastM:'tilawa',tmode:'tilawa'},store.get('tl.state',{}));
+st.src=st.src.map(k=>k==='jadwal'?'irab':k);
 const TFONTS={sheh:['شهرزاد','"TLSheh","TLAmiri",serif',1.8],naskh:['نوتو نسخ','"TLNaskh","TLAmiri",serif'],sans:['نوتو سنس','"TLSans","TLAmiri",sans-serif'],amiri:['أميري','"TLAmiri","Amiri",serif'],arial:['Arial','Arial,"TLAmiri",sans-serif'],trad:['Traditional Arabic','"Traditional Arabic","TLAmiri",serif']};
 const save=()=>{const old=store.get('tl.state',{});if(['fs','afs','tf'].some(k=>old[k]!==st[k])){store.set('tl.prefs.u',Date.now());schedSync()}return store.set('tl.state',{s:st.s,a:st.a,src:st.src,cmp:st.cmp,page:st.page,mode:st.mode,fs:st.fs,afs:st.afs,lastM:st.lastM,tmode:st.tmode,tf:st.tf,tafOpen:st.tafOpen})};
 let NB=store.get('tl.nb',{}); // key "s:a" -> {q:[{src,label,t,ts}],my:'',links:[]}
@@ -987,7 +989,7 @@ function hadithFmt(arr,skip){
 function fmt(t,x,source,loc){
   const raw=toAr(String(t)).split(/\n+/).filter(p=>p.trim());
   if(loc){const mi=ovMovesIn(loc);if(mi.length){const g=m=>toAr(String(m.t)).split(/\n+/).filter(q=>q.trim());raw.unshift(...mi.filter(m=>m.p==='start').flatMap(g));raw.push(...mi.filter(m=>m.p!=='start').flatMap(g))}}
-  const isHead=p=>source==='kathir'&&p.length<130&&(()=>{const z=p.replace(/[\u064B-\u065F\u0670\u0640]/g,'').trim();return z.length<=90&&/^(ذكر|فصل|حديث آخر)(\s|$)/.test(z)&&!/[.:؟!؛،"﴿\[]/.test(z)})();
+  const isHead=p=>/^irab_/.test(source||'')?/^(الإعراب|الصرف|البلاغة|الفوائد|الفتح|اللغة|الحواشي)\s*:?$/.test(p.trim()):source==='kathir'&&p.length<130&&(()=>{const z=p.replace(/[\u064B-\u065F\u0670\u0640]/g,'').trim();return z.length<=90&&/^(ذكر|فصل|حديث آخر)(\s|$)/.test(z)&&!/[.:؟!؛،"﴿\[]/.test(z)})();
   const uth=source==='uthaymeen'?h=>h
     .replace(/﴿\s*([٠-٩]+)\s*﴾/g,(m,n)=>'<span class="ve" aria-label="'+n+'">۝'+n+'</span>')
     .replace(/\[\s*([٠-٩]+)\s*\]/g,(m,n)=>'<span class="ve" aria-label="'+n+'">۝'+n+'</span>')
@@ -1120,7 +1122,7 @@ document.addEventListener('click',e=>{const m=$('#ameaning');if(!m||!$('#atext')
 let PSOLO=null;const PMAXI=on=>on?'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg>':'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>';
 function renderPanes(keep){fixSrc();$('#cmpBtn').classList.toggle('pri',st.cmp);const two=st.cmp&&innerWidth>=900;if(!two)PSOLO=null;const n=two&&PSOLO==null?2:1;$('#cmpBtn').title=innerWidth<900?'التبديل بين آخر تفسيرين':'مقارنة تفسيرين';$('#cmpBtn').setAttribute('aria-label',$('#cmpBtn').title);$('#panes').className='panes'+(n===2?' two':'');
   $('#panes').innerHTML=(PSOLO!=null?[PSOLO]:[...Array(n)].map((_,i)=>i)).map(i=>`<div class="pane" data-p="${i}" data-ayah="${st.s}:${st.a}"><div class="phd"><div class="chips">${chipRow(i)}</div>${two?`<button type="button" class="pmax" data-pmax="${i}" aria-pressed="${PSOLO===i}" aria-label="${PSOLO===i?'الرجوع إلى تقابل التفسيرين':'تكبير هذا التفسير'}" title="${PSOLO===i?'الرجوع إلى تقابل التفسيرين':'تكبير هذا التفسير'}">${PMAXI(PSOLO===i)}</button>`:''}</div><div class="pbody">${paneBody(st.src[i]||tafSeq().vis[0])}</div></div>`).join('');$$('#panes .chip.on').forEach(c=>{try{c.scrollIntoView({block:'nearest',inline:'center'})}catch(e){}});upgAll($('#panes'));decorateSources();if(keep!==true)window.scrollTo(0,0);updStbar()}
-function has(k){const a=st.a;if(k==='mine')return !!(D.mine&&(seg(D.mine.segs,a)||(a===1&&D.mine.intro)));if(k==='siraj')return D.siraj.some(x=>x.a===a);
+function has(k){const a=st.a;if(k==='mine')return !!(D.mine&&(seg(D.mine.segs,a)||(a===1&&D.mine.intro)));if(k==='siraj')return D.siraj.some(x=>x.a===a);if(k==='irab')return IRAB.some(b=>!!seg(D.src[b[0]],a));
   if(k==='mut')return !!D.mut[a];if(k==='asbab')return !!(seg(D.asbab.muqbil,a)||seg(D.asbab.wahidi,a));if(k==='qiraat')return !!(seg(D.src.qiraat,a)||seg(D.src.nashr,a));return !!seg(D.src[k],a)}
 function tafSeq(){const ord=(U.set.tord||[]).filter(k=>TAFS.some(t=>t[0]===k));const all=[...new Set([...ord,...TAFS.map(t=>t[0])])];const hid=new Set(U.set.thid||[]);let vis=all.filter(k=>!hid.has(k));if(!vis.length)vis=[all[0]];return{all,vis}}
 function fixSrc(){const{vis}=tafSeq();let ch=false;st.src=st.src.map(k=>{if(TAFS.some(t=>t[0]===k)&&!vis.includes(k)){ch=true;return vis[0]}return k});if(ch)save()}
@@ -1222,6 +1224,8 @@ function paneBody(k){const a=st.a;const L=LABEL[k];const none=`<div class="empty
       items.forEach(([id,t,body])=>{if(OPEN.has(D.s+id))h+=`<div class="card" style="margin:8px 0"><div class="txt" data-src="mine" data-loc="mine|${D.s}:${id}" data-label="${esc(L)} — ${esc(t)}">${fmt(body,null,null,'mine|'+D.s+':'+id)}</div></div>`})}
     return title(L,x,x?'mine':null,x&&x.t)+h+(x&&!basm?`<div class="txt" data-src="mine" data-loc="mine|${D.s}:${x.from??0}" data-label="${L}">${fmt(x.t,null,null,'mine|'+D.s+':'+(x.from??0))}</div>`:(h?'':none))}
   if(k==='siraj'){const xs=D.siraj.filter(x=>x.a===a);return title('معاني المفردات')+(xs.length?`<div class="txt" data-src="siraj" data-label="معاني المفردات">`+xs.map(x=>`<p><b class="qq">${esc(x.w)}</b>: ${esc(x.m)}</p>`).join('')+'</div>':none)}
+  if(k==='irab'){const bs=IRAB.map(([b,l])=>[b,l,seg(D.src[b],a)]).filter(z=>z[2]);if(!bs.length)return title(L)+`<div class="empty">لا يوجد إعراب لهذه الآية في الكتب الثلاثة.</div>`;
+    return title(L)+bs.map(([b,l,x])=>`<h4 style="color:var(--gold)">${esc(l)} <span class="tag">${rng(x)}</span></h4>${passageHTML(D.s,x,a)}<div class="txt" data-src="${b}" data-loc="${b}|${D.s}:${x.from}" data-label="${esc(l)}">${fmt(x.t,x,b,b+'|'+D.s+':'+x.from)}</div>`).join('')+`<p class="small muted">النصوص من الموسوعة القرآنية (quranpedia.net).</p>`}
   if(k==='qiraat'){const x=seg(D.src.qiraat,a),y=seg(D.src.nashr,a);if(!x&&!y)return title(L)+none;
     return title(L)+(x?`<h4 class="txt" style="font:700 15px 'Noto Kufi Arabic';color:var(--gold)">الموسوعة القرآنية <span class="tag">${rng(x)}</span></h4><div class="txt" data-src="qiraat" data-loc="qiraat|${D.s}:${x.from??0}" data-label="القراءات (الموسوعة القرآنية)">${fmt(x.t,null,null,'qiraat|'+D.s+':'+(x.from??0))}</div>`:'')+(y?`<h4 style="color:var(--gold)">النشر في القراءات العشر — ابن الجزري <span class="tag">${rng(y)}</span></h4><div class="txt" data-src="nashr" data-loc="nashr|${D.s}:${y.from??0}" data-label="النشر لابن الجزري">${fmt(y.t,null,null,'nashr|'+D.s+':'+(y.from??0))}</div>`:'')}
   if(k==='asbab'){const m=(D.asbab.muqbil||[]).filter(x=>x.from<=a&&a<=x.to),w=(D.asbab.wahidi||[]).filter(x=>x.from<=a&&a<=x.to);if(!m.length&&!w.length)return title(L)+`<div class="empty">لم يُذكر لهذه الآية سبب نزول في الكتابين.</div>`;
