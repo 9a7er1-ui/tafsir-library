@@ -102,7 +102,15 @@ nav.tabs{flex:1;justify-content:center}nav.tabs button{min-width:46px;padding:6p
 .panes{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
 .panes.two{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
 @media(max-width:860px){.panes.two{grid-template-columns:minmax(0,1fr)}}
-.pane{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:4px 14px 14px}
+.pane{position:relative;background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:4px 14px 14px}
+/* تقابل تفسيرين: تقف الصفحة عند وصول النص إلى أسفل الشريط، ثم يتحرك كل تفسير وحده */
+.panes.two.fit{height:var(--ph);grid-template-rows:minmax(0,1fr);overflow:hidden}
+.panes.two.fit>.pane{min-height:0;overflow:hidden}
+.panes.two.fit.dk>.pane{overflow-y:auto;-webkit-overflow-scrolling:touch}
+.phd{display:flex;align-items:center;gap:4px}.phd .chips{flex:1 1 auto;min-width:0}
+.pmax,.stmax{flex:none;width:34px;height:34px;display:inline-grid;place-items:center;border:1px solid var(--line);border-radius:10px;background:var(--paper);color:var(--ink);padding:0;min-height:0;min-width:0;cursor:pointer}
+.pmax svg,.stmax svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.stmax{width:28px;height:28px;background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.4);color:#fff;margin-inline-start:8px;vertical-align:middle}
 .ptitle{display:flex;align-items:center;gap:8px;flex-wrap:wrap;border-bottom:1px solid var(--line);padding:10px 0;margin-bottom:8px}
 .ptitle b{font:700 18px "TLAmiri","Amiri";flex:0 0 auto}
 .psrch{flex:1 1 140px;max-width:340px;margin-inline:auto;display:flex;align-items:center;gap:4px;min-width:0}
@@ -1109,8 +1117,9 @@ document.addEventListener('click',e=>{const m=$('#ameaning');if(!m||!$('#atext')
   const same=m.classList.contains('on')&&$('#atext .w.sel')?.dataset.i===w.dataset.i;clear();if(same)return;
   const x=$('#atext')._sir[+w.dataset.i];$$('#atext .w').forEach(z=>z.classList.toggle('sel',z.classList.contains('has')&&z.dataset.i===w.dataset.i));
   m.innerHTML=`<b>${esc(x.w)}</b>: ${esc(x.m)} <span class="small muted">— معاني المفردات</span>`;m.classList.add('on')});
-function renderPanes(){fixSrc();$('#cmpBtn').classList.toggle('pri',st.cmp);const n=st.cmp&&innerWidth>=900?2:1;$('#cmpBtn').title=innerWidth<900?'التبديل بين آخر تفسيرين':'مقارنة تفسيرين';$('#cmpBtn').setAttribute('aria-label',$('#cmpBtn').title);$('#panes').className='panes'+(n===2?' two':'');
-  $('#panes').innerHTML=[...Array(n)].map((_,i)=>`<div class="pane" data-p="${i}" data-ayah="${st.s}:${st.a}"><div class="chips">${chipRow(i)}</div><div class="pbody">${paneBody(st.src[i]||tafSeq().vis[0])}</div></div>`).join('');$$('#panes .chip.on').forEach(c=>{try{c.scrollIntoView({block:'nearest',inline:'center'})}catch(e){}});upgAll($('#panes'));decorateSources();window.scrollTo(0,0);updStbar()}
+let PSOLO=null;const PMAXI=on=>on?'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg>':'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>';
+function renderPanes(keep){fixSrc();$('#cmpBtn').classList.toggle('pri',st.cmp);const two=st.cmp&&innerWidth>=900;if(!two)PSOLO=null;const n=two&&PSOLO==null?2:1;$('#cmpBtn').title=innerWidth<900?'التبديل بين آخر تفسيرين':'مقارنة تفسيرين';$('#cmpBtn').setAttribute('aria-label',$('#cmpBtn').title);$('#panes').className='panes'+(n===2?' two':'');
+  $('#panes').innerHTML=(PSOLO!=null?[PSOLO]:[...Array(n)].map((_,i)=>i)).map(i=>`<div class="pane" data-p="${i}" data-ayah="${st.s}:${st.a}"><div class="phd"><div class="chips">${chipRow(i)}</div>${two?`<button type="button" class="pmax" data-pmax="${i}" aria-pressed="${PSOLO===i}" aria-label="${PSOLO===i?'الرجوع إلى تقابل التفسيرين':'تكبير هذا التفسير'}" title="${PSOLO===i?'الرجوع إلى تقابل التفسيرين':'تكبير هذا التفسير'}">${PMAXI(PSOLO===i)}</button>`:''}</div><div class="pbody">${paneBody(st.src[i]||tafSeq().vis[0])}</div></div>`).join('');$$('#panes .chip.on').forEach(c=>{try{c.scrollIntoView({block:'nearest',inline:'center'})}catch(e){}});upgAll($('#panes'));decorateSources();if(keep!==true)window.scrollTo(0,0);updStbar()}
 function has(k){const a=st.a;if(k==='mine')return !!(D.mine&&(seg(D.mine.segs,a)||(a===1&&D.mine.intro)));if(k==='siraj')return D.siraj.some(x=>x.a===a);
   if(k==='mut')return !!D.mut[a];if(k==='asbab')return !!(seg(D.asbab.muqbil,a)||seg(D.asbab.wahidi,a));if(k==='qiraat')return !!(seg(D.src.qiraat,a)||seg(D.src.nashr,a));return !!seg(D.src[k],a)}
 function tafSeq(){const ord=(U.set.tord||[]).filter(k=>TAFS.some(t=>t[0]===k));const all=[...new Set([...ord,...TAFS.map(t=>t[0])])];const hid=new Set(U.set.thid||[]);let vis=all.filter(k=>!hid.has(k));if(!vis.length)vis=[all[0]];return{all,vis}}
@@ -1178,10 +1187,23 @@ const scroller=()=>document.body.classList.contains('tilawa')&&document.body.cla
 let stRaf=0;function updStbar(){cancelAnimationFrame(stRaf);stRaf=requestAnimationFrame(()=>{const bar=$('#stbar'),ch=$('#panes .chips');
   if(!bar||!ch||!D||!$('#v-read').classList.contains('on')){bar&&bar.classList.remove('on');return}
   const hh=document.body.classList.contains('tilawa')?0:($('header.top')?.offsetHeight||0),out=ch.getBoundingClientRect().bottom<hh+4;
-  if(out){bar.style.top=hh+'px';const ps=$$('#panes .pane');bar.innerHTML=ps.map((p,i)=>`<span>${esc(LABEL[st.src[i]]||'')}${ps.length===1?` <i>· ${esc(D.name)} ${toAr(st.a)}</i>`:''}</span>`).join('')}
-  bar.classList.toggle('on',out)})}
+  if(out){bar.style.top=hh+'px';const ps=$$('#panes .pane');bar.innerHTML=ps.map(p=>{const i=+p.dataset.p;return `<span>${esc(LABEL[st.src[i]]||'')}${ps.length===1?` <i>· ${esc(D.name)} ${toAr(st.a)}</i>`:''}${st.cmp&&innerWidth>=900?`<button type="button" class="stmax" data-pmax="${i}" aria-label="${PSOLO===i?'الرجوع إلى تقابل التفسيرين':'تكبير هذا التفسير'}">${PMAXI(PSOLO===i)}</button>`:''}</span>`}).join('')}
+  bar.classList.toggle('on',out);dockLayout()})}
 window.addEventListener('scroll',updStbar,{passive:true});$('#v-read').addEventListener('scroll',updStbar,{passive:true});window.addEventListener('resize',updStbar);
-$('#stbar').onclick=()=>scroller().scrollTo({top:0,behavior:'smooth'});
+$('#stbar').onclick=e=>{if(e.target.closest('[data-pmax]'))return;scroller().scrollTo({top:0,behavior:'smooth'})};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-pmax]');if(!b)return;e.preventDefault();const i=+b.dataset.pmax;PSOLO=PSOLO===i?null:i;renderPanes(true)});
+function dockLayout(){const P=$('#panes');if(!P)return;
+  if(!P.classList.contains('two')){if(P.classList.contains('fit')){P.classList.remove('fit','dk');P.style.removeProperty('--ph');P.style.marginBottom=''}return}
+  if(!D||!$('#v-read').classList.contains('on'))return;
+  const bar=$('#stbar'),was=bar.classList.contains('on');if(!was)bar.classList.add('on');const sb=bar.offsetHeight;if(!was)bar.classList.remove('on');
+  const hh=document.body.classList.contains('tilawa')?0:($('header.top')?.offsetHeight||0),dock=hh+sb,sc=scroller(),isW=sc===window;
+  let H=1e9;$$('#panes .pane').forEach(p=>{const t=p.querySelector('.ptitle');if(t)H=Math.min(H,t.offsetTop+t.offsetHeight)});H=H===1e9?0:Math.max(0,H-8);
+  const pr=P.getBoundingClientRect(),vh=isW?innerHeight:sc.clientHeight;let below;
+  if(isW)below=document.documentElement.scrollHeight-(pr.bottom+scrollY);else{const sr=sc.getBoundingClientRect();below=sc.scrollHeight-(pr.bottom-sr.top+sc.scrollTop)}
+  const m=parseFloat(P.style.marginBottom)||0;below=Math.max(0,below-m);const gap=Math.min(below,10);
+  const h=Math.max(260,Math.round(vh-dock+H-gap));P.style.marginBottom=(gap-below)+'px';P.style.setProperty('--ph',h+'px');P.classList.add('fit');
+  P.classList.toggle('dk',P.getBoundingClientRect().top<=dock-H+3)}
+new MutationObserver(()=>updStbar()).observe($('#panes'),{childList:true,subtree:true});window.addEventListener('load',()=>updStbar());
 function switchSrc(d,i=0){const pn=$(`#panes .pane[data-p="${i}"]`);if(!pn||!D)return;const seq=srcSeq();let j=seq.indexOf(st.src[i]);j=j<0?0:(j+d+seq.length)%seq.length;const k=seq[j];st.src[i]=k;save();
   const row=pn.querySelector('.chips');row.innerHTML=chipRow(i);pn.querySelector('.pbody').innerHTML=paneBody(k);upgAll(pn);decorateSources();
   const c=row.querySelector('.chip.on');if(c){const rr=row.getBoundingClientRect(),cr=c.getBoundingClientRect();row.scrollLeft+=cr.left+cr.width/2-(rr.left+rr.width/2)}
