@@ -187,7 +187,7 @@ details.fold summary{cursor:pointer;font-weight:600;min-height:36px;display:flex
 .qw.mk{background:var(--gold2);box-shadow:inset 0 -2px 0 var(--gold)}
 .mut .qw.s{background:light-dark(#d8efe3,#1f3a2e)}
 .mut .qw.d{background:light-dark(#fde2e0,#4a2220);color:var(--red)}
-header.top .gear{display:flex;align-items:center;justify-content:center;padding:0;background:transparent;border:1px solid rgba(255,255,255,.35);color:#fff;border-radius:10px;min-height:40px;min-width:40px;font-size:18px}
+header.top .gear.bkdue{border-color:#ffb74d;box-shadow:0 0 0 2px #ffb74d}header.top .gear{display:flex;align-items:center;justify-content:center;padding:0;background:transparent;border:1px solid rgba(255,255,255,.35);color:#fff;border-radius:10px;min-height:40px;min-width:40px;font-size:18px}
 .syncdot{display:inline-block;width:9px;height:9px;border-radius:50%;background:#bbb;margin-inline-end:6px}
 .syncdot.ok{background:#3cb371}.syncdot.err{background:#e5534b}.syncdot.busy{background:#d9b45a}
 .setsec{border-top:1px solid var(--line);padding-top:10px;margin-top:12px}
@@ -1600,9 +1600,23 @@ $('#expAyah').onclick=()=>exportWord('ayah');$('#expWord').onclick=()=>exportWor
 async function download(name,blob){try{const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),10000);return true}catch(e){return false}}
 function backupPrefs(){return {u:store.get('tl.prefs.u',0),set:U.set,div:U.div,hl:U.hl,fav:U.fav,tf:st.tf,fs:st.fs,afs:st.afs}}
 function mergePrefs(p){if(!p||typeof p!=='object'||(p.u||0)<=store.get('tl.prefs.u',0))return;for(const k of ['set','div','hl','fav'])if(p[k]&&typeof p[k]==='object'){U[k]=p[k];store.set('tl.'+k,p[k])}for(const k of ['tf','fs','afs'])if(p[k]!=null)st[k]=p[k];store.set('tl.prefs.u',p.u);save();applyTheme()}
-$('#backup').onclick=async()=>{const data=JSON.stringify({app:'tafsir-library',v:3,date:new Date().toISOString(),nb:NB,ext:store.get('tl.ext',EXT),prefs:backupPrefs()});await download('نسخة-مكتبة-التفسير.json',new Blob([data],{type:'application/json'}));toast('بدأ تنزيل النسخة الاحتياطية')};
+/* ===== نسخة احتياطية كاملة: الدفتر + تعديلات الأحاديث ودرجاتها + الإعدادات ===== */
+function bkData(){return JSON.stringify({app:'tafsir-library',v:4,date:new Date().toISOString(),nb:NB,ext:store.get('tl.ext',EXT),prefs:backupPrefs(),ov:{edits:OV.edits.map(x=>{const y={...x};delete y.dirty;return y}),grades:OV.grades.map(x=>{const y={...x};delete y.dirty;return y})}})}
+function bkInfo(){const n=Object.keys(NB).length,e=OV.edits.filter(x=>!x.deleted).length,g=OV.grades.filter(x=>!x.deleted).length,last=store.get('tl.bk.last',0);return{n,e,g,last}}
+function bkDue(){const i=bkInfo();return(i.n+i.e+i.g>0)&&(!i.last||Date.now()-i.last>7*864e5)}
+function bkMark(){$('#gear')&&$('#gear').classList.toggle('bkdue',bkDue())}
+async function doBackup(){const d=new Date(),name='نسخة-مكتبة-التفسير-'+d.toISOString().slice(0,10)+'.json',blob=new Blob([bkData()],{type:'application/json'});
+  let done=false;
+  try{const f=new File([blob],name,{type:'application/json'});if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:'نسخة مكتبة التفسير'});done=true}}catch(e){if(e&&e.name==='AbortError')return false}
+  if(!done)done=await download(name,blob);
+  if(done){store.set('tl.bk.last',Date.now());bkMark();toast('تم حفظ النسخة — احفظها في «الملفات» أو iCloud')}else toast('تعذّر حفظ النسخة');return done}
+$('#backup').onclick=doBackup;
 function validateBackup(d){if(!d||typeof d.nb!=='object'||Array.isArray(d.nb)||d.nb===null)throw Error('invalid');const safe={};for(const[k,e]of Object.entries(d.nb)){if(!validKey(k)||!e||!Array.isArray(e.q)||e.q.some(q=>!q||typeof q.t!=='string'||typeof q.label!=='string'||typeof q.src!=='string'||(q.targets&&(!Array.isArray(q.targets)||!q.targets.every(validKey)))||(q.dest&&!['author','collection','both'].includes(q.dest))||(q.kind&&!KINDS.some(([k])=>k===q.kind))))throw Error('invalid');safe[k]={...e,q:e.q.map(q=>({...q}))}}return {...d,nb:safe}}
-$('#restore').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const d=validateBackup(JSON.parse(await f.text()));dialog(`<h2>استعادة نسخة احتياطية</h2><p>دمج مختارات ${toAr(Object.keys(d.nb).length)} آية مع المحفوظات الحالية؟</p><button class="btn pri" id="restoreConfirm">دمج واستعادة</button><button class="btn" data-close>إلغاء</button>`);$('#restoreConfirm').onclick=()=>{mergeIn(d);saveNB(Object.keys(NB));closeDlg();renderNB();toast('تم الدمج والاستعادة دون تكرار')}}catch(e){toast('النسخة غير صالحة؛ لم تتغيّر محفوظاتك')}};
+async function restoreFile(f){if(!f)return;try{const d=validateBackup(JSON.parse(await f.text()));const ov=d.ov||{},ne=(ov.edits||[]).length,ng=(ov.grades||[]).length;dialog(`<h2>استعادة نسخة احتياطية</h2><p>دمج مختارات ${toAr(Object.keys(d.nb).length)} آية${ne+ng?` و${toAr(ne)} تعديلًا و${toAr(ng)} حكمًا`:''} مع ما عندك الآن؟ لن يُحذف شيء مما في جهازك.</p><button class="btn pri" id="restoreConfirm">دمج واستعادة</button><button class="btn" data-close>إلغاء</button>`);$('#restoreConfirm').onclick=()=>{mergeIn(d);saveNB(Object.keys(NB));
+  for(const[tb,k]of[['edits','edits'],['grades','grades']])for(const x of ov[k]||[]){if(!x||!x.id)continue;const c=OV[tb].find(y=>y.id===x.id);if(!c)OV[tb].push({...x,dirty:true});else if((x.ts||0)>(c.ts||0))Object.assign(c,x,{dirty:true})}
+  if(ne+ng){ovSave();try{ovSched();ovRerender()}catch(e){}}
+  closeDlg();try{renderNB()}catch(e){}bkMark();toast('تم الدمج والاستعادة دون تكرار')}}catch(e){toast('النسخة غير صالحة؛ لم تتغيّر محفوظاتك')}}
+$('#restore').onchange=async e=>{const f=e.target.files[0];e.target.value='';restoreFile(f)};
 function updateChromeColor(){const mode=U?.set?.mode||'auto',dark=mode==='dark'||(mode==='auto'&&matchMedia('(prefers-color-scheme:dark)').matches);let color=mode==='calm'?'#f1ebdb':dark?'#151c18':'#fffdf6';if(document.body.classList.contains('tilawa')){const pb=getComputedStyle(document.body).backgroundColor;if(pb&&pb!=='rgba(0, 0, 0, 0)')color=pb}$$('meta[name="theme-color"]').forEach(m=>{m.removeAttribute('media');m.content=color});document.documentElement.style.backgroundColor=color}
 matchMedia('(prefers-color-scheme:dark)').addEventListener('change',()=>updateChromeColor());
 document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;if($('#dlg').classList.contains('on'))return closeDlg();if($('#benefitsMenu'))return $('#benefitsMenu').remove();if($('#benefitsOverlay'))closeBenefits();hideSelection()});
@@ -2159,7 +2173,8 @@ $('#tafSet').onclick=()=>tafSettings();
 async function openSettings(){let F=null;try{F=await getJSON('files.json')}catch(e){}
   const sz=g=>F?F[g].reduce((a,x)=>a+x[1],0):0;
   dialog(`<h2 style="margin-top:0">الإعدادات</h2>
-  <div class="setsec" style="border:0;margin:0;padding:0"><button class="btn" id="toMushafSet">إعدادات المصحف (الألوان والتقليب والشاشة)</button></div>
+  <div class="setsec" style="border:0;margin:0 0 6px;padding:0"><h3>حفظ دفتري ونسخة احتياطية</h3><div class="small" id="bkstat"></div><div class="row"><button class="btn pri" id="bkNow">حفظ نسخة احتياطية الآن</button><label class="btn" style="cursor:pointer">استعادة من نسخة<input type="file" id="bkRestore" accept=".json,application/json" hidden></label></div><p class="small muted">النسخة تشمل: مختاراتي وفوائدك وتدبّرك وروابطك، وتعديلاتك على التفاسير وأحكامك على الأحاديث، وإعداداتك. تُحفظ ملفًّا في «الملفات» أو iCloud؛ احتفظ بها في مكان آخر غير الجهاز.</p></div>
+  <div class="setsec" style="border:0;padding:0"><button class="btn" id="toMushafSet">إعدادات المصحف (الألوان والتقليب والشاشة)</button></div>
   <div class="setsec"><h3>ملء الشاشة</h3><button class="btn" id="fullScreenBtn">إخفاء واجهة الجهاز عند دعم ملء الشاشة</button><p class="small muted">يُفعَّل تلقائيًا عند فتح التطبيق من الشاشة الرئيسية. على الآيفون والآيباد قد يُبقي النظام الساعة والبطارية ظاهرتين رغم ذلك — قيد من النظام نفسه؛ لون المساحة المحيطة يطابق المصحف.</p></div><div class="setsec"><h3>مزامنة «دفتري» عبر GitHub</h3>
    <div class="small" id="setstat"></div>
    ${GH.tok?`<div class="row"><button class="btn pri" id="syncnow">زامن الآن</button><button class="btn" id="ghoff">إيقاف المزامنة في هذا الجهاز</button></div>`:`
@@ -2177,6 +2192,8 @@ async function openSettings(){let F=null;try{F=await getJSON('files.json')}catch
   <div class="row" style="margin-top:12px"><button class="btn" data-close>إغلاق</button></div>`);
   const segOn=(id,fn)=>$(id).addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;$$(id+' button').forEach(x=>x.classList.toggle('on',x===b));fn(b.dataset.v)});
   $('#toMushafSet').onclick=()=>mushafSettings();
+  {const paint=()=>{const i=bkInfo(),el=$('#bkstat');if(!el)return;const t=i.last?new Date(i.last).toLocaleDateString('ar-SA-u-ca-gregory-nu-arab',{day:'numeric',month:'long',year:'numeric'}):'';el.innerHTML=`عندك الآن: <b>${toAr(i.n)}</b> آية في المختارات، <b>${toAr(i.e)}</b> تعديلًا، <b>${toAr(i.g)}</b> حكمًا.<br>`+(i.last?(bkDue()?`<span style="color:#b3261e">آخر نسخة: ${t} — مضى أكثر من أسبوع.</span>`:`آخر نسخة: ${t}`):(i.n+i.e+i.g?'<span style="color:#b3261e">لم تحفظ نسخة احتياطية بعد.</span>':'لا شيء محفوظ بعد.'))};paint();
+  $('#bkNow').onclick=async()=>{await doBackup();paint()};$('#bkRestore').onchange=e=>{const f=e.target.files[0];e.target.value='';closeDlg();restoreFile(f)}}
   const goFs=async(silent)=>{try{if(document.fullscreenElement){if(!silent)await document.exitFullscreen()}else if(document.documentElement.requestFullscreen){await document.documentElement.requestFullscreen()}else if(!silent){toast('استخدم الإضافة إلى الشاشة الرئيسية؛ إخفاء شريط الحالة يخضع للنظام')}}catch(e){if(!silent)toast('لم يسمح الجهاز بملء الشاشة')}};
   $('#fullScreenBtn').onclick=()=>goFs(false);
   const isStandalone=()=>(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true;
@@ -2213,7 +2230,7 @@ function mushafSettings(){
    ${row('سرعة التقليب',`<div class="seg" id="mfSpeed">${Object.keys(SPEEDN).map(k=>`<button data-v="${k}" class="${(U.set.speed||'normal')===k?'on':''}">${SPEEDN[k]}</button>`).join('')}</div>`)}
    ${row('تغيير الصفحة تلقائيًا',`<div class="seg" id="mfAuto" style="flex-wrap:wrap">${AUTO.map(([k,l])=>`<button data-v="${k}" class="${(+U.set.auto||0)===k?'on':''}">${l}</button>`).join('')}</div>`)}
   </div>
-  <div class="row" style="margin-top:12px"><button class="btn" id="mfApp">إعدادات التطبيق (المزامنة والعمل دون إنترنت)</button><button class="btn" data-close>إغلاق</button></div>`);
+  <div class="row" style="margin-top:12px"><button class="btn pri" id="mfBk">حفظ نسخة احتياطية من دفتري</button><button class="btn" id="mfApp">إعدادات التطبيق (النسخ الاحتياطي والمزامنة)</button><button class="btn" data-close>إغلاق</button></div>`);
   const paint=()=>{$('#mfPg').innerHTML=swatches()};paint();
   const segOn=(id,fn)=>$(id).addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;$$(id+' button').forEach(x=>x.classList.toggle('on',x===b));fn(b.dataset.v)});
   segOn('#mfMode',v=>{U.set.mode=v;saveU('set');applyTheme();paint()});
@@ -2224,12 +2241,12 @@ function mushafSettings(){
   $('#mfHz').onchange=e=>{U.set.hz=e.target.checked;saveU('set');refreshPages()};
   segOn('#mfSpeed',v=>{U.set.speed=v;saveU('set')});
   segOn('#mfAuto',v=>{U.set.auto=+v;saveU('set');autoReset()});
-  $('#mfApp').onclick=()=>openSettings();
+  $('#mfApp').onclick=()=>openSettings();$('#mfBk').onclick=()=>doBackup();
 }
 /* ---------- start ---------- */
 (async()=>{try{Q=await getJSON('data/quran.json',n=>{$('#lp').textContent=toAr((n/1048576).toFixed(1))+' م.ب'});}catch(e){$('#loading').textContent='تعذّر تحميل البيانات.';return}
   if(!store.get('tl.mig.sheh',0)){store.set('tl.mig.sheh',1);if(!st.tf&&(st.fs||19)===19){st.fs=28;save()}}
-  $('#loading').remove();applyTheme();wake();fillSurahSelects();setMode(st.mode||'ref');$('#ssurah').value=st.s;
+  $('#loading').remove();bkMark();if(bkDue()&&store.get('tl.bk.nag',0)<Date.now()-864e5){store.set('tl.bk.nag',Date.now());setTimeout(()=>toast('مضى أسبوع بلا نسخة احتياطية — افتح ⚙ واحفظ نسخة'),2500)}applyTheme();wake();fillSurahSelects();setMode(st.mode||'ref');$('#ssurah').value=st.s;
   cloudInit();setCloud();ghSync();const v=(location.hash||'').slice(1);normalizeQuotes();T.mode='tilawa';st.tmode='tilawa';show('tilawa');updateChromeColor();
   if(st.tafOpen&&avail(st.s)){const k=`${st.s}:${st.a}`,w=()=>{if(T.busy)return setTimeout(w,120);openTaf(k)};setTimeout(w,60)}
   if('serviceWorker' in navigator&&location.protocol==='https:'&&!/claude/.test(location.hostname)){try{navigator.serviceWorker.register('sw.js')}catch(e){}}qg()})();
