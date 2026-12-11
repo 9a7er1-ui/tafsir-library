@@ -2124,12 +2124,13 @@ async function cacheGroup(list,bar,lbl){const c=await caches.open('tafsir-data-v
 const MB=b=>toAr((b/1048576).toFixed(0));
 const PALS=[['green','أخضر المصحف','#0f4d3a'],['sand','الرملي','#b08a4f'],['olive','الزيتوني','#6b7f2c'],['navy','الأزرق الليلي','#1f3f6b'],['maroon','العنابي','#7a2338']];
 
-function tafSettings(){
+async function tafSettings(){let F=null;try{F=await getJSON('files.json')}catch(e){}
   const row=(l,h)=>`<div class="set-row"><label>${l}</label>${h}</div>`;
   const sw=(L,cur,id)=>`<div class="csw" id="${id}">${L.map(x=>`<button type="button" data-v="${x[0]}" class="${x[2]?'':'none '}${cur===x[0]?'on':''}" style="--c:${x[2]||'transparent'}" aria-label="${x[1]}" title="${x[1]}"></button>`).join('')}</div>`;
   const{all}=tafSeq(),hid=new Set(U.set.thid||[]);
-  dialog(`<h2 style="margin-top:0">إعدادات التفسير</h2>
-  <div class="setsec" style="border:0;margin:0;padding:0"><h3>المظهر</h3>
+  dialog(`<h2 style="margin-top:0">الإعدادات</h2>
+  ${genHTML(F)}
+  <div class="setsec"><h3>مظهر التفسير</h3>
    ${row('النمط',`<div class="seg" id="setMode">${[['light','فاتح'],['calm','هادئ'],['dark','ليلي'],['auto','تلقائي']].map(([k,l])=>`<button data-v="${k}" class="${(U.set.mode||'auto')===k?'on':''}">${l}</button>`).join('')}</div>`)}
    ${row('نمط الألوان',`<div class="swatches" id="setPal">${PALS.map(([k,l,c])=>`<button style="--c:${c}" data-pal="${k}" class="${(U.set.pal||'green')===k?'on':''}" aria-label="${l}"></button>`).join('')}</div><span class="small muted" id="palname">${esc((PALS.find(x=>x[0]===(U.set.pal||'green'))||PALS[0])[1])}</span>`)}
    ${row('حجم خط التفسير',`<input type="range" id="setFs" min="15" max="28" value="${Math.min(28,st.fs||28)}"><span id="setFsv" class="small">${toAr(Math.min(28,st.fs||28))}</span>`)}
@@ -2168,12 +2169,12 @@ function tafSettings(){
     h.addEventListener('pointermove',mv);h.addEventListener('pointerup',up);h.addEventListener('pointercancel',up)});
   $('#mReset').onclick=()=>{delete U.set.tord;delete U.set.thid;saveU('set');refreshChips();tafSettings()};
   $('#tafReset').onclick=()=>{delete U.set.pc;delete U.set.pb;delete U.set.ph;delete U.set.tlh;st.fs=28;store.set('tl.pfs',28);st.tf='sheh';st.afs=32;saveU('set');save();applyTheme();tafSettings()};
+  genWire(F);
 }
 $('#tafSet').onclick=()=>tafSettings();
-async function openSettings(){let F=null;try{F=await getJSON('files.json')}catch(e){}
+function genHTML(F){
   const sz=g=>F?F[g].reduce((a,x)=>a+x[1],0):0;
-  dialog(`<h2 style="margin-top:0">الإعدادات</h2>
-  <div class="setsec" style="border:0;margin:0 0 6px;padding:0"><h3>حفظ دفتري ونسخة احتياطية</h3><div class="small" id="bkstat"></div><div class="row"><button class="btn pri" id="bkNow">حفظ نسخة احتياطية الآن</button><label class="btn" style="cursor:pointer">استعادة من نسخة<input type="file" id="bkRestore" accept=".json,application/json" hidden></label></div><p class="small muted">النسخة تشمل: مختاراتي وفوائدك وتدبّرك وروابطك، وتعديلاتك على التفاسير وأحكامك على الأحاديث، وإعداداتك. تُحفظ ملفًّا في «الملفات» أو iCloud؛ احتفظ بها في مكان آخر غير الجهاز.</p></div>
+  return `  <div class="setsec" style="border:0;margin:0 0 6px;padding:0"><h3>حفظ دفتري ونسخة احتياطية</h3><div class="small" id="bkstat"></div><div class="row"><button class="btn pri" id="bkNow">حفظ نسخة احتياطية الآن</button><label class="btn" style="cursor:pointer">استعادة من نسخة<input type="file" id="bkRestore" accept=".json,application/json" hidden></label></div><p class="small muted">النسخة تشمل: مختاراتي وفوائدك وتدبّرك وروابطك، وتعديلاتك على التفاسير وأحكامك على الأحاديث، وإعداداتك. تُحفظ ملفًّا في «الملفات» أو iCloud؛ احتفظ بها في مكان آخر غير الجهاز.</p></div>
   <div class="setsec"><h3>تحديث التطبيق</h3><div class="small" id="verstat"></div><div class="row"><button class="btn pri" id="updNow">تحديث التطبيق الآن</button></div><p class="small muted">يجلب آخر نسخة من الصفحة ومن التفاسير التي حمّلتها، ولا يحذف شيئًا مما نزّلته.</p></div>
   <div class="setsec" style="border:0;padding:0"><button class="btn" id="toMushafSet">إعدادات المصحف (الألوان والتقليب والشاشة)</button></div>
   <div class="setsec"><h3>ملء الشاشة</h3><button class="btn" id="fullScreenBtn">إخفاء واجهة الجهاز عند دعم ملء الشاشة</button><p class="small muted">يُفعَّل تلقائيًا عند فتح التطبيق من الشاشة الرئيسية. على الآيفون والآيباد قد يُبقي النظام الساعة والبطارية ظاهرتين رغم ذلك — قيد من النظام نفسه؛ لون المساحة المحيطة يطابق المصحف.</p></div><div class="setsec"><h3>مزامنة «دفتري» عبر GitHub</h3>
@@ -2189,8 +2190,8 @@ async function openSettings(){let F=null;try{F=await getJSON('files.json')}catch
    <p class="small muted">ما تفتحه يُحفظ تلقائيًّا. ولتحميل كل شيء مرة واحدة:</p>
    <div class="row"><button class="btn pri" id="dlData">تنزيل التفاسير والبيانات (${MB(sz('data'))} م.ب)</button></div>
    <div class="row"><button class="btn" id="dlMushaf">تنزيل المصحف كاملًا بخط المجمّع (${MB(sz('mushaf')+sz('fonts'))} م.ب)</button></div>
-   <div class="prog"><i id="dlbar"></i></div><div class="small muted" id="dllbl"></div></div>
-  <div class="row" style="margin-top:12px"><button class="btn" data-close>إغلاق</button></div>`);
+   <div class="prog"><i id="dlbar"></i></div><div class="small muted" id="dllbl"></div></div>`}
+function genWire(F){
   const segOn=(id,fn)=>$(id).addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;$$(id+' button').forEach(x=>x.classList.toggle('on',x===b));fn(b.dataset.v)});
   $('#toMushafSet').onclick=()=>mushafSettings();
   (async()=>{try{const ks=await caches.keys(),v=ks.map(k=>/^tafsir-shell-v(\d+)/.exec(k)).filter(Boolean).map(x=>+x[1]).sort((a,b)=>b-a)[0];if(v&&$('#verstat'))$('#verstat').textContent='رقم الإصدار على جهازك: '+toAr(v)}catch(e){}})();
@@ -2212,6 +2213,7 @@ async function openSettings(){let F=null;try{F=await getJSON('files.json')}catch
   const run=async(groups)=>{if(!F||!('caches' in window))return toast('التنزيل غير متاح في هذا المتصفح');try{if(navigator.storage&&navigator.storage.persist)await navigator.storage.persist()}catch(e){}
     $$('#dlData,#dlMushaf').forEach(b=>b.disabled=true);try{await cacheGroup(groups.flatMap(g=>F[g]),$('#dlbar'),$('#dllbl'));$('#dllbl').textContent='اكتمل التنزيل ✓ يمكنك الآن استعمال ما نزّلته بدون إنترنت'}catch(e){$('#dllbl').textContent='توقّف التنزيل (تحقق من الاتصال) — أعد الضغط لإكماله من حيث توقف'}$$('#dlData,#dlMushaf').forEach(b=>b.disabled=false)};
   $('#dlData').onclick=()=>run(['data']);$('#dlMushaf').onclick=()=>run(['mushaf','fonts'])}
+function openSettings(){return tafSettings()}
 
 /* ---------- إعدادات المصحف ---------- */
 const PGL=[['#fff8f3','كريمي'],['#fef8ef','عاجي'],['#f1f8f1','أخضر باهت'],['#fdf9f9','وردي باهت'],['#e7f4fa','أزرق باهت']];
