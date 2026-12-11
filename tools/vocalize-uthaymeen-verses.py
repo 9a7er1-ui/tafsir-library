@@ -72,6 +72,8 @@ def choose(units, a, b, surah, frm, to):
             if u['full']: ws.append(u['bare_or_orig']); continue
             if not close(u['bare'], qw): bad = True; break
             r = put_diac(u['bare'], qw)
+            if r is None and not HARAKA.search(qw) and 'ٓ' in qw and canon_skel(u['bare']) == canon_skel(F.MARK.sub('', qw)):
+                r = F.MARK.sub('', qw)          # فواتح السور: الٓمٓ، كٓهيعٓصٓ (علامة المدّ لا حركة)
             if r is None or re.search('[ً-ْ][ً-ْ]', r.replace('ّ', '')): bad = True; break
             ws.append(r)
         if bad: continue
