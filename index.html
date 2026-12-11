@@ -327,6 +327,7 @@ body.tilawa header.top{display:none}body.tilawa main{padding:0;max-width:none}bo
 .sintro .si-source{margin-top:8px;text-align:left;font:13px/1.8 "TLKufi",sans-serif}
 .sintro .si-source a{color:var(--green);text-decoration:underline}
 .rbubble,.ract{position:absolute;inset-inline:0;margin:auto;width:min(94vw,560px);z-index:6;display:none}
+.wcard{text-align:start;font-size:.95em;line-height:1.8;position:relative;min-width:min(78vw,300px)}.wsel{font:700 14px "TLKufi","Noto Kufi Arabic",sans-serif;border:1px solid var(--line);background:var(--green2);color:var(--green);border-radius:999px;padding:3px 14px;cursor:pointer}.wmenu{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.wmenu[hidden]{display:none}.wmenu button{font:14px "TLKufi","Noto Kufi Arabic",sans-serif;background:none;border:1px solid var(--line);padding:3px 12px;border-radius:999px;color:var(--ink);cursor:pointer}.wmenu button.on{background:var(--green2);color:var(--green);font-weight:700;border-color:var(--green)}.wcard .wbody{margin-top:8px}.wcard .wh{text-align:center;font-size:1.25em;color:var(--green);margin-bottom:2px}.wcard .wl{margin:.25em 0}.wcard .wf{margin-top:8px;font-size:.72em;line-height:1.7}
 .rbubble,.meaning{background:var(--paper);border:2px solid var(--gold);border-radius:16px;padding:16px 18px;font:20px/1.9 var(--tf);color:var(--ink);text-align:center;box-shadow:0 10px 34px rgba(0,0,0,.35)}
 .rbubble{top:50%;bottom:auto;transform:translateY(-50%)}
 .rbubble.on{display:block}
@@ -710,7 +711,7 @@ const DIAC=/[ؐ-ًؚ-ٰٟۖ-ۭـ]/g;
 const norm=t=>String(t).replace(/ٱ/g,'ا').replace(DIAC,'').replace(/[أإآ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').replace(/ؤ/g,'و').replace(/ئ/g,'ي').replace(/\s+/g,' ').trim();
 
 /* ملفات السور وفهرس البحث محفوظة مضغوطة (.gz) لتقلّ حجمها؛ نفكّها هنا، وإن تعذّر الفك نرجع للملف العادي */
-const GZ=/^data\/(s\d{3}|sidx)\.json$/;let FFP=null;
+const GZ=/^data\/(s\d{3}|sidx|w\/\d{3})\.json$/;let FFP=null;
 const loadFflate=()=>FFP||(FFP=new Promise((ok,no)=>{if(window.fflate)return ok();const e=document.createElement('script');e.src='fflate.min.js';e.onload=ok;e.onerror=()=>{FFP=null;no(new Error('fflate'))};document.head.appendChild(e)}));
 async function gunz(buf){const u=new Uint8Array(buf);if(u[0]!==0x1f||u[1]!==0x8b)return u;/* المتصفح فكّه سابقًا */
   if(typeof DecompressionStream==='function'){try{return new Uint8Array(await new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer())}catch(e){}}
@@ -1756,6 +1757,32 @@ function hlAyah(k,root=document){
 }
 /* word meaning (from al-Siraj) */
 async function wordMeaning(s,a,i){const list=await sirajOf(s);return list.find(z=>z.a===a&&z.pos&&z.pos[0]<=i&&i<=z.pos[1])}
+/* بطاقة الكلمة: المعنى / الإعراب / التصريف — إعراب الكلمات من Quranic Treebank (MIT) وتصريفها من Quranic Arabic Corpus (GPL، corpus.quran.com) */
+const WD={};async function wordsOf(s){s=+s;if(!WD[s]){try{WD[s]=await getJSON('data/w/'+pad(s)+'.json')}catch(e){WD[s]={}}}return WD[s]}
+const WT=[['meaning','المعنى'],['irab','الإعراب'],['tasrif','التصريف']];
+const wtype=()=>{const t=store.get('tl.wt','meaning');return WT.some(x=>x[0]===t)?t:'meaning'};
+async function wordBody(s,a,i,t){
+  if(t==='meaning'){const x=await wordMeaning(s,a,i);return x?`<b class="qq" style="color:var(--green)">${esc(x.w)}</b>: ${esc(x.m)} <span class="small muted">— معاني المفردات</span>`:'<span class="muted small">لا يوجد معنى مسجَّل لهذه الكلمة.</span>'}
+  const ws=(await wordsOf(s))[a];const w=ws&&ws[i-1];
+  const none=`<span class="muted small">لا يتوفر ${t==='irab'?'إعراب':'تصريف'} لهذه الكلمة.</span>`;
+  if(!w)return none;
+  if(t==='irab'){if(!w[1])return none;
+    const wt=n=>ws[n-1]?ws[n-1][0]:'';
+    let h=`<div class="wh"><b class="qq">${esc(w[0])}</b></div>`;
+    h+=w[1].map(([tx,pos,rel,hw,cl,cf,ct])=>`<p class="wl"><b>${esc(tx)}</b>: ${esc(pos)}${rel?' — '+esc(rel):''}${hw&&hw!==i?` <span class="muted">(مرتبط بـ«${esc(wt(hw))}»)</span>`:''}${cl?`<br><span class="small muted">تركيب: ${esc(cl)} «${esc(ws.slice(cf-1,ct).map(x=>x[0]).join(' '))}»</span>`:''}</p>`).join('');
+    return h+`<div class="small muted wf">إعراب آلي من المدونة النحوية (Quranic Treebank) وقد يخالف كتب الإعراب؛ للتحقق افتح قسم «الإعراب» تحت الآية. <button type="button" class="linkbtn" data-wopen>فتح الآية</button></div>`}
+  if(!w[2])return none;
+  let h=`<div class="wh"><b class="qq">${esc(w[0])}</b></div>`;
+  h+=w[2].map(([f,d,root,lemma,pat])=>`<p class="wl"><b>${esc(f)}</b>: ${esc(d)}${lemma?` <span class="small muted">— الأصل: ${esc(lemma)}</span>`:''}</p>`).join('');
+  return h+`<div class="small muted wf">التصريف من مدونة القرآن العربي (corpus.quran.com — Quranic Arabic Corpus).</div>`}
+async function wordCardHTML(s,a,i,t){t=t||wtype();const lab=(WT.find(x=>x[0]===t)||WT[0])[1];const body=await wordBody(s,a,i,t);
+  return `<div class="wcard" data-loc="${s}:${a}:${i}" data-t="${t}"><button type="button" class="wsel" data-wsel aria-haspopup="true" aria-expanded="false">${lab} <span aria-hidden="true">▾</span></button><div class="wmenu" hidden>${WT.map(([k,l])=>`<button type="button" class="${k===t?'on':''}" data-wt="${k}">${l}</button>`).join('')}</div><div class="wbody">${toAr(body)}</div></div>`}
+document.addEventListener('click',async e=>{const c=e.target.closest('.wcard');if(!c)return;e.stopPropagation();
+  const [s,a,i]=c.dataset.loc.split(':').map(Number);
+  if(e.target.closest('[data-wsel]')){const m=c.querySelector('.wmenu');m.hidden=!m.hidden;c.querySelector('[data-wsel]').setAttribute('aria-expanded',String(!m.hidden));return}
+  const b=e.target.closest('[data-wt]');if(b){store.set('tl.wt',b.dataset.wt);const h=await wordCardHTML(s,a,i,b.dataset.wt);if(c.isConnected){const d=document.createElement('div');d.innerHTML=h;c.replaceWith(d.firstElementChild)}return}
+  if(e.target.closest('[data-wopen]')){$('#rbubble').classList.remove('on');$('#mmeaning').classList.remove('on');st.hl=s+':'+a;openAyahSheet(s+':'+a,'tafsir')}
+},true);
 /* history (back button) */
 const navHist=[];
 function pushHist(){const p=+st.page||1;if(navHist[navHist.length-1]!==p)navHist.push(p);if(navHist.length>40)navHist.shift()}
@@ -1829,10 +1856,9 @@ rstage.addEventListener('click',async e=>{
 
     st.hl=k;hlAyah(k,rtrack);showBars(true);return}
   if(w){const [surah,ayah,i]=w.dataset.loc.split(':').map(Number),loc=w.dataset.loc;
-    const x=await wordMeaning(surah,ayah,i);
+    const h=await wordCardHTML(surah,ayah,i);
     if(id!==meaningRequest||!w.isConnected||w.dataset.loc!==loc)return;
-    if(x)bubble(`<b class="qq" style="color:var(--green)">${esc(x.w)}</b>: ${esc(x.m)} <span class="small muted">— معاني المفردات</span>`);
-    else bubble('<span class="muted small">لا يوجد معنى مسجَّل لهذه الكلمة.</span>',2200);return}
+    bubble(h,40000);return}
   if(document.body.classList.contains('tafopen'))return;
   const rect=rstage.getBoundingClientRect(),y=(e.clientY-rect.top)/Math.max(1,rect.height);
   showBars($('#v-tilawa').classList.contains('rbars-off')&&(y<.12||y>.88));
@@ -2017,7 +2043,7 @@ $('#mpage').addEventListener('click',async e=>{if(mLP){mLP=false;return}const w=
   if(st.hl&&!(w&&w.dataset.loc.startsWith(st.hl+':'))){hlAyah(null,$('#mpage'));st.hl=null;mm.classList.remove('on');return}
   if(!w){mm.classList.remove('on');return}
   const[s,a,i]=w.dataset.loc.split(':').map(Number);
-  const x=await wordMeaning(s,a,i);const m=$('#mmeaning');m.innerHTML=x?`<b>${esc(x.w)}</b>: ${esc(x.m)} <span class="small muted">— معاني المفردات</span>`:'<span class="muted small">لا يوجد معنى مسجَّل لهذه الكلمة.</span>';m.classList.add('on')});
+  const h=await wordCardHTML(s,a,i);const m=$('#mmeaning');m.innerHTML=h;m.classList.add('on')});
 let mx=0,my=0;$('#mpage').addEventListener('pointerdown',e=>{mx=e.clientX;my=e.clientY});
 $('#mpage').addEventListener('pointerup',e=>{const dx=e.clientX-mx,dy=e.clientY-my;if(Math.abs(dx)>70&&Math.abs(dx)>Math.abs(dy)*1.6)pageStep(dx>0?1:-1)});
 

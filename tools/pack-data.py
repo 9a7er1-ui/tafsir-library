@@ -4,7 +4,7 @@
     python3 tools/pack-data.py
 ثم ارفع ملفات .gz وfiles.json. يتحقق من أن الفك يطابق الأصل حرفًا بحرف."""
 import glob, gzip, json, os, re, sys
-srcs = sorted(glob.glob('data/s[0-9][0-9][0-9].json')) + ['data/sidx.json']
+srcs = sorted(glob.glob('data/s[0-9][0-9][0-9].json')) + ['data/sidx.json'] + sorted(glob.glob('data/w/[0-9][0-9][0-9].json'))
 sizes = {}
 for f in srcs:
     raw = open(f, 'rb').read()
@@ -22,6 +22,8 @@ for u, sz in fj['data']:
     if re.fullmatch(r'data/s\d{3}\.json', u): new.append([u + '.gz', sizes[u]])
     elif re.fullmatch(r'data/s\d{3}\.json\.gz', u): new.append([u, sizes[u[:-3]]])
     else: new.append([u, sz])
+# إعراب الكلمات وتصريفها: data/w/NNN.json.gz (الأصل غير المضغوط لا يُرفع إلى المستودع)
+new = [x for x in new if not x[0].startswith('data/w/')] + [[f + '.gz', sizes[f]] for f in sorted(sizes) if f.startswith('data/w/')]
 fj['data'] = new
 json.dump(fj, open('files.json', 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
 print('تم:', len(sizes), 'ملف،', round(sum(sizes.values())/1e6, 1), 'م.ب مضغوطة')
