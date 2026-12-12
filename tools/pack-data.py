@@ -4,6 +4,10 @@
     python3 tools/pack-data.py
 ثم ارفع ملفات .gz وfiles.json. يتحقق من أن الفك يطابق الأصل حرفًا بحرف."""
 import glob, gzip, json, os, re, sys
+# ويندوز: الطرفية قد لا تدعم العربية فتفشل الطباعة؛ نفرض UTF-8
+for _s in (sys.stdout, sys.stderr):
+    try: _s.reconfigure(encoding='utf-8')
+    except Exception: pass
 srcs = sorted(glob.glob('data/s[0-9][0-9][0-9].json')) + ['data/sidx.json'] + sorted(glob.glob('data/w/[0-9][0-9][0-9].json'))
 sizes = {}
 for f in srcs:
@@ -15,6 +19,9 @@ for f in srcs:
     if not os.path.exists(g) or open(g, 'rb').read() != z:
         open(g, 'wb').write(z)
     sizes[f] = len(z)
+# بيانات الكلمات: الأصل data/w/NNN.json غير مرفوع إلى المستودع (.gitignore)، فإن غاب نأخذ حجم .gz الموجود حتى لا تسقط من files.json
+for g in sorted(glob.glob('data/w/[0-9][0-9][0-9].json.gz')):
+    sizes.setdefault(g[:-3], os.path.getsize(g))
 # files.json: قائمة ما يُحمَّل للاستخدام دون إنترنت — نستبدل أحجام ملفات السور بالمضغوطة
 fj = json.load(open('files.json', encoding='utf-8'))
 new = []
