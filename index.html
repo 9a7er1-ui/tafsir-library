@@ -439,6 +439,9 @@ body:not(.tilawa){background:var(--bg)}
 .benefits-tools>summary{cursor:pointer;min-height:40px;padding:8px 0}.benefits-tools .btn{font-size:14px}
 #benefitsOverlay{position:fixed;inset:0;z-index:50;background:var(--bg);overflow:auto;padding:max(12px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(24px,env(safe-area-inset-bottom));overscroll-behavior:contain}
 #benefitsOverlay #v-nb{display:block;max-width:1080px;margin:auto}
+.nbtiles{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:8px 0}.nbtiles .btn{padding:8px 6px;font-weight:700;text-align:center}.nbtiles .btn.on,.nbauthors .btn.on{background:var(--hdr);border-color:var(--hdr);color:#fff}.nbauthors{margin-bottom:6px}.nbauthors .btn{min-height:38px;padding:6px 12px}
+#v-nb.amode #nbsurah,#v-nb.amode #versePicker,#v-nb.amode .benefits-paging{display:none}.nbsurahhead{margin:18px 0 6px;font-size:18px}.nbayah{padding-top:10px;margin-top:10px;border-top:1px solid var(--line)}
+@media(max-width:620px){.nbtiles{grid-template-columns:repeat(2,1fr)}}
 #versePicker{position:relative;min-width:100px}#versePicker>summary{cursor:pointer;min-height:44px;border:1px solid var(--line);border-radius:10px;padding:10px 12px}
 .verse-menu{position:absolute;top:100%;right:0;width:min(300px,80vw);z-index:3;background:var(--paper);border:1px solid var(--line);border-radius:12px;box-shadow:0 8px 24px #0002;padding:10px}
 #nbJump{display:flex;gap:5px}#nbJumpInput{width:100%;min-width:0}#nblist{max-height:42vh;overflow:auto;overscroll-behavior:contain;margin-top:8px;display:block}
@@ -464,7 +467,7 @@ body:not(.tilawa){background:var(--bg)}
 #dlg .box .benefits-line>*{max-width:100%}
 .ref-target{display:inline-flex;gap:6px;align-items:center;border:1px solid var(--line);border-radius:12px;margin:3px;padding:4px 10px}
 #nbSearchResults:empty{display:none}#nbSearchResults{margin-bottom:12px}
-@media(max-width:620px){#benefitsOverlay{padding-inline:8px}.benefits-head{padding:10px}.benefits-line .btn{padding:7px 10px}.benefits-line h2{font-size:16px}#benefitsScope{width:100%}#nbsurah{flex:1}#nbSearch{flex-basis:100%}#nbbody{padding:12px}#selbar{bottom:max(22px,env(safe-area-inset-bottom))}}
+@media(max-width:620px){#benefitsOverlay{padding-inline:8px}.benefits-head{padding:10px}.benefits-line .btn{padding:7px 10px}.benefits-line h2{font-size:16px}#nbsurah{flex:1}#nbSearch{flex-basis:100%}#nbbody{padding:12px}#selbar{bottom:max(22px,env(safe-area-inset-bottom))}}
 
 
 /* Full-screen tafsir, opened directly from the recitation page. */
@@ -603,6 +606,7 @@ body.tilawa .stbar{padding-top:calc(6px + env(safe-area-inset-top))}
       <span class="small muted" style="flex:1" id="nbcount"></span>
       <button class="btn gold" id="pasteBtn">إضافة نص</button>
       <button class="btn" id="openNb">فوائد الآية</button>
+      <button class="btn" id="openTafNb">تفسير الآية</button>
     </div>
     <div class="panes" id="panes"></div>
     <div class="stbar" id="stbar" role="status" title="اضغط للرجوع إلى قائمة المفسرين"></div>
@@ -624,7 +628,8 @@ body.tilawa .stbar{padding-top:calc(6px + env(safe-area-inset-top))}
 
   <section class="view" id="v-nb">
     <div class="card benefits-head">
-      <div class="benefits-line"><button class="btn" id="benefitsBack">عودة للقراءة</button><h2>التفسير والفوائد</h2><select id="benefitsScope" aria-label="قائمة الفوائد"></select></div>
+      <div class="benefits-line"><button class="btn" id="benefitsBack">عودة للقراءة</button><h2>التفسير والفوائد</h2></div>
+      <div class="nbtiles" id="nbtiles" role="group" aria-label="أقسام التفسير والفوائد"><button class="btn" data-tile="benefit">فوائد الآية</button><button class="btn" data-tile="tafsir">تفسير الآية</button><button class="btn" data-tile="abenefit">فوائد المفسرين</button><button class="btn" data-tile="atafsir">تفسير المفسرين</button></div><div class="benefits-line nbauthors" id="nbauthors" hidden></div>
       <div class="benefits-line"><select id="nbsurah" aria-label="سورة الفوائد"></select><details id="versePicker"><summary id="versePickerLabel">اختر الآية</summary><div class="verse-menu"><form id="nbJump"><input id="nbJumpInput" inputmode="numeric" aria-label="انتقل إلى آية" placeholder="انتقل إلى آية"><button class="btn" type="submit">اذهب</button></form><div id="nblist"></div></div></details><input id="nbSearch" placeholder="بحث في مختاراتي" aria-label="بحث في مختاراتي"></div>
 
       <div id="nbstats" class="small muted"></div><div id="cloud" class="small muted"></div>
@@ -1100,7 +1105,7 @@ function step(d){let s=st.s,a=st.a+d;if(a<1){const i=Q.avail.indexOf(s);if(i<=0)
 document.addEventListener('keydown',e=>{if($('#dlg').classList.contains('on')||$('#benefitsOverlay')||!$('#v-read').classList.contains('on')||/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName))return;if(e.key==='ArrowLeft'){e.preventDefault();e.shiftKey?step(1):switchSrc(1)}if(e.key==='ArrowRight'){e.preventDefault();e.shiftKey?step(-1):switchSrc(-1)}});
 $('#cmpBtn').onclick=()=>{if(innerWidth<900){const previous=st.src[0];st.src[0]=st.src[1]&&st.src[1]!==previous?st.src[1]:previous==='kathir'?'tabari':'kathir';st.src[1]=previous;st.cmp=false;save();renderPanes();return}st.cmp=!st.cmp;if(st.cmp&&(!st.src[1]||st.src[1]===st.src[0]))st.src[1]=st.src[0]==='kathir'?'tabari':'kathir';save();renderPanes()};
 $('#toMushaf').onclick=()=>{if(document.body.classList.contains('tafopen')){hideSelection();getSelection()?.removeAllRanges();closeTaf(true);return}st.page=Q.page[`${st.s}:${st.a}`];st.hl=`${st.s}:${st.a}`;save();show('mushaf')};
-$('#openNb').onclick=()=>openBenefits(`${st.s}:${st.a}`);
+$('#openNb').onclick=()=>openBenefits(`${st.s}:${st.a}`,true,'benefit');$('#openTafNb').onclick=()=>openBenefits(`${st.s}:${st.a}`,true,'tafsir');
 const OPEN=new Set(['1basm']);
 let D=null;
 let INTRO=null;async function introOf(s){if(!INTRO){try{INTRO=await getJSON('data/surah-intro.json')}catch(e){INTRO={}}}return INTRO[s]||null}
@@ -1468,7 +1473,7 @@ const refText=k=>{const[s,a]=k.split(':');return `${sname(s)} ${toAr(a)}`};
 const groupOf=q=>q.kind||({'تفسير':'tafsir','فائدة':'benefit','نقل توثيقي':'reference','إشكال للبحث':'question'}[q.typ])||'benefit';
 const scopeName=q=>q.src==='ext'?'ext:'+q.label:q.src;
 const qAlive=q=>!q.deleted&&!q.removed;
-let benefitScope='collection',selInfo=null,selectionKind='tafsir',lastQuoteId=null,benefitReturn=null,benefitNoticeTimer=null;
+let benefitScope='collection',nbGroup='f',nbAuthor=false,selInfo=null,selectionKind='tafsir',lastQuoteId=null,benefitReturn=null,benefitNoticeTimer=null;
 function normalizeQuotes(){for(const k in NB){const e=NB[k];if(!e||!Array.isArray(e.q))continue;e.links=e.links||[];
   e.q.forEach(q=>{q.id=q.id||('legacy-'+q.ts+'-'+q.src);q.kind=groupOf(q);q.dest=q.dest||'both';q.origin=q.origin||{key:k,to:+k.split(':')[1],src:q.src,label:q.label};q.targets=q.targets||[k];q.updated=q.updated||q.ts||0;q.tags=q.tags||[]})}
   const latest=new Map();for(const e of Object.values(NB))for(const q of e.q||[]){const old=latest.get(q.id);if(!old||(q.updated||0)>(old.updated||0))latest.set(q.id,q)}
@@ -1477,18 +1482,20 @@ function normalizeQuotes(){for(const k in NB){const e=NB[k];if(!e||!Array.isArra
 function quotesAt(k,filtered=true){return (NB[k]?.q||[]).filter(q=>qAlive(q)&&(!filtered||matchesScope(q))).sort((a,b)=>(a.order??a.ts)-(b.order??b.ts))}
 function matchesScope(q){return benefitScope==='collection'?q.dest==='collection'||q.dest==='both':(q.dest==='author'||q.dest==='both')&&scopeName(q)===benefitScope}
 function visibleQuotes(k){const kind=$('#benefitKind')?.value,tag=$('#benefitTag')?.value,unresolved=$('#unresolvedOnly')?.checked;
-  return quotesAt(k).filter(q=>(!kind||groupOf(q)===kind)&&(!tag||q.tags?.includes(tag))&&(!unresolved||(groupOf(q)==='question'&&!q.resolved)))}
-function hasMaterial(k){const e=NB[k];return visibleQuotes(k).length>0||(benefitScope==='collection'&&!$('#benefitKind')?.value&&!$('#benefitTag')?.value&&!$('#unresolvedOnly')?.checked&&(e?.my?.trim()||e?.tad?.trim()||e?.links?.length))}
+  return quotesAt(k).filter(q=>(nbGroup==='t')===(groupOf(q)==='tafsir')&&(!kind||groupOf(q)===kind)&&(!tag||q.tags?.includes(tag))&&(!unresolved||(groupOf(q)==='question'&&!q.resolved)))}
+function hasMaterial(k){const e=NB[k];return visibleQuotes(k).length>0||(benefitScope==='collection'&&nbGroup==='f'&&!$('#benefitKind')?.value&&!$('#benefitTag')?.value&&!$('#unresolvedOnly')?.checked&&(e?.my?.trim()||e?.tad?.trim()||e?.links?.length))}
 function savedKeys(s){return Object.keys(NB).filter(k=>validKey(k)&&(!s||+k.split(':')[0]===+s)&&hasMaterial(k)).sort(keySort)}
 function allQuotes(){const seen=new Set(),out=[];for(const[k,e]of Object.entries(NB)){for(const q of e.q||[]){if(!seen.has(q.id)){seen.add(q.id);out.push({k,q})}}}return out}
 function findQuote(id){return allQuotes().find(x=>x.q.id===id)?.q}
 function changeQuote(id,patch){const keys=[],stamp=nextStamp(findQuote(id)?.updated);for(const[k,e]of Object.entries(NB)){let ch=false;(e.q||[]).forEach((q,i)=>{if(q.id===id){e.q[i]=Object.assign({},q,patch,{updated:stamp});ch=true}});if(ch)keys.push(k)}saveNB(keys);updNbCount();return keys}
 function authorChoices(){const by=new Map([...TAFS,...SECS].map(([id,l])=>[id,l]));allQuotes().forEach(({q})=>{const id=scopeName(q);if(!by.has(id))by.set(id,q.label||LABEL[q.src]||q.src)});return [...by]}
-function benefitMenu(){if($('#benefitsMenu')){ $('#benefitsMenu').remove();return }const m=document.createElement('div');m.id='benefitsMenu';m.setAttribute('role','menu');
-  m.innerHTML='<button data-scope="collection" role="menuitem">جامع التفسير والفوائد</button>'+authorChoices().map(([id,l])=>`<button role="menuitem" data-scope="${esc(id)}">${esc(l)}</button>`).join('');document.body.append(m);
-  m.onclick=e=>{const b=e.target.closest('[data-scope]');if(!b)return;benefitScope=b.dataset.scope;m.remove();openBenefits(document.body.classList.contains('tilawa')?(st.hl||firstOfPage(st.page)):`${st.s}:${st.a}`,true)}}
-document.addEventListener('pointerdown',e=>{const m=$('#benefitsMenu');if(m&&!e.target?.closest?.('#benefitsMenu')&&!e.target?.closest?.('[aria-label="قائمة الفوائد"]'))m.remove();const o=$('#benefitsOverlay');if(o&&e.target===o&&!$('#dlg').classList.contains('on'))closeBenefits()});
-function openBenefits(k,exact=false){$('#benefitsMenu')?.remove();hideSelection();getSelection()?.removeAllRanges();closeDlg();if(!$('#benefitsOverlay')){benefitReturn={win:scrollY,read:$('#v-read').scrollTop,active:document.activeElement};const o=document.createElement('div');o.id='benefitsOverlay';o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');o.setAttribute('aria-label','التفسير والفوائد');document.body.append(o);o.append($('#v-nb'));document.body.style.overflow='hidden'}
+function setNbTile(t,author){nbAuthor=t[0]==='a';nbGroup=(t==='tafsir'||t==='atafsir')?'t':'f';benefitScope=nbAuthor?(author||''):'collection'}
+function nbTile(){return (nbAuthor?'a':'')+(nbGroup==='t'?'tafsir':'benefit')}
+function nbAuthorList(){const names=new Map(authorChoices()),by=new Map();for(const{q}of allQuotes()){if(!qAlive(q)||!(q.dest==='author'||q.dest==='both')||(groupOf(q)==='tafsir')!==(nbGroup==='t'))continue;const id=scopeName(q);if(!by.has(id))by.set(id,names.get(id)||q.label||LABEL[q.src]||q.src)}return[...by]}
+function benefitMenu(){openBenefits(document.body.classList.contains('tilawa')?(st.hl||firstOfPage(st.page)):`${st.s}:${st.a}`,true)}
+document.addEventListener('pointerdown',e=>{const m=$('#benefitsMenu');if(m&&!e.target?.closest?.('#benefitsMenu')&&!e.target?.closest?.('[aria-label="قائمة الفوائد"]'))m.remove();});
+document.addEventListener('click',e=>{const o=$('#benefitsOverlay');if(!o||e.target!==o||$('#dlg').classList.contains('on'))return;const r=o.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top,rtl=getComputedStyle(o).direction==='rtl',edge=o.scrollHeight>o.clientHeight&&(rtl?x<26:x>r.width-26);if(edge||x<o.clientLeft||x>=o.clientLeft+o.clientWidth||y<o.clientTop||y>=o.clientTop+o.clientHeight)return;closeBenefits()});
+function openBenefits(k,exact=false,tile){$('#benefitsMenu')?.remove();if(tile)setNbTile(tile);hideSelection();getSelection()?.removeAllRanges();closeDlg();if(!$('#benefitsOverlay')){benefitReturn={win:scrollY,read:$('#v-read').scrollTop,active:document.activeElement};const o=document.createElement('div');o.id='benefitsOverlay';o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');o.setAttribute('aria-label','التفسير والفوائد');document.body.append(o);o.append($('#v-nb'));document.body.style.overflow='hidden'}
   const available=savedKeys(),preferred=validKey(k)?k:`${st.s}:${st.a}`;st.nbk=exact||hasMaterial(preferred)||!available.length?preferred:(savedKeys(+preferred.split(':')[0])[0]||available[0]);renderNB();$('#benefitsBack').focus()}
 function closeBenefits(){const o=$('#benefitsOverlay');if(!o)return;$('main').append($('#v-nb'));o.remove();document.body.style.overflow='';if(benefitReturn){window.scrollTo(0,benefitReturn.win);$('#v-read').scrollTop=benefitReturn.read;benefitReturn.active?.focus({preventScroll:true})}}
 $('#benefitsBack').onclick=closeBenefits;
@@ -1499,37 +1506,43 @@ for(const parent of ['#tabs']){const b=document.createElement('button');b.type='
 $('#rtop').append($('#rSet'));
 $('#benefitTag').innerHTML='<option value="">جميع التصنيفات</option>'+TAGS.map(t=>`<option>${t}</option>`).join('');
 function renderNB(){normalizeQuotes();const keys=savedKeys();if(!validKey(st.nbk))st.nbk=keys[0]||`${st.s}:${st.a}`;
-  const scopes=authorChoices();$('#benefitsScope').innerHTML='<option value="collection">جامع التفسير والفوائد</option>'+scopes.map(([id,l])=>`<option value="${esc(id)}">${esc(l)}</option>`).join('');$('#benefitsScope').value=benefitScope;
+  $('#v-nb').classList.toggle('amode',nbAuthor);$$('#nbtiles [data-tile]').forEach(b=>b.classList.toggle('on',b.dataset.tile===nbTile()));
+  {const box=$('#nbauthors');box.hidden=!nbAuthor;if(nbAuthor){const al=nbAuthorList();box.innerHTML=al.length?al.map(([id,l])=>`<button class="btn${id===benefitScope?' on':''}" data-author="${esc(id)}">${esc(l)}</button>`).join(''):'<span class="small muted">لا توجد مقتطفات محفوظة للمفسرين بعد.</span>'}}
   const ss=+st.nbk.split(':')[0],surahs=[...new Set(keys.map(k=>+k.split(':')[0]))];if(!surahs.includes(ss))surahs.push(ss);surahs.sort((a,b)=>a-b);
   $('#nbsurah').innerHTML=surahs.map(s=>`<option value="${s}">${toAr(s)}. ${esc(sname(s))}${savedKeys(s).length?'':' — لا محفوظات'}</option>`).join('');$('#nbsurah').value=ss;
-  $('#nbstats').textContent=`${toAr(keys.length)} آية محفوظة — ${toAr(allQuotes().filter(({q})=>qAlive(q)&&matchesScope(q)).length)} مقتطفًا`;
+  $('#nbstats').textContent=`${toAr(keys.length)} آية محفوظة — ${toAr(allQuotes().filter(({q})=>qAlive(q)&&matchesScope(q)&&(nbGroup==='t')===(groupOf(q)==='tafsir')).length)} مقتطفًا`;
   $('#versePickerLabel').textContent='الآية '+toAr(st.nbk.split(':')[1]);
   $('#nblist').innerHTML=savedKeys(ss).map(k=>`<button data-k="${k}" class="${k===st.nbk?'on':''}"><b>${toAr(k.split(':')[1])}</b><span class="small muted">${esc((Q.text[k]||'').split(' ').slice(0,6).join(' '))}</span></button>`).join('')||'<p class="small muted">لا محفوظات في هذه السورة.</p>';
-  const here=keys.indexOf(st.nbk);$('#nbPrev').disabled=here<=0;$('#nbNext').disabled=here<0||here>=keys.length-1;setCloud();renderNBBody();runSavedSearch()}
-$('#benefitsScope').onchange=e=>{benefitScope=e.target.value;st.nbk=savedKeys()[0]||st.nbk;renderNB()};
+  $('#nbPrev').disabled=!keys.some(x=>keySort(x,st.nbk)<0);$('#nbNext').disabled=!keys.some(x=>keySort(x,st.nbk)>0);setCloud();renderNBBody();runSavedSearch()}
+$('#nbtiles').onclick=e=>{const b=e.target.closest('[data-tile]');if(!b)return;setNbTile(b.dataset.tile);renderNB();$('#benefitsOverlay')?.scrollTo(0,0)};
+$('#nbauthors').onclick=e=>{const b=e.target.closest('[data-author]');if(!b)return;benefitScope=b.dataset.author;renderNB();$('#benefitsOverlay')?.scrollTo(0,0)};
 $('#nbsurah').onchange=e=>{st.nbk=savedKeys(+e.target.value)[0]||`${e.target.value}:1`;renderNB()};
 $('#nblist').onclick=e=>{const b=e.target.closest('[data-k]');if(!b)return;st.nbk=b.dataset.k;$('#versePicker').open=false;renderNB()};
 $('#nbJump').onsubmit=e=>{e.preventDefault();const a=+fromAr($('#nbJumpInput').value),s=+$('#nbsurah').value,k=`${s}:${a}`;if(!validKey(k))return toast('رقم الآية غير صحيح');if(!hasMaterial(k))return toast('لا توجد محفوظات لهذه الآية');st.nbk=k;$('#versePicker').open=false;$('#nbJumpInput').value='';renderNB()};
 $('#nbPrev').onclick=()=>benefitStep(-1);$('#nbNext').onclick=()=>benefitStep(1);
-function benefitStep(d){const ks=savedKeys(),i=ks.indexOf(st.nbk);if(ks[i+d]){st.nbk=ks[i+d];renderNB();$('#benefitsOverlay')?.scrollTo(0,0)}}
+function benefitStep(d){const ks=savedKeys(),t=d<0?ks.filter(x=>keySort(x,st.nbk)<0).pop():ks.find(x=>keySort(x,st.nbk)>0);if(t){st.nbk=t;renderNB();$('#benefitsOverlay')?.scrollTo(0,0)}}
 for(const id of ['#benefitKind','#benefitTag','#unresolvedOnly'])$(id).onchange=()=>{st.nbk=savedKeys()[0]||st.nbk;renderNB();runSavedSearch()};
 function originText(q){const o=q.origin||{},k=o.key;return (o.external?'مصدر خارجي — ':'')+(o.label||q.label)+(validKey(k)?` — سورة ${sname(k.split(':')[0])} (${toAr(k.split(':')[0])})، الآية ${toAr(k.split(':')[1])}${o.to>+k.split(':')[1]?'–'+toAr(o.to):''}`:'')}
 function quoteHTML(q,k){return `<article class="benefit-quote" data-id="${esc(q.id)}"><div class="source-line">${groupOf(q)==='tafsir'?'قال ':''}${esc(q.label)}${groupOf(q)==='tafsir'?':':''}${q.resolved&&groupOf(q)==='question'?' <span class="tag">تم بحثه</span>':''}</div><div class="txt">${esc(toAr(q.t))}</div><div class="benefit-source">${esc(toAr(originText(q)))}</div>${q.tags?.length?`<div class="small muted">${esc(q.tags.join('، '))}</div>`:''}${q.comment?`<div class="personal-note">تعليقي: ${esc(toAr(q.comment))}</div>`:''}${q.resolution?`<div class="personal-note">نتيجة البحث: ${esc(toAr(q.resolution))}</div>`:''}
   <details><summary>أدوات المقتطف</summary><div class="tools">${[['context','في سياقه'],['origin','الموضع الأصلي'],['move','تغيير الآية'],['edit','تعديل وتعليق'],['up','تقديم'],['down','تأخير'],['removeScope','إزالة من هذا القسم'],['delete','حذف']].map(([a,l])=>`<button class="btn" data-qact="${a}" data-id="${esc(q.id)}">${l}</button>`).join('')}</div></details></article>`}
-function renderNBBody(){const k=st.nbk,e=NB[k]||{},qs=visibleQuotes(k);$('#nbbody').innerHTML=`<div class="ayahbar"><span class="ref">سورة ${esc(sname(k.split(':')[0]))} — الآية ${toAr(k.split(':')[1])}</span><button class="btn" data-benefit-open>افتح التفسير</button><button class="btn" data-benefit-paste>إضافة نص</button><button class="btn" data-benefit-link>ربط بآية</button></div><div class="nbq qup" data-k="${k}">${esc(Q.text[k]||'')}</div>`+
-  KINDS.map(([kind,l])=>{const xs=qs.filter(q=>groupOf(q)===kind);return xs.length?`<section class="benefit-section" data-section="${kind}"><h2>${l}</h2>${xs.map(q=>quoteHTML(q,k)).join('')}</section>`:''}).join('')+
+function nbSections(k,qs){return KINDS.map(([kind,l])=>{const xs=qs.filter(q=>groupOf(q)===kind);return xs.length?`<section class="benefit-section" data-section="${kind}"><h2>${l}</h2>${xs.map(q=>quoteHTML(q,k)).join('')}</section>`:''}).join('')}
+function renderNBBody(){if(nbAuthor){const keys=benefitScope?savedKeys():[];let last=0;
+  $('#nbbody').innerHTML=!benefitScope?'<p class="muted">اختر مفسرًا من الأعلى ليظهر ما جمعتَه من '+(nbGroup==='t'?'تفسيره':'فوائده')+' لكل الآيات.</p>':!keys.length?'<p class="muted">لا توجد مقتطفات لهذا المفسر.</p>':keys.map(k=>{const sn=+k.split(':')[0],head=sn!==last?`<h2 class="nbsurahhead">سورة ${esc(sname(sn))}</h2>`:'';last=sn;return head+`<section class="nbayah" data-nbk="${k}"><div class="ayahbar"><span class="ref">الآية ${toAr(k.split(':')[1])}</span><button class="btn" data-benefit-open>افتح التفسير</button></div><div class="nbq qup" data-k="${k}">${esc(Q.text[k]||'')}</div>${nbSections(k,visibleQuotes(k))}</section>`}).join('');
+  upgAll($('#nbbody'));return}
+  const k=st.nbk,e=NB[k]||{},qs=visibleQuotes(k),f=nbGroup==='f';$('#nbbody').innerHTML=`<div class="ayahbar"><span class="ref">سورة ${esc(sname(k.split(':')[0]))} — الآية ${toAr(k.split(':')[1])}</span><button class="btn" data-benefit-open>افتح التفسير</button><button class="btn" data-benefit-paste>إضافة نص</button>${f?'<button class="btn" data-benefit-link>ربط بآية</button>':''}</div><div class="nbq qup" data-k="${k}">${esc(Q.text[k]||'')}</div>`+
+  nbSections(k,qs)+
   (qs.length?'':'<p class="muted">لا توجد مختارات مطابقة هنا. يمكنك إضافة نص أو اختيار آية محفوظة.</p>')+
-  (benefitScope==='collection'?`<section class="benefit-section"><details><summary>صياغتي وتدبّري</summary><label class="field">صياغتي للتفسير<textarea id="nbmy">${esc(e.my||'')}</textarea></label><label class="field">تدبّري<textarea id="nbtad">${esc(e.tad||'')}</textarea></label><span id="nbsaved" class="small muted"></span></details></section>`:'')+
-  ((e.links||[]).length?`<section class="benefit-section"><h2>روابط الآيات</h2>${e.links.map((l,i)=>`<p><button class="linkbtn" data-link-open="${l.s}:${l.a}">${esc(refText(`${l.s}:${l.a}`))}</button> ${esc(l.note||'')} <button class="linkbtn" data-link-delete="${i}">إزالة الربط</button></p>`).join('')}</section>`:'');
+  (benefitScope==='collection'&&f?`<section class="benefit-section"><details><summary>صياغتي وتدبّري</summary><label class="field">صياغتي للتفسير<textarea id="nbmy">${esc(e.my||'')}</textarea></label><label class="field">تدبّري<textarea id="nbtad">${esc(e.tad||'')}</textarea></label><span id="nbsaved" class="small muted"></span></details></section>`:'')+
+  (f&&(e.links||[]).length?`<section class="benefit-section"><h2>روابط الآيات</h2>${e.links.map((l,i)=>`<p><button class="linkbtn" data-link-open="${l.s}:${l.a}">${esc(refText(`${l.s}:${l.a}`))}</button> ${esc(l.note||'')} <button class="linkbtn" data-link-delete="${i}">إزالة الربط</button></p>`).join('')}</section>`:'');
   upgAll($('#nbbody'));for(const[id,prop]of [['#nbmy','my'],['#nbtad','tad']])if($(id))$(id).oninput=ev=>{entry(k)[prop]=ev.target.value;saveNB(k);$('#nbsaved').textContent='حُفظ'};
 }
-$('#nbbody').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.hasAttribute('data-benefit-open')){const k=st.nbk;closeBenefits();return openOriginKey(k)}if(b.hasAttribute('data-benefit-paste'))return pasteQuote(st.nbk);if(b.hasAttribute('data-benefit-link'))return linkAyah(st.nbk);
+$('#nbbody').onclick=e=>{const b=e.target.closest('button');if(!b)return;const kk=b.closest('[data-nbk]')?.dataset.nbk||st.nbk;if(b.hasAttribute('data-benefit-open')){closeBenefits();return openOriginKey(kk)}if(b.hasAttribute('data-benefit-paste'))return pasteQuote(st.nbk,nbGroup==='t'?'tafsir':'benefit');if(b.hasAttribute('data-benefit-link'))return linkAyah(st.nbk);
   if(b.dataset.linkOpen)return openBenefits(b.dataset.linkOpen);if(b.dataset.linkDelete!=null)return removeLink(st.nbk,+b.dataset.linkDelete);
   const q=findQuote(b.dataset.id);if(!q)return;const act=b.dataset.qact;
   if(act==='edit')return editQuote(q);if(act==='context')return quoteContext(q);if(act==='origin'){closeBenefits();return openOrigin(q)}if(act==='move')return targetDialog(q.id);
   if(act==='delete'){changeQuote(q.id,{deleted:true});renderNB();return quoteNotice('نُقل إلى المحذوفات',[['تراجع',()=>{changeQuote(q.id,{deleted:false});renderNB()}]])}
   if(act==='removeScope'){if(q.dest==='both')changeQuote(q.id,{dest:benefitScope==='collection'?'author':'collection'});else changeQuote(q.id,{deleted:true});renderNB();return}
-  if(act==='up'||act==='down'){const qs=visibleQuotes(st.nbk).filter(x=>groupOf(x)===groupOf(q)),i=qs.findIndex(x=>x.id===q.id),j=i+(act==='up'?-1:1);if(!qs[j])return;const x=qs[j];const a=q.order??q.ts,b=x.order??x.ts;changeQuote(q.id,{order:b});changeQuote(x.id,{order:a});renderNB()}};
+  if(act==='up'||act==='down'){const qs=visibleQuotes(kk).filter(x=>groupOf(x)===groupOf(q)),i=qs.findIndex(x=>x.id===q.id),j=i+(act==='up'?-1:1);if(!qs[j])return;const x=qs[j];const a=q.order??q.ts,b=x.order??x.ts;changeQuote(q.id,{order:b});changeQuote(x.id,{order:a});renderNB()}};
 function openOriginKey(k,src){const[s,a]=k.split(':').map(Number);if(src)st.src[0]=src;if(document.body.classList.contains('tilawa')){setPage(Q.page[k],{hl:k,push:false});openTaf(k)}else go(s,a)}
 function openOrigin(q){if(q.origin?.external)return quoteContext(q);openOriginKey(q.origin?.key||q.targets[0],q.origin?.src||q.src)}
 async function quoteContext(q){let text=q.origin?.context;const o=q.origin||{};if(!text&&validKey(o.key)&&q.src!=='ext'){try{const[s,a]=o.key.split(':').map(Number),d=await surah(s);text=seg(q.src==='mine'?d.mine?.segs:q.src==='muqbil'||q.src==='wahidi'?d.asbab?.[q.src]:d.src?.[q.src],a)?.t}catch(e){}}
@@ -1547,8 +1560,18 @@ function captureSelection(){if(selectionBusy())return pauseSelection();const sel
   if(selInfo&&!selInfo.range&&(!sel||sel.isCollapsed))return renderSelection();
   if(!sel||sel.isCollapsed)return hideSelection();const node=n=>n?.nodeType===1?n:n?.parentElement;
   const box=node(sel.anchorNode)?.closest('#panes .txt[data-src]'),end=node(sel.focusNode)?.closest('#panes .txt[data-src]');if(!box||box!==end||sel.toString().trim().length<2)return hideSelection();
-  const k=box.dataset.readKey||`${st.s}:${st.a}`,src=box.dataset.src;
+  const k=selAyahKey(box,sel.getRangeAt(0)),src=box.dataset.src;
   selInfo={src,label:box.dataset.label||LABEL[src],t:sel.toString().trim(),targets:[k],origin:{key:k,src,label:box.dataset.label||LABEL[src],context:box.innerText},range:sel.getRangeAt(0).cloneRange()};renderSelection()}
+// مقطع التفسير قد يجمع عدة آيات: النص المظلَّل يُنسب إلى الآية التي يتناولها، وتُعرف من آخر آية مقتبسة بين ﴿ ﴾ قبل موضع التظليل.
+function selAyahKey(box,rg){const k0=box.dataset.readKey||`${st.s}:${st.a}`,from=+box.dataset.from,to=+box.dataset.to;if(!(to>from))return k0;
+  try{const pre=document.createRange();pre.selectNodeContents(box);pre.setEnd(rg.startContainer,rg.startOffset);const off=pre.toString().length,text=box.textContent,plain=t=>norm(t).replace(/[^\u0621-\u064A ]/g,' ').replace(/[\u0621\u0627]/g,'').replace(/\s+/g,' ').trim(),an=[];
+    for(let a=from;a<=to;a++)an.push(plain(Q.text[`${st.s}:${a}`]||''));
+    let cur=-1,at=-1,any=false,re=/﴿([^﴾]*)﴾/g,m;
+    while(m=re.exec(text)){const sp=plain(m[1]);if(sp.length<5)continue;const head=sp.split(' ').slice(0,3).join(' ');let i=-1;
+      for(let j=Math.max(cur,0);j<an.length&&i<0;j++)if(an[j].includes(sp))i=j;
+      for(let j=Math.max(cur,0);j<an.length&&i<0;j++)if(an[j].includes(head))i=j;
+      if(i>=0){cur=i;any=true;if(m.index<=off)at=i}}
+    return any?`${st.s}:${from+Math.max(at,0)}`:k0}catch(e){return k0}}
 function hideSelection(){selInfo=null;pauseSelection()}
 function renderSelection(){if(selectionBusy())return pauseSelection();const bar=$('#selbar');bar.innerHTML=`<div class="pick-row" role="group" aria-label="نوع النص">${KINDS.map(([k,l])=>`<button type="button" data-kind="${k}" data-tip="${l}" title="${l}" aria-label="${l}" aria-pressed="${selectionKind===k}">${icon(k)}</button>`).join('')}<button type="button" data-act="edit" data-tip="تعديل" title="تعديل" aria-label="تعديل">${icon('edit')}</button><button type="button" data-act="grade" data-tip="درجة الحديث" title="درجة الحديث" aria-label="درجة الحديث">${icon('grade')}</button>${D&&D.src&&D.src[selInfo.src]?`<button type="button" data-act="mvprev" data-tip="نقل إلى الآية السابقة" title="نقل إلى الآية السابقة" aria-label="نقل إلى الآية السابقة">${icon('mvprev')}</button><button type="button" data-act="mvnext" data-tip="نقل إلى الآية اللاحقة" title="نقل إلى الآية اللاحقة" aria-label="نقل إلى الآية اللاحقة">${icon('mvnext')}</button>`:''}</div><div class="pick-row" role="group" aria-label="وجهة الحفظ">${[['author','للمؤلف'],['collection','للمجموع'],['both','لكليهما']].map(([k,l])=>`<button type="button" data-dest="${k}" data-tip="${l}" title="${l}" aria-label="${l}">${icon(k)}</button>`).join('')}</div><div id="selectionHint">${KINDS.find(x=>x[0]===selectionKind)[1]}</div>${lastQuoteId&&findQuote(lastQuoteId)?.src===selInfo?.src&&findQuote(lastQuoteId)?.origin?.key===selInfo?.origin?.key&&qAlive(findQuote(lastQuoteId))?'<button class="append-previous" data-append title="إلحاق النص بالمقتطف السابق" aria-label="إلحاق بالسابق">إلحاق بالسابق</button>':''}`;bar.classList.add('on');
   if(LAP&&selInfo?.range){const r=selInfo.range.getBoundingClientRect(),h=bar.offsetHeight,w=bar.offsetWidth;bar.style.left=Math.max(w/2+8,Math.min(innerWidth-w/2-8,r.left+r.width/2))+'px';bar.style.bottom='auto';bar.style.top=Math.max(8,Math.min(innerHeight-h-8,r.bottom+10))+'px'}else{bar.style.left='50%';bar.style.top='auto';bar.style.bottom='max(22px,env(safe-area-inset-bottom))'}}
@@ -1617,7 +1640,8 @@ function exactRef(text){const m=fromAr(text).trim().replace(/^سورة\s+/,'').m
 function relocateQuote(id,keys){const q=findQuote(id);if(!q||!keys.every(validKey))return;const now=nextStamp(q.ts,q.updated);const updated=Object.assign({},q,{targets:keys,updated:now,ts:now,order:q.order??q.ts});const touched=new Set(keys);
   for(const[k,e]of Object.entries(NB)){const old=(e.q||[]).filter(x=>x.id===id);if(old.length){e.dq=[...new Set([...(e.dq||[]),...old.map(x=>x.ts)])];e.q=e.q.filter(x=>x.id!==id);touched.add(k)}}
   for(const k of keys)entry(k).q.push(structuredClone(updated));saveNB([...touched])}
-function pasteQuote(k=`${st.s}:${st.a}`){dialog(`<h2>إضافة نص — ${esc(refText(k))}</h2><label class="field">المصدر<input id="pasteSource" list="pasteSources" placeholder="اسم الكتاب أو المؤلف"><datalist id="pasteSources">${store.get('tl.ext',EXT).map(l=>`<option value="${esc(l)}">`).join('')}</datalist></label><label class="field">نوع النص<select id="pasteKind">${KINDS.map(([id,l])=>`<option value="${id}">${l}</option>`).join('')}</select></label><textarea id="pasteText" placeholder="الصق النص كاملًا"></textarea><label class="field">بيانات المرجع (اختياري)<input id="pasteReference" placeholder="الجزء والصفحة أو رابط المصدر"></label><label class="field">وجهة الحفظ<select id="pasteDest"><option value="collection">للمجموع</option><option value="author">للمؤلف</option><option value="both">لكليهما</option></select></label><div class="row"><button class="btn pri" id="pasteSave">حفظ</button><button class="btn" data-close>إلغاء</button></div>`);
+function pasteQuote(k=`${st.s}:${st.a}`,kind0){dialog(`<h2>إضافة نص — ${esc(refText(k))}</h2><label class="field">المصدر<input id="pasteSource" list="pasteSources" placeholder="اسم الكتاب أو المؤلف"><datalist id="pasteSources">${store.get('tl.ext',EXT).map(l=>`<option value="${esc(l)}">`).join('')}</datalist></label><label class="field">نوع النص<select id="pasteKind">${KINDS.map(([id,l])=>`<option value="${id}">${l}</option>`).join('')}</select></label><textarea id="pasteText" placeholder="الصق النص كاملًا"></textarea><label class="field">بيانات المرجع (اختياري)<input id="pasteReference" placeholder="الجزء والصفحة أو رابط المصدر"></label><label class="field">وجهة الحفظ<select id="pasteDest"><option value="collection">للمجموع</option><option value="author">للمؤلف</option><option value="both">لكليهما</option></select></label><div class="row"><button class="btn pri" id="pasteSave">حفظ</button><button class="btn" data-close>إلغاء</button></div>`);
+  if(kind0)$('#pasteKind').value=kind0;
   $('#pasteSave').onclick=()=>{const label=$('#pasteSource').value.trim(),t=$('#pasteText').value;if(!label||!t.trim())return toast('اكتب المصدر وأضف النص');const kind=$('#pasteKind').value,dest=$('#pasteDest').value,reference=$('#pasteReference').value.trim();const ext=[...new Set([...store.get('tl.ext',EXT),label])];store.set('tl.ext',ext);push('ext',{list:ext});closeDlg();saveSelection({src:'ext',label,t,targets:[k],origin:{external:true,label:label+(reference?' — '+reference:''),context:t}},kind,dest);if($('#benefitsOverlay'))renderNB()}}
 $('#pasteBtn').onclick=()=>pasteQuote();
 function linkAyah(k){dialog(`<h2>ربط ${esc(refText(k))} بآية أخرى</h2><input id="linkRef" placeholder="مثال: آل عمران ١٩" style="width:100%"><textarea class="compact" id="linkNote" placeholder="وجه المناسبة أو الربط (اختياري)"></textarea><div class="row"><button class="btn pri" id="linkSave">ربط</button><button class="btn" data-close>إلغاء</button></div>`);$('#linkSave').onclick=()=>{const r=exactRef($('#linkRef').value);if(!r)return toast('اكتب مرجعًا صحيحًا');const to=`${r.s}:${r.a}`,note=$('#linkNote').value.trim();if(to===k)return toast('اختر آية أخرى');const[s,a]=k.split(':').map(Number);if(!(entry(k).links||[]).some(l=>l.s===r.s&&l.a===r.a))entry(k).links.push({...r,note});if(!(entry(to).links||[]).some(l=>l.s===s&&l.a===a))entry(to).links.push({s,a,note});saveNB([k,to]);closeDlg();renderNB()}}
@@ -1627,7 +1651,7 @@ function savedMatches(term,local=false){const nq=norm(term);const out=[];for(con
 function searchSavedInto(term,box,local=false){const hits=savedMatches(term,local);box.innerHTML=`<p class="small muted">${toAr(hits.length)} آية في مختاراتك</p>`+hits.map(({k,qs})=>`<button class="res" data-saved="${k}" data-quote="${esc(qs[0]?.id||'')}"><div class="ref">${esc(refText(k))}</div><div class="small">${qs.map(q=>esc(q.label)).join('، ')}</div><div class="small">${hl((qs[0]?.t||NB[k].my||NB[k].tad||'').slice(0,200),term)}</div></button>`).join('')}
 function runSavedSearch(){const term=$('#nbSearch').value.trim();if(!term){$('#nbSearchResults').innerHTML='';return}searchSavedInto(term,$('#nbSearchResults'),true)}
 $('#nbSearch').oninput=runSavedSearch;
-document.addEventListener('click',e=>{const b=e.target.closest('[data-saved]');if(!b)return;const q=findQuote(b.dataset.quote);if(q&&!matchesScope(q))benefitScope=q.dest==='author'?scopeName(q):'collection';if(q&&!visibleQuotes(b.dataset.saved).some(x=>x.id===q.id)){for(const id of ['#benefitKind','#benefitTag'])$(id).value='';$('#unresolvedOnly').checked=false}closeDlg();openBenefits(b.dataset.saved);if(q)setTimeout(()=>$$('#nbbody [data-id]').find(x=>x.dataset.id===q.id)?.scrollIntoView({block:'center'}),50)});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-saved]');if(!b)return;const q=findQuote(b.dataset.quote);if(q){nbGroup=groupOf(q)==='tafsir'?'t':'f';if(!matchesScope(q))benefitScope=q.dest==='author'?scopeName(q):'collection';nbAuthor=benefitScope!=='collection'}if(q&&!visibleQuotes(b.dataset.saved).some(x=>x.id===q.id)){for(const id of ['#benefitKind','#benefitTag'])$(id).value='';$('#unresolvedOnly').checked=false}closeDlg();openBenefits(b.dataset.saved);if(q)setTimeout(()=>$$('#nbbody [data-id]').find(x=>x.dataset.id===q.id)?.scrollIntoView({block:'center'}),50)});
 let readerSearchToken=0;
 async function readerTafSearch(term,box){const token=++readerSearchToken;box.innerHTML='<p class="muted">جارٍ البحث…</p>';try{const d=await loadSidx(),ws=norm(term).match(/[ء-ي]+/g)||[];let cand=null;
   for(const w of ws){const ids=new Set(sidxIds(d,w));cand=cand?new Set([...cand].filter(i=>ids.has(i))):ids}if(!cand)cand=new Set();const by={};[...cand].sort((a,b)=>a-b).forEach(i=>{const[s,k,n]=d.segs[i];(by[s]||(by[s]=[])).push([k,n])});const res=[];
