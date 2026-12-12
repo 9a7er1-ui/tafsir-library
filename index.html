@@ -335,7 +335,7 @@ body.tilawa header.top{display:none}body.tilawa main{padding:0;max-width:none}bo
 #v-tilawa.has-rail #lrail{display:flex;position:absolute;left:6px;top:50%;transform:translateY(-50%);z-index:6;flex-direction:column;gap:6px;background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:6px;box-shadow:0 4px 14px rgba(0,0,0,.18)}
 #lrail button{width:44px;height:44px;border:0;background:none;border-radius:10px;color:var(--ink);cursor:pointer;display:grid;place-items:center}#lrail button.on{background:var(--green2);color:var(--green)}#lrail .ic{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 #v-tilawa.lay-panel #sidep,#v-tilawa.lay-taf #sidep{display:flex;flex-direction:column;position:absolute;top:0;bottom:0;z-index:3;background:#eeeae0;padding:0 12px 0;min-width:0}
-#v-tilawa.lay-panel.side-r #sidep{left:58px;right:50%}#v-tilawa.lay-panel.side-r .rstage{left:50%;right:0}
+#v-tilawa.lay-one .rstage{left:56px}#v-tilawa.lay-one .mpage.fit.scroll{padding:14px 0 160px}#v-tilawa.lay-panel.side-r #sidep{left:58px;right:50%}#v-tilawa.lay-panel.side-r .rstage{left:50%;right:0}
 #v-tilawa.lay-panel.side-l #sidep{left:50%;right:0}#v-tilawa.lay-panel.side-l .rstage{left:0;right:50%}
 #v-tilawa.lay-taf #sidep{left:58px;right:0;z-index:5}
 .sp-top{display:flex;align-items:center;gap:8px;background:#e4e9d9;margin:0 -12px;padding:10px 12px 12px;flex:0 0 auto}.sp-tabs{display:flex;gap:6px;flex:1;min-width:0;overflow-x:auto;white-space:nowrap}
@@ -1725,7 +1725,9 @@ async function buildPage(p,box,o){o=o||{};let pg,f;
   box.classList.remove('scroll');
   box.classList.toggle('wide',!!(o.fit&&!LAP&&p>=3));box.classList.toggle('widet',!!(o.fit&&!LAP&&p>=3&&box.clientWidth>=600));
   // لا قياس خاص بحالة «التفسير مفتوح»: الصفحات المرسومة أثناء فتحه (تنقّل الآيات) كانت تبقى بخط كبير بعد الإغلاق
-  if(o.fit&&LAP){const W=Math.max(24,box.clientWidth-28),H=Math.max(30,box.clientHeight-62);const fsW=W/(p<3?13:16.2);fs=Math.min(fsW,40);lh=fs*2.1;
+  if(o.fit&&tafWide()&&lay()==='one'){const W=Math.max(24,box.clientWidth-68);fs=W/(p<3?13:16.2);lh=fs*2.78;box.classList.add('scroll');
+    box.style.setProperty('--lh',lh+'px');box.style.fontSize=fs+'px';box.dataset.lw=Math.min(W,fs*(p<3?12.6:16.6));box.style.setProperty('--lw',box.dataset.lw+'px')}
+  else if(o.fit&&LAP){const W=Math.max(24,box.clientWidth-28),H=Math.max(30,box.clientHeight-62);const fsW=W/(p<3?13:16.2);fs=Math.min(fsW,40);lh=fs*2.1;
     if(lh*nl>H)box.classList.add('scroll');
     box.style.setProperty('--lh',lh+'px');box.style.fontSize=fs+'px';box.dataset.lw=Math.min(W,fs*(p<3?12.6:16.6));box.style.setProperty('--lw',box.dataset.lw+'px')}
   else if(o.fit){const cw=box.clientWidth,W=Math.max(24,cw*(1-2*(cw>=600?.135:(p>=3?.022:.07)))),H=Math.max(30,box.clientHeight-62);const fsW=W/(p<3?13:16.2);lh=H/Math.max(15,nl);const fsH=lh/1.5;
@@ -1853,10 +1855,9 @@ $('#sheetbox').addEventListener('click',async e=>{const sb=$('#sheetbox');if(sb.
 const SP={tok:0,auto:null};
 const LAYS=[['two','صفحتان متقابلتان','<rect x="3.5" y="4.5" width="7.6" height="15" rx="1.4"/><rect x="12.9" y="4.5" width="7.6" height="15" rx="1.4"/>'],
  ['panel','صفحة وبجانبها التفسير','<rect x="3.5" y="4.5" width="8" height="15" rx="1.4"/><path d="M14.5 8h6M14.5 12h6M14.5 16h6"/>'],
- ['taf','التفسير فقط','<path d="M5 6h14M5 10h14M5 14h14M5 18h9"/>'],
  ['one','صفحة بعرض الشاشة','<rect x="6" y="4.5" width="12" height="15" rx="1.4"/>'],
- ['auto','تحريك الآيات إلى أعلى','<path d="M12 5v14M6 13l6 6 6-6"/>']];
-const SPT=[['mukhtasar','المختصر'],['wtasrif','التصريف'],['wirab','إعراب الآية'],['qiraat','القراءات']];
+ ['auto','تحريك الصفحة إلى أسفل','<path d="M12 5v14M6 13l6 6 6-6"/>']];
+const SPT=[['mukhtasar','المختصر'],['wtasrif','التصريف'],['qiraat','القراءات']];
 const spTab=()=>{const k=U.set.stab;return SPT.some(x=>x[0]===k)?k:'mukhtasar'};
 const SPFS=[1,1.18,1.36];
 function applyLay(){const v=$('#v-tilawa');if(!v)return;const l=lay(),w=tafWide();
@@ -1864,7 +1865,7 @@ function applyLay(){const v=$('#v-tilawa');if(!v)return;const l=lay(),w=tafWide(
   const odd=(+st.page||1)%2===1;v.classList.toggle('side-r',odd);v.classList.toggle('side-l',!odd);
   const r=$('#lrail');if(r){if(!r.firstChild)r.innerHTML=LAYS.map(([k,t,d])=>`<button type="button" data-lay="${k}" title="${t}" aria-label="${t}"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${d}</svg></button>`).join('');
     r.querySelectorAll('[data-lay]').forEach(b=>b.classList.toggle('on',b.dataset.lay===l||(b.dataset.lay==='auto'&&!!SP.auto)))}
-  if(!(l==='panel'||l==='taf'))spStop()}
+  if(!(l==='panel'||l==='one'))spStop()}
 const pageAyat=p=>{const r=[];for(const k in Q.page)if(Q.page[k]===p)r.push(k.split(':').map(Number));return r};
 async function paneFor(s,a,k){const d=await surah(s);if(!d.siraj)d.siraj=await sirajOf(s);if(!d.w)d.w=await wordsOf(s);const o=[D,st.a,st.s];D=d;st.a=a;st.s=s;let h='';try{h=paneBody(k)}finally{D=o[0];st.a=o[1];st.s=o[2]}return h}
 function spWordsHTML(ws,t){if(!ws||!ws.length)return '';const out=[];
@@ -1878,16 +1879,20 @@ async function renderSide(){const l=lay();if(l!=='panel'&&l!=='taf')return;const
   const parts=await Promise.all(ks.map(async([s,a])=>{let h='';try{if(tab==='wirab'||tab==='wtasrif')h=spWordsHTML((await wordsOf(s))[a],tab)||'<div class="empty">لا يوجد لهذه الآية.</div>';else{h=await paneFor(s,a,tab)}}catch(e){}return `<section class="spa" data-k="${s}:${a}"><h4 class="spah" data-spk="${s}:${a}">${esc(sname(s))} - الآية ${a}</h4>${h}</section>`}));
   if(tok!==SP.tok)return;const b=$('#spBody');b.innerHTML=toArH(parts.join(''));b.scrollTop=0;spStop();if(st.hl)sideFocus(st.hl,true)}
 function sideFocus(k,quiet){if(!k||!$('#v-tilawa').classList.contains('has-rail')||!(lay()==='panel'||lay()==='taf'))return;const b=$('#spBody'),e=b.querySelector(`.spa[data-k="${k}"]`);b.querySelectorAll('.spa.hl').forEach(x=>x.classList.remove('hl'));if(!e)return;e.classList.add('hl');if(!quiet||true)b.scrollTo({top:e.offsetTop-b.offsetTop-6,behavior:quiet?'auto':'smooth'})}
-function spStop(){if(SP.auto){clearInterval(SP.auto);SP.auto=null;const x=document.querySelector('#lrail [data-lay=auto]');if(x)x.classList.remove('on')}}
-function spAuto(){if(SP.auto)return spStop();const l=lay();if(l!=='panel'&&l!=='taf')return toast('تحريك الآيات يعمل في وضع «صفحة وبجانبها التفسير» أو «التفسير فقط»');
-  const b=$('#spBody');SP.auto=setInterval(()=>{if(b.scrollTop+b.clientHeight>=b.scrollHeight-1){spStop();return}b.scrollTop+=1},35);$('#lrail [data-lay=auto]').classList.add('on')}
+const ASP={slow:25,medium:50,fast:90},ASPN={slow:'بطيء',medium:'متوسط',fast:'سريع'};
+const autoEl=()=>{const l=lay();if(l==='panel')return $('#spBody');if(l==='one'){const g=grp('cur');return g&&g.querySelector('.mpage.fit.scroll')}return null};
+function spStop(){if(SP.auto){cancelAnimationFrame(SP.auto);SP.auto=null;const x=document.querySelector('#lrail [data-lay=auto]');if(x)x.classList.remove('on')}}
+function spAuto(){if(SP.auto)return spStop();const b=autoEl();if(!b)return toast('تحريك الصفحة يعمل في وضع «صفحة بعرض الشاشة» أو «صفحة وبجانبها التفسير»');
+  let last=performance.now(),pos=b.scrollTop;const tick=t=>{const e=autoEl();if(!e||!SP.auto)return spStop();pos=Math.max(pos,e.scrollTop)+(ASP[U.set.asp]||ASP.medium)*(t-last)/1000;last=t;e.scrollTop=pos;
+    if(e.scrollTop+e.clientHeight>=e.scrollHeight-1)return spStop();SP.auto=requestAnimationFrame(tick)};
+  SP.auto=requestAnimationFrame(tick);$('#lrail [data-lay=auto]').classList.add('on')}
 $('#lrail').addEventListener('click',e=>{const b=e.target.closest('[data-lay]');if(!b)return;const k=b.dataset.lay;if(k==='auto')return spAuto();
   U.set.lay=k;U.set.two=k==='two';saveU('set');applyLay();renderSide();renderTilawa()});
 $('#sidep').addEventListener('click',e=>{const t=e.target.closest('[data-spt]');if(t){U.set.stab=t.dataset.spt;saveU('set');return renderSide()}
   if(e.target.closest('#spAa')){U.set.spfs=((+U.set.spfs||0)+1)%SPFS.length;saveU('set');$('#sidep').style.setProperty('--spfs',SPFS[U.set.spfs]);return}
   const n=e.target.closest('[data-spk]');if(n){const k=n.dataset.spk;st.hl=k;hlAyah(k,rtrack);sideFocus(k);return}
   const g=e.target.closest('[data-spp]');if(g)setPage(Math.max(1,Math.min(604,(+st.page||1)+ +g.dataset.spp)),{push:false})});
-$('#spBody').addEventListener('pointerdown',spStop);
+$('#spBody').addEventListener('pointerdown',spStop);$('#rstage').addEventListener('pointerdown',spStop);
 /* history (back button) */
 const navHist=[];
 function pushHist(){const p=+st.page||1;if(navHist[navHist.length-1]!==p)navHist.push(p);if(navHist.length>40)navHist.shift()}
@@ -1899,7 +1904,7 @@ function jumpKey(k,o){const p=Q.page[k];if(!p)return;setPage(p,Object.assign({hl
 st.tmode='tilawa';
 const T={mode:st.tmode||'tilawa',tok:0,memo:false,rev:new Set(),busy:false,timer:null,nb:null};
 const tafWide=()=>innerWidth>=900&&innerWidth>innerHeight;
-const lay=()=>tafWide()?(U.set.lay||(U.set.two===false?'one':'two')):'one';
+const lay=()=>{if(!tafWide())return 'one';const k=U.set.lay||(U.set.two===false?'one':'two');return k==='taf'?'two':k};
 const twoUp=()=>tafWide()&&T.mode!=='tafsir'&&lay()==='two';
 function isVert(){return !!U.set.vert&&innerHeight>=520}
 const spread=p=>{if(!twoUp())return [p];const a=p%2?p:p-1;return a<604?[a,a+1]:[a]};
@@ -2395,6 +2400,7 @@ function mushafSettings(){
    ${chk('mfAwake',!!U.set.awake,'عدم قفل الشاشة')}
    ${chk('mfHz',U.set.hz!==false,'إظهار رمز الحزب')}
    ${row('سرعة التقليب',`<div class="seg" id="mfSpeed">${Object.keys(SPEEDN).map(k=>`<button data-v="${k}" class="${(U.set.speed||'normal')===k?'on':''}">${SPEEDN[k]}</button>`).join('')}</div>`)}
+   ${row('سرعة تحريك الصفحة',`<div class="seg" id="mfAsp">${Object.keys(ASPN).map(k=>`<button data-v="${k}" class="${(U.set.asp||'medium')===k?'on':''}">${ASPN[k]}</button>`).join('')}</div>`)}
    ${row('تغيير الصفحة تلقائيًا',`<div class="seg" id="mfAuto" style="flex-wrap:wrap">${AUTO.map(([k,l])=>`<button data-v="${k}" class="${(+U.set.auto||0)===k?'on':''}">${l}</button>`).join('')}</div>`)}
   </div>
   <div class="row" style="margin-top:12px"><button class="btn" data-close>إغلاق</button></div>`);
@@ -2407,6 +2413,7 @@ function mushafSettings(){
   $('#mfAwake').onchange=e=>{U.set.awake=e.target.checked;saveU('set');wake()};
   $('#mfHz').onchange=e=>{U.set.hz=e.target.checked;saveU('set');refreshPages()};
   segOn('#mfSpeed',v=>{U.set.speed=v;saveU('set')});
+  segOn('#mfAsp',v=>{U.set.asp=v;saveU('set')});
   segOn('#mfAuto',v=>{U.set.auto=+v;saveU('set');autoReset()});
 }
 /* ---------- start ---------- */
