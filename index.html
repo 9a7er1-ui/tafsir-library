@@ -1230,15 +1230,16 @@ function dockLayout(){const P=$('#panes');if(!P)return;
   const m=parseFloat(P.style.marginBottom)||0;below=Math.max(0,below-m);const gap=Math.min(below,10);
   const h=Math.max(260,Math.round(vh-dock+H-gap));P.style.marginBottom=(gap-below)+'px';P.style.setProperty('--ph',h+'px');P.classList.add('fit');
   const dkOn=P.getBoundingClientRect().top<=dock-H+3;P.classList.toggle('dk',dkOn);if(!dkOn){PSEL=null;$$('#panes .pane').forEach(p=>{if(p.scrollTop)p.scrollTop=0})}syncSel()}
-(function(){const P=$('#panes');let ly=0;const act=()=>P.classList.contains('two')&&P.classList.contains('fit')&&P.classList.contains('dk'),all=()=>$$('#panes .pane'),atTop=()=>all().every(p=>p.scrollTop<=1);
+(function(){const P=$('#panes');let ly=0;const two=()=>P.classList.contains('two')&&P.classList.contains('fit'),act=()=>two()&&P.classList.contains('dk'),all=()=>$$('#panes .pane'),atTop=()=>all().every(p=>p.scrollTop<=1);
   // العمود الذي وصل أعلاه: التمرير لأعلى عليه يصعّد الصفحة كلها، ولو كان العمود الآخر في آخر تفسيره.
   // أقرب حاوية فوق الأعمدة تستطيع الصعود (كما يفعل المتصفح)، وبلا تمرير ناعم حتى لا تضيع الحركة.
   const pageBy=d=>{let el=P.parentElement;while(el&&el!==document.body&&el!==document.documentElement){const o=getComputedStyle(el).overflowY;if(/auto|scroll|overlay/.test(o)&&el.scrollHeight>el.clientHeight&&el.scrollTop>0){el.scrollBy({top:d,behavior:'instant'});return}el=el.parentElement}const de=document.scrollingElement||document.documentElement;if(de.scrollTop>0)de.scrollBy({top:d,behavior:'instant'})};
-  P.addEventListener('wheel',e=>{if(!act()||e.ctrlKey)return;const pn=e.target.closest('.pane');if(!pn)return;const i=+pn.dataset.p,d=e.deltaMode===1?e.deltaY*16:e.deltaY;
+  P.addEventListener('wheel',e=>{if(!two()||e.ctrlKey)return;const pn=e.target.closest('.pane');if(!pn)return;const i=+pn.dataset.p,d=e.deltaMode===1?e.deltaY*16:e.deltaY;
     if(d<0&&pn.scrollTop<=1){e.preventDefault();pageBy(d);return}
+    if(!act())return;
     if(PSEL===null){e.preventDefault();all().forEach(p=>{p.scrollTop+=d})}else if(i!==PSEL)e.preventDefault()},{passive:false});
   P.addEventListener('touchstart',e=>{if(e.touches.length===1)ly=e.touches[0].clientY},{passive:true});
-  P.addEventListener('touchmove',e=>{if(!act()||e.touches.length!==1)return;const pn=e.target.closest('.pane');if(!pn)return;const y=e.touches[0].clientY,d=ly-y;ly=y;if(d<0&&pn.scrollTop<=1){if(e.cancelable)e.preventDefault();pageBy(d);return}if(PSEL===null){if(e.cancelable)e.preventDefault();all().forEach(p=>{p.scrollTop+=d})}else if(+pn.dataset.p!==PSEL&&e.cancelable)e.preventDefault()},{passive:false});
+  P.addEventListener('touchmove',e=>{if(!two()||e.touches.length!==1)return;const pn=e.target.closest('.pane');if(!pn)return;const y=e.touches[0].clientY,d=ly-y;ly=y;if(d<0&&pn.scrollTop<=1){if(e.cancelable)e.preventDefault();pageBy(d);return}if(!act())return;if(PSEL===null){if(e.cancelable)e.preventDefault();all().forEach(p=>{p.scrollTop+=d})}else if(+pn.dataset.p!==PSEL&&e.cancelable)e.preventDefault()},{passive:false});
   P.addEventListener('click',e=>{if(!act())return;if(e.target.closest('button,input,textarea,select,a,.chips,.ptitle'))return;const pn=e.target.closest('.pane');if(!pn)return;PSEL=+pn.dataset.p;syncSel()});
 })();
 new MutationObserver(()=>updStbar()).observe($('#panes'),{childList:true,subtree:true});window.addEventListener('load',()=>updStbar());
