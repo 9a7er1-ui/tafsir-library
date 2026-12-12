@@ -1234,10 +1234,10 @@ function dockLayout(){const P=$('#panes');if(!P)return;
   // العمود الذي وصل أعلاه: التمرير لأعلى عليه يصعّد الصفحة كلها، ولو كان العمود الآخر في آخر تفسيره.
   const pageBy=d=>{const sc=scroller();if(sc===window)window.scrollBy(0,d);else sc.scrollTop+=d};
   P.addEventListener('wheel',e=>{if(!act()||e.ctrlKey)return;const pn=e.target.closest('.pane');if(!pn)return;const i=+pn.dataset.p,d=e.deltaMode===1?e.deltaY*16:e.deltaY;
-    if(d<0&&pn.scrollTop<=0&&(PSEL===null||i===PSEL)){e.preventDefault();pageBy(d);return}
+    if(d<0&&pn.scrollTop<=1){e.preventDefault();pageBy(d);return}
     if(PSEL===null){e.preventDefault();all().forEach(p=>{p.scrollTop+=d})}else if(i!==PSEL)e.preventDefault()},{passive:false});
   P.addEventListener('touchstart',e=>{if(e.touches.length===1)ly=e.touches[0].clientY},{passive:true});
-  P.addEventListener('touchmove',e=>{if(!act()||e.touches.length!==1)return;const pn=e.target.closest('.pane');if(!pn)return;const y=e.touches[0].clientY,d=ly-y;ly=y;if(d<0&&pn.scrollTop<=0&&(PSEL===null||+pn.dataset.p===PSEL)){if(e.cancelable)e.preventDefault();pageBy(d);return}if(PSEL===null){if(e.cancelable)e.preventDefault();all().forEach(p=>{p.scrollTop+=d})}else if(+pn.dataset.p!==PSEL&&e.cancelable)e.preventDefault()},{passive:false});
+  P.addEventListener('touchmove',e=>{if(!act()||e.touches.length!==1)return;const pn=e.target.closest('.pane');if(!pn)return;const y=e.touches[0].clientY,d=ly-y;ly=y;if(d<0&&pn.scrollTop<=1){if(e.cancelable)e.preventDefault();pageBy(d);return}if(PSEL===null){if(e.cancelable)e.preventDefault();all().forEach(p=>{p.scrollTop+=d})}else if(+pn.dataset.p!==PSEL&&e.cancelable)e.preventDefault()},{passive:false});
   P.addEventListener('click',e=>{if(!act())return;if(e.target.closest('button,input,textarea,select,a,.chips,.ptitle'))return;const pn=e.target.closest('.pane');if(!pn)return;PSEL=+pn.dataset.p;syncSel()});
 })();
 new MutationObserver(()=>updStbar()).observe($('#panes'),{childList:true,subtree:true});window.addEventListener('load',()=>updStbar());
