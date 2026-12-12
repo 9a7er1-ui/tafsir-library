@@ -1855,10 +1855,14 @@ function spWordsHTML(ws,t){if(!ws||!ws.length)return '';const out=[];
       out.push(`<p class="spw"><span class="spwh">﴿${esc(ws.slice(i,j+1).map(x=>x[0]).join(' '))}﴾</span> : ${w[1].map(([wd,tx])=>esc(tx)).join(' ')}</p>`);i=j+1}}
   else ws.forEach(w=>{if(!w[2])return;out.push(`<p class="spw"><span class="spwh">﴿${esc(w[0])}﴾</span> : ${w[2].map(([f,d,root,lemma])=>esc(f)+': '+esc(d)+(lemma?' — الأصل: '+esc(lemma):'')).join(' / ')}</p>`)});
   return out.join('')}
+async function spQiraat(s,a){const Q=await qiraatOf(s),q=(Q&&Q[a])||{};let h='',prev=null;
+  Object.keys(q).map(Number).sort((x,y)=>x-y).forEach(i=>{const en=q[i],key=JSON.stringify(en);if(prev&&prev.i===i-1&&prev.k===key){prev.i=i;return}prev={i,k:key};
+    en.forEach(([wd,secs,note])=>{h+=`<p class="spw"><span class="spwh">﴿${esc(wd)}﴾</span></p>`+secs.map(([ti,its])=>(ti?`<div class="small muted">${esc(ti)}</div>`:'')+its.map(([r,x])=>`<p class="spw">${r?`<b>${esc(r)}</b>: `:''}${esc(x)}</p>`).join('')).join('')+(note?`<p class="small muted spw">${esc(note)}</p>`:'')})});
+  return h+await qiraatHTML(s,a,0,true)}
 async function renderSide(){const l=lay();if(l!=='panel'&&l!=='taf')return;const tok=++SP.tok,p=+st.page||1,ks=pageAyat(p),tab=spTab();
   $('#spTabs').innerHTML=SPT.map(([k,t])=>`<button type="button" class="sptab${k===tab?' on':''}" data-spt="${k}">${t}</button>`).join('');
   $('#sidep').style.setProperty('--spfs',SPFS[+U.set.spfs||0]||1);
-  const parts=await Promise.all(ks.map(async([s,a])=>{let h='';try{if(tab==='wirab'||tab==='wtasrif')h=spWordsHTML((await wordsOf(s))[a],tab)||'<div class="empty">لا يوجد لهذه الآية.</div>';else{h=await paneFor(s,a,tab)}}catch(e){}return `<section class="spa" data-k="${s}:${a}"><h4 class="spah" data-spk="${s}:${a}">${esc(sname(s))} - الآية ${a}</h4>${h}</section>`}));
+  const parts=await Promise.all(ks.map(async([s,a])=>{let h='';try{if(tab==='wirab'||tab==='wtasrif')h=spWordsHTML((await wordsOf(s))[a],tab)||'<div class="empty">لا يوجد لهذه الآية.</div>';else if(tab==='qiraat')h=await spQiraat(s,a);else{h=await paneFor(s,a,tab)}}catch(e){}return `<section class="spa" data-k="${s}:${a}"><h4 class="spah" data-spk="${s}:${a}">${esc(sname(s))} - الآية ${a}</h4>${h}</section>`}));
   if(tok!==SP.tok)return;const b=$('#spBody');b.innerHTML=toArH(parts.join(''));b.scrollTop=0;spStop();if(st.hl)sideFocus(st.hl,true)}
 function sideFocus(k,quiet){if(!k||!$('#v-tilawa').classList.contains('has-rail')||!(lay()==='panel'||lay()==='taf'))return;const b=$('#spBody'),e=b.querySelector(`.spa[data-k="${k}"]`);b.querySelectorAll('.spa.hl').forEach(x=>x.classList.remove('hl'));if(!e)return;e.classList.add('hl');if(!quiet||true)b.scrollTo({top:e.offsetTop-b.offsetTop-6,behavior:quiet?'auto':'smooth'})}
 const ASP={slow:25,medium:50,fast:90},ASPN={slow:'بطيء',medium:'متوسط',fast:'سريع'};
