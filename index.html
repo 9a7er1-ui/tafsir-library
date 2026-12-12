@@ -1757,16 +1757,16 @@ function hlAyah(k,root=document){
 }
 /* word meaning (from al-Siraj) */
 async function wordMeaning(s,a,i){const list=await sirajOf(s);return list.find(z=>z.a===a&&z.pos&&z.pos[0]<=i&&i<=z.pos[1])}
-/* بطاقة الكلمة: المعنى / الإعراب / التصريف — إعراب الكلمات: قيد الإعداد من كتب الإعراب (لا إعراب آلي)، وتصريفها من Quranic Arabic Corpus (GPL، corpus.quran.com) */
+/* بطاقة الكلمة: المعنى / الإعراب / التصريف — تصريفها من Quranic Arabic Corpus (GPL، corpus.quran.com) */
 const WD={};async function wordsOf(s){s=+s;if(!WD[s]){try{WD[s]=await getJSON('data/w/'+pad(s)+'.json')}catch(e){WD[s]={}}}return WD[s]}
 const WT=[['meaning','المعنى'],['irab','الإعراب'],['tasrif','التصريف']];
-const wtype=()=>{const t=store.get('tl.wt','meaning');return WT.some(x=>x[0]===t)?t:'meaning'};
+const wtype=()=>'meaning';
 async function wordBody(s,a,i,t){
   if(t==='meaning'){const x=await wordMeaning(s,a,i);return x?`<b class="qq" style="color:var(--green)">${esc(x.w)}</b>: ${esc(x.m)} <span class="small muted">— معاني المفردات</span>`:'<span class="muted small">لا يوجد معنى مسجَّل لهذه الكلمة.</span>'}
+  if(t==='irab')return '';
   const ws=(await wordsOf(s))[a];const w=ws&&ws[i-1];
-  const none=`<span class="muted small">لا يتوفر ${t==='irab'?'إعراب':'تصريف'} لهذه الكلمة.</span>`;
+  const none=`<span class="muted small">لا يتوفر تصريف لهذه الكلمة.</span>`;
   if(!w)return none;
-  if(t==='irab')return `<span class="muted small">إعراب الكلمات قيد الإعداد من كتب الإعراب. للاطلاع على إعراب الآية افتح قسم «الإعراب» تحت الآية.</span> <button type="button" class="linkbtn" data-wopen>فتح الآية</button>`;
   if(!w[2])return none;
   let h=`<div class="wh"><b class="qq">${esc(w[0])}</b></div>`;
   h+=w[2].map(([f,d,root,lemma,pat])=>`<p class="wl"><b>${esc(f)}</b>: ${esc(d)}${lemma?` <span class="small muted">— الأصل: ${esc(lemma)}</span>`:''}</p>`).join('');
@@ -1776,7 +1776,7 @@ async function wordCardHTML(s,a,i,t){t=t||wtype();const lab=(WT.find(x=>x[0]===t
 document.addEventListener('click',async e=>{const c=e.target.closest('.wcard');if(!c)return;e.stopPropagation();
   const [s,a,i]=c.dataset.loc.split(':').map(Number);
   if(e.target.closest('[data-wsel]')){const m=c.querySelector('.wmenu');m.hidden=!m.hidden;c.querySelector('[data-wsel]').setAttribute('aria-expanded',String(!m.hidden));return}
-  const b=e.target.closest('[data-wt]');if(b){store.set('tl.wt',b.dataset.wt);const h=await wordCardHTML(s,a,i,b.dataset.wt);if(c.isConnected){const d=document.createElement('div');d.innerHTML=h;c.replaceWith(d.firstElementChild)}return}
+  const b=e.target.closest('[data-wt]');if(b){const h=await wordCardHTML(s,a,i,b.dataset.wt);if(c.isConnected){const d=document.createElement('div');d.innerHTML=h;c.replaceWith(d.firstElementChild)}return}
   if(e.target.closest('[data-wopen]')){$('#rbubble').classList.remove('on');$('#mmeaning').classList.remove('on');st.hl=s+':'+a;openAyahSheet(s+':'+a,'tafsir')}
 },true);
 /* history (back button) */
