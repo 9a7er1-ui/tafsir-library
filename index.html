@@ -2022,12 +2022,16 @@ $('#rslider').addEventListener('input',e=>{$('#rpn').textContent=toAr(e.target.v
 $('#rslider').addEventListener('change',e=>setPage(+e.target.value));
 $('#rSearch').onclick=()=>openReaderSearch();
 let rsT=null,rsSz='';
-function relayout(){applyLay();clearTimeout(rsT);rsT=setTimeout(async()=>{
+function relayout(){applyLay();
+  // عند تدوير الجهاز تبقى الصفحة بمقاس الوضع السابق لحظةً: نخفيها فورًا حتى تُعاد بالمقاس الجديد
+  if($('#v-tilawa').classList.contains('on')&&rstage.clientWidth+'x'+rstage.clientHeight+(twoUp()?'2':'1')!==rsSz)rstage.style.visibility='hidden';
+  clearTimeout(rsT);rsT=setTimeout(async()=>{const show=()=>{rstage.style.visibility=''};setTimeout(show,1500);
   // إغلاق لوحة التفسير في وضع التفسير لا يعيد تخطيط المصحف: تبقى الآيات في مكانها
-  if(T.keepAt&&Date.now()-T.keepAt<800){T.keepAt=0;return}
-  if($('#v-tilawa').classList.contains('on')){if(T.busy){relayout();return}const sz=rstage.clientWidth+'x'+rstage.clientHeight+(twoUp()?'2':'1');if(sz===rsSz)return;rsSz=sz;await renderTilawa();
+  if(T.keepAt&&Date.now()-T.keepAt<800){T.keepAt=0;show();return}
+  if($('#v-tilawa').classList.contains('on')){if(T.busy){relayout();return}const sz=rstage.clientWidth+'x'+rstage.clientHeight+(twoUp()?'2':'1');if(sz===rsSz){show();return}rsSz=sz;await renderTilawa();show();
     // الدوران في iOS قد يُبلغ بالمقاس قبل استقرار التخطيط: نعيد القياس بعد قليل
     setTimeout(()=>{const z=rstage.clientWidth+'x'+rstage.clientHeight+(twoUp()?'2':'1');if(z!==rsSz&&!T.busy){rsSz=z;renderTilawa()}},400)}
+  show();
   if($('#v-mushaf').classList.contains('on'))renderPage()},250)}
 window.addEventListener('resize',()=>{relayout();if($('#v-read').classList.contains('on')&&D&&st.cmp)renderPanes()});window.addEventListener('orientationchange',relayout);
 if(window.ResizeObserver)new ResizeObserver(relayout).observe(rstage);
