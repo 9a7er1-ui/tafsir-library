@@ -637,7 +637,7 @@ body.tilawa .stbar{padding-top:calc(6px + env(safe-area-inset-top))}
 
 <section class="view" id="v-tilawa" aria-label="مصحف التلاوة">
   <div class="rstage" id="rstage"><div class="rtrack" id="rtrack"></div></div>
-  <div class="rbar top" id="rtop"><button id="rExit" aria-label="خروج" title="خروج">✕</button><div class="ttl" id="rttl"></div><button id="rPanel" aria-label="الفهرس" title="الفهرس"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button><button id="rSearch" aria-label="بحث" title="بحث"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l5 5"/></svg></button><button id="rGrade" aria-label="درجة الحديث" title="درجة الحديث"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M7.7 10.7l2 2 3.6-3.8"/><path d="M15.5 15.5l5 5"/></svg></button><div class="rmodes" aria-hidden="true"></div><span class="rdir" id="rDir" title="اتجاه الصفحة" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24"><rect class="dp dl" x="3.5" y="4.5" width="7.6" height="15" rx="1.4"/><rect class="dp dr" x="12.9" y="4.5" width="7.6" height="15" rx="1.4"/></svg></span><button id="rSet" aria-label="الإعدادات" title="الإعدادات"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2.8v2.4M12 18.8v2.4M2.8 12h2.4M18.8 12h2.4M5.5 5.5l1.7 1.7M16.8 16.8l1.7 1.7M5.5 18.5l1.7-1.7M16.8 7.2l1.7-1.7"/></svg></button></div>
+  <div class="rbar top" id="rtop"><button id="rExit" aria-label="خروج" title="خروج">✕</button><div class="ttl" id="rttl"></div><button id="rPanel" aria-label="اليوم والختمة والفواصل والتمييزات" title="اليوم والختمة والفواصل والتمييزات"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg></button><button id="rSearch" aria-label="بحث" title="بحث"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l5 5"/></svg></button><button id="rGrade" aria-label="درجة الحديث" title="درجة الحديث"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M7.7 10.7l2 2 3.6-3.8"/><path d="M15.5 15.5l5 5"/></svg></button><div class="rmodes" aria-hidden="true"></div><span class="rdir" id="rDir" title="اتجاه الصفحة" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24"><rect class="dp dl" x="3.5" y="4.5" width="7.6" height="15" rx="1.4"/><rect class="dp dr" x="12.9" y="4.5" width="7.6" height="15" rx="1.4"/></svg></span><button id="rSet" aria-label="الإعدادات" title="الإعدادات"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2.8v2.4M12 18.8v2.4M2.8 12h2.4M18.8 12h2.4M5.5 5.5l1.7 1.7M16.8 16.8l1.7 1.7M5.5 18.5l1.7-1.7M16.8 7.2l1.7-1.7"/></svg></button></div>
   <div class="rbubble" id="rbubble"></div>
   <div id="lrail" aria-label="تخطيط الصفحة"></div>
   <div id="sidep"><div class="sp-top"><div class="sp-tabs" id="spTabs"></div><button type="button" id="spAa" aria-label="حجم الخط" title="حجم الخط"><span style="font-size:14px">T</span><span style="font-size:21px">T</span></button><span id="spNav"><button type="button" data-spp="1" aria-label="الصفحة التالية">‹</button><button type="button" data-spp="-1" aria-label="الصفحة السابقة">›</button></span></div><div class="sp-body" id="spBody"></div></div>
@@ -1951,13 +1951,13 @@ function showAct(k){const[s,a]=k.split(':');const el=$('#ract');
 $('#ract').addEventListener('click',e=>{const b=e.target.closest('[data-ac]');if(!b)return;const k=$('#ract').dataset.k;
   if(b.dataset.ac==='fav')return toggleFav(k);if(b.dataset.ac==='share')return shareAyah(k);openAyahSheet(k,'tilawa',b.dataset.ac)});
 $('#rExit').onclick=()=>show(st.prevV&&st.prevV!=='tilawa'?st.prevV:'search');
-$('#rBack').onclick=navBack;$('#rPanel').onclick=()=>openPanel();$('#rSet').onclick=()=>mushafSettings();
+$('#rBack').onclick=navBack;$('#rPanel').onclick=()=>openPanel('day','more');$('#rSet').onclick=()=>mushafSettings();
 function toggleBookmark(p){const cur=U.div.pos[0],on=!!cur&&Q.page[cur]===p;
   if(on){U.div.pos[0]=null;toast('أُزيل حفظ هذه الصفحة')}else{U.div.pos[0]=firstOfPage(p);toast('حُفظت هذه الصفحة للعودة إليها')}
   saveU('div');if(typeof pDividers==='function')pDividers();refreshPages();
   $('#rSaveQ').classList.toggle('on',!on&&p===(+st.page||1))}
 $('#rSaveQ').onclick=()=>toggleBookmark(+st.page||1);
-function openIndexAt(t){pidx=t;pxOpen=null;ptab='idx';openPanel('idx')}
+function openIndexAt(t){if(t==='p')return;pidx=t;pxOpen=null;openPanel('idx',t==='s'?'s':'r')}
 document.addEventListener('click',e=>{const h=e.target.closest('.mtop [data-hd]');if(!h||swiped||lpFired)return;
   const box=h.closest('.mpage'),p=+(box&&box.dataset.p)||+st.page||1,a=h.dataset.hd;
   if(a==='bm')return toggleBookmark(p);
@@ -2135,11 +2135,12 @@ $('#mpage').addEventListener('pointerup',e=>{const dx=e.clientX-mx,dy=e.clientY-
 /* ---------- side panel ---------- */
 const PTABS=[['idx','الفهرس'],['day','اليوم'],['kh','الختمة'],['dv','الفواصل'],['mk','التمييزات']];
 let ptab='idx',pidx='s';
-function openPanel(t){if(t)ptab=t;$('#panel').classList.add('on');renderPanel()}
+let pmode=null;
+function openPanel(t,m){pmode=m||null;if(t)ptab=t;$('#panel').classList.add('on');renderPanel()}
 const closePanel=()=>$('#panel').classList.remove('on');
 $('#panel').addEventListener('click',e=>{if(e.target.dataset&&e.target.dataset.x!=null)closePanel()});
 $('#panelBtn').onclick=()=>openPanel();
-function renderPanel(){$('#ptabs').innerHTML=PTABS.map(([k,l])=>`<button data-pt="${k}" class="${ptab===k?'on':''}">${l}</button>`).join('');
+function renderPanel(){$('#ptabs').innerHTML=(pmode==='s'||pmode==='r')?'':PTABS.filter(x=>!(pmode==='more'&&x[0]==='idx')).map(([k,l])=>`<button data-pt="${k}" class="${ptab===k?'on':''}">${l}</button>`).join('');
   document.getElementById('scrub')?.remove();$('#pbody').className='';const f={idx:pIndex,day:pDay,kh:pKhatma,dv:pDividers,mk:pMarks}[ptab];f()}
 $('#ptabs').addEventListener('click',e=>{const b=e.target.closest('[data-pt]');if(b){ptab=b.dataset.pt;renderPanel()}});
 const pgo=(k,p)=>{closePanel();if(k)jumpKey(k);else setPage(p)};
@@ -2170,9 +2171,9 @@ function ixToggle(btn){const id=btn.dataset.more,body=$('#pbody'),old=body.query
   const x=body.querySelector('.ixx');if(x&&x.scrollIntoView)x.scrollIntoView({block:'nearest'})}
 async function pIndex(){const M=await metaAll();const body=$('#pbody');const J=M.juz||JUZ;
   body.className='ix';
-  const seg=`<div class="ixh"><div class="seg">${[['s','السورة'],['j','الجزء'],['p','الصفحة'],['r','الربع']].map(([k,l])=>`<button data-pi="${k}" class="${pidx===k?'on':''}">${l}</button>`).join('')}</div><button class="bk" data-x aria-label="رجوع"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button></div>`;let rows='';
+  const seg=`<div class="ixh"><div class="seg">${(pmode?[]:[['s','السورة'],['j','الجزء'],['p','الصفحة'],['r','الربع']]).map(([k,l])=>`<button data-pi="${k}" class="${pidx===k?'on':''}">${l}</button>`).join('')}</div><button class="bk" data-x aria-label="رجوع"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button></div>`;let rows='';
   const curJ=juzOf(st.s,st.a)-1;let labels=null;
-  if(pidx==='s'){rows=Object.keys(Q.names).map(s=>`<div class="ixc one" id="ix-${s}">${sRow(s,`${s}:1`,Q.page[s+':1'],+s===st.s,true)}</div>`).join('');
+  if(pidx==='s'){rows=Object.keys(Q.names).map(s=>`<div class="ixc one" id="ix-${s}">${sRow(s,`${s}:1`,Q.page[s+":1"],+s===st.s,!pmode)}</div>`).join('');
     labels=[1,6,11,16,21,26,30,35,40,45,50,55,60,65,70,75,80,85,89,94,99,104,109,114]}
   else if(pidx==='j'){rows=J.map(([s0,a0],j)=>{const nx=J[j+1];const last=nx?(nx[1]===1?nx[0]-1:nx[0]):114;let c='';
       for(let s=s0;s<=last;s++){const first=s===s0;const key=first?`${s}:${a0}`:`${s}:1`;c+=sRow(s,key,Q.page[key],j===curJ&&s===st.s)}
