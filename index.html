@@ -327,7 +327,7 @@ body.tilawa header.top{display:none}body.tilawa main{padding:0;max-width:none}bo
 .sintro .si-source{margin-top:8px;text-align:left;font:13px/1.8 "TLKufi",sans-serif}
 .sintro .si-source a{color:var(--green);text-decoration:underline}
 .rbubble,.ract{position:absolute;inset-inline:0;margin:auto;width:min(94vw,560px);z-index:6;display:none}
-.wcard{text-align:start;font-size:.95em;line-height:1.8;position:relative;min-width:min(78vw,300px)}.wmenu{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;width:100%}.wmenu button{font:14px "TLKufi","Noto Kufi Arabic",sans-serif;background:none;border:1px solid var(--line);padding:5px 0;border-radius:999px;color:var(--ink);cursor:pointer;text-align:center;font-size:13px}.wmenu button.on{background:var(--green2);color:var(--green);font-weight:700;border-color:var(--green)}.wcard .wbody{margin-top:8px}.wcard .wh{text-align:center;font-size:1.25em;color:var(--green);margin-bottom:2px}.wcard .wl{margin:.25em 0}.wcard .wf{margin-top:8px;font-size:.72em;line-height:1.7;text-align:center}
+.wcard{text-align:start;font-size:.95em;line-height:1.8;position:relative;min-width:min(88vw,360px)}.wmenu{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;width:100%}.wmenu button{font:14px "TLKufi","Noto Kufi Arabic",sans-serif;background:none;border:1px solid var(--line);padding:5px 0;border-radius:999px;color:var(--ink);cursor:pointer;text-align:center;font-size:13px}.wmenu button.on{background:var(--green2);color:var(--green);font-weight:700;border-color:var(--green)}.wcard .wbody{margin-top:8px}.wcard .wh{text-align:center;font-size:1.25em;color:var(--green);margin-bottom:2px}.wcard .wl{margin:.25em 0}.wcard .wf{margin-top:8px;font-size:.72em;line-height:1.7;text-align:center}
 .wqh{color:var(--gold);margin:10px 0 4px}
 .awords .wrow{display:flex;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}.awords .wrw{flex:0 0 22%;text-align:center;color:var(--green);font-size:1.15em}.awords .wrb{flex:1}.awords .wl{margin:.15em 0}
 #lrail,#sidep{display:none}
@@ -1148,7 +1148,9 @@ function renderPanes(keep){fixSrc();$('#cmpBtn').classList.toggle('pri',st.cmp);
   $('#panes').innerHTML=(PSOLO!=null?[PSOLO]:[...Array(n)].map((_,i)=>i)).map(i=>`<div class="pane" data-p="${i}" data-ayah="${st.s}:${st.a}"><div class="phd"><div class="chips">${chipRow(i)}</div>${two?`<button type="button" class="pmax" data-pmax="${i}" aria-pressed="${PSOLO===i}" aria-label="${PSOLO===i?'الرجوع إلى تقابل التفسيرين':'تكبير هذا التفسير'}" title="${PSOLO===i?'الرجوع إلى تقابل التفسيرين':'تكبير هذا التفسير'}">${PMAXI(PSOLO===i)}</button>`:''}</div><div class="pbody">${paneBody(st.src[i]||tafSeq().vis[0])}</div></div>`).join('');$$('#panes .chip.on').forEach(c=>{try{c.scrollIntoView({block:'nearest',inline:'center'})}catch(e){}});upgAll($('#panes'));decorateSources();if(keep!==true)window.scrollTo(0,0);updStbar()}
 function has(k){const a=st.a;if(k==='wirab'||k==='wtasrif'){const ws=D.w&&D.w[a];return !!(ws&&ws.some(w=>k==='wirab'?(Array.isArray(w[1])&&w[1].length):w[2]))}if(k==='mine')return !!(D.mine&&(seg(D.mine.segs,a)||(a===1&&D.mine.intro)));if(k==='siraj')return D.siraj.some(x=>x.a===a);if(k==='irab')return IRAB.some(b=>!!seg(D.src[b[0]],a));
   if(k==='mut')return !!D.mut[a];if(k==='asbab')return !!(seg(D.asbab.muqbil,a)||seg(D.asbab.wahidi,a));if(k==='qiraat')return !!(seg(D.src.qiraat,a)||seg(D.src.nashr,a));return !!seg(D.src[k],a)}
-function tafSeq(){const ord=(U.set.tord||[]).filter(k=>TAFS.some(t=>t[0]===k));const all=[...new Set([...ord,...TAFS.map(t=>t[0])])];const hid=new Set(U.set.thid||[]);let vis=all.filter(k=>!hid.has(k));if(!vis.length)vis=[all[0]];return{all,vis}}
+/* «المختصر» ينتقل من قائمة التفاسير إلى بطاقة الكلمة (تبويب أول) */
+const TAFHID=['mukhtasar'];
+function tafSeq(){const ord=(U.set.tord||[]).filter(k=>TAFS.some(t=>t[0]===k)&&!TAFHID.includes(k));const all=[...new Set([...ord,...TAFS.map(t=>t[0]).filter(k=>!TAFHID.includes(k))])];const hid=new Set(U.set.thid||[]);let vis=all.filter(k=>!hid.has(k));if(!vis.length)vis=[all[0]];return{all,vis}}
 function fixSrc(){const{vis}=tafSeq();let ch=false;st.src=st.src.map(k=>{if(TAFS.some(t=>t[0]===k)&&!vis.includes(k)){ch=true;return vis[0]}return k});if(ch)save()}
 function chipRow(i){const cur=st.src[i];return tafSeq().vis.map(k=>`<button class="chip${k==='mine'?' mine':''}${cur===k?' on':''}${has(k)?'':' dim'}" data-k="${k}">${LABEL[k]}</button>`).join('')+SECS.map(([k,l])=>`<button class="chip sec${cur===k?' on':''}${has(k)?'':' dim'}" data-k="${k}">${l}</button>`).join('')}
 $('#panes').addEventListener('click',e=>{const ib=e.target.closest('[data-intro]');if(ib){const key=D.s+ib.dataset.intro;if(OPEN.has(key))OPEN.delete(key);else OPEN.add(key);const pn=ib.closest('.pane');pn.querySelector('.pbody').innerHTML=paneBody(st.src[+pn.dataset.p]||'kathir');return}
@@ -1835,7 +1837,7 @@ async function wordQiraat(s,a,i){const [W,Q]=await Promise.all([wordsOf(s),qiraa
   // تُذكر كلمة الإعراب إن تعددت أو شاركت جارتها نفس القراءات («لَّوْ مَا»)
   const key=JSON.stringify(en),lab=en.length>1||[q[i-1],q[i+1]].some(x=>x&&JSON.stringify(x)===key);
   return h+en.map(([wd,secs,note])=>(lab?`<p class="wl"><b>${esc(wd)}</b></p>`:'')+secs.map(([ti,its])=>(ti?`<div class="small muted">${esc(ti)}</div>`:'')+its.map(([r,x])=>`<p class="wl">${r?`<b>${esc(r)}</b>: `:''}${esc(x)}</p>`).join('')).join('')+(note?`<p class="small muted wl">${esc(note)}</p>`:'')).join('')}
-const WT=[['meaning','المعنى'],['irab','الإعراب'],['tasrif','التصريف'],['qiraat','القراءات']];
+const WT=[['mukhtasar','المختصر'],['meaning','المعنى'],['irab','الإعراب'],['tasrif','التصريف'],['qiraat','القراءات']];
 /* مقاطع الإعراب والتصريف لكلمة (نصوص HTML) — تُستعمل في البطاقة وفي لوحة الآية وفي نافذة «المزيد» */
 function irabParts(ws,i){const w=ws&&ws[i-1];if(!w||!Array.isArray(w[1])||!w[1].length)return null;const key=JSON.stringify(w[1]),lab=w[1].length>1||[ws[i-2],ws[i]].some(x=>x&&JSON.stringify(x[1])===key);return w[1].map(([wd,tx])=>`<p class="wl">${lab?`<b>${esc(wd)}</b>: `:''}${esc(tx)}</p>`).join('')}
 function tasrifParts(w){if(!w||!w[2])return null;return w[2].map(([f,d,root,lemma,pat])=>`<p class="wl"><b>${esc(f)}</b>: ${esc(d)}${lemma?` <span class="small muted">— الأصل: ${esc(lemma)}</span>`:''}</p>`).join('')}
@@ -1847,6 +1849,8 @@ async function qiraatHTML(s,a,max,quiet){const d=await surah(s);const x=seg(d.sr
   return (x?`<h4 class="wqh">الموسوعة القرآنية</h4><div class="txt">${fmt(cut(x.t))}</div>`:'')+(y?`<h4 class="wqh">النشر في القراءات العشر — ابن الجزري</h4><div class="txt">${fmt(cut(y.t))}</div>`:'')}
 const wtype=()=>'meaning';
 async function wordBody(s,a,i,t){
+  if(t==='mukhtasar'){const d=await surah(s),x=d.src&&d.src.mukhtasar?seg(d.src.mukhtasar,a):null;if(!x)return '<span class="muted small">لا يوجد في «المختصر» شيء لهذه الآية.</span>';
+    return `<div class="txt" data-src="mukhtasar" data-loc="mukhtasar|${s}:${x.from}" data-label="المختصر">${fmt(x.t,x,'mukhtasar','mukhtasar|'+s+':'+x.from)}</div>`}
   if(t==='qiraat'){const [wq,ay]=await Promise.all([wordQiraat(s,a,i),qiraatHTML(s,a,500,true)]);
     return wq+`<div class="small muted wf">مركز تفسير للدراسات القرآنية</div>`+ay}
   if(t==='meaning'){const x=await wordMeaning(s,a,i);return x?`<b class="qq" style="color:var(--green)">${esc(x.w)}</b>: ${esc(x.m)}`:'<span class="muted small">لا يوجد معنى مسجَّل لهذه الكلمة.</span>'}
