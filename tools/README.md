@@ -14,6 +14,7 @@
 | الأداة | عملها |
 |---|---|
 | `import-tafsir-irab.py` | إعراب كل كلمة من مركز تفسير (CC BY 4.0) إلى `data/w`. |
+| `import-tafsir-qiraat.py` | قراءات كل كلمة من قاعدة tafsir-mcp (مركز تفسير، CC BY 4.0) إلى `data/q`. يستعمل مطابقة `import-tafsir-irab.py`. |
 | `import-words.py` | التصريف من Quranic Arabic Corpus (GPL) إلى `data/w`. بعد تشغيله أعد استيراد الإعراب. لا يُرفع منه إعراب آلي. |
 | `import-irab.py` | كتب الإعراب القديمة (الجدول والدعاس والمجتبى) إلى `data/sNNN.json`. غير ظاهرة في التطبيق الآن. |
 | `import-fatiha.py` | نص ابن عثيمين للفاتحة من ملف نصي. |

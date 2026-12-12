@@ -1,3 +1,4 @@
 data/w/*.json
 __pycache__/
 *.pyc
+data/q/*.json

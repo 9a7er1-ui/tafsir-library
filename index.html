@@ -728,7 +728,7 @@ const DIAC=/[ؐ-ًؚ-ٰٟۖ-ۭـ]/g;
 const norm=t=>String(t).replace(/ٱ/g,'ا').replace(DIAC,'').replace(/[أإآ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').replace(/ؤ/g,'و').replace(/ئ/g,'ي').replace(/\s+/g,' ').trim();
 
 /* ملفات السور وفهرس البحث محفوظة مضغوطة (.gz) لتقلّ حجمها؛ نفكّها هنا، وإن تعذّر الفك نرجع للملف العادي */
-const GZ=/^data\/(s\d{3}|sidx|w\/\d{3})\.json$/;let FFP=null;
+const GZ=/^data\/(s\d{3}|sidx|[wq]\/\d{3})\.json$/;let FFP=null;
 const loadFflate=()=>FFP||(FFP=new Promise((ok,no)=>{if(window.fflate)return ok();const e=document.createElement('script');e.src='fflate.min.js';e.onload=ok;e.onerror=()=>{FFP=null;no(new Error('fflate'))};document.head.appendChild(e)}));
 async function gunz(buf){const u=new Uint8Array(buf);if(u[0]!==0x1f||u[1]!==0x8b)return u;/* المتصفح فكّه سابقًا */
   if(typeof DecompressionStream==='function'){try{return new Uint8Array(await new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer())}catch(e){}}
@@ -1779,6 +1779,16 @@ function hlAyah(k,root=document){
 async function wordMeaning(s,a,i){const list=await sirajOf(s);return list.find(z=>z.a===a&&z.pos&&z.pos[0]<=i&&i<=z.pos[1])}
 /* بطاقة الكلمة: المعنى / الإعراب / التصريف — الإعراب من «إعراب القرآن الكريم (على مستوى الكلمة)» لمركز تفسير للدراسات القرآنية (CC BY 4.0)، والتصريف من Quranic Arabic Corpus (GPL، corpus.quran.com) */
 const WD={};async function wordsOf(s){s=+s;if(!WD[s]){try{WD[s]=await getJSON('data/w/'+pad(s)+'.json')}catch(e){WD[s]={}}}return WD[s]}
+/* قراءات الكلمات من مركز تفسير: data/q/NNN.json — {آية:{رقم الكلمة:[[كلمة, [[عنوان,[[القراء,النص],...]],...], ملاحظة],...]}}؛ الغائب = لا خلاف */
+const QD={};async function qiraatOf(s){s=+s;if(!QD[s]){try{QD[s]=await getJSON('data/q/'+pad(s)+'.json')}catch(e){return null}}return QD[s]}
+async function wordQiraat(s,a,i){const [W,Q]=await Promise.all([wordsOf(s),qiraatOf(s)]),w=(W[a]||[])[i-1];
+  if(!w||!w[0])return '<span class="muted small">لا تتوفر قراءات لهذه الكلمة.</span>';
+  if(!Q)return '<span class="muted small">تعذّر تحميل قراءات الكلمة؛ تحقق من الاتصال ثم أعد المحاولة.</span>';
+  const q=Q[a]||{},en=q[i];let h=`<div class="wh"><b class="qq">${esc(w[0])}</b></div>`;
+  if(!en)return h+`<p class="wl">لا خلاف بين القراء في هذا الموضع.</p>`;
+  // تُذكر كلمة الإعراب إن تعددت أو شاركت جارتها نفس القراءات («لَّوْ مَا»)
+  const key=JSON.stringify(en),lab=en.length>1||[q[i-1],q[i+1]].some(x=>x&&JSON.stringify(x)===key);
+  return h+en.map(([wd,secs,note])=>(lab?`<p class="wl"><b>${esc(wd)}</b></p>`:'')+secs.map(([ti,its])=>(ti?`<div class="small muted">${esc(ti)}</div>`:'')+its.map(([r,x])=>`<p class="wl">${r?`<b>${esc(r)}</b>: `:''}${esc(x)}</p>`).join('')).join('')+(note?`<p class="small muted wl">${esc(note)}</p>`:'')).join('')}
 const WT=[['meaning','المعنى'],['irab','الإعراب'],['tasrif','التصريف'],['qiraat','القراءات']];
 /* مقاطع الإعراب والتصريف لكلمة (نصوص HTML) — تُستعمل في البطاقة وفي لوحة الآية وفي نافذة «المزيد» */
 function irabParts(ws,i){const w=ws&&ws[i-1];if(!w||!Array.isArray(w[1])||!w[1].length)return null;const key=JSON.stringify(w[1]),lab=w[1].length>1||[ws[i-2],ws[i]].some(x=>x&&JSON.stringify(x[1])===key);return w[1].map(([wd,tx])=>`<p class="wl">${lab?`<b>${esc(wd)}</b>: `:''}${esc(tx)}</p>`).join('')}
@@ -1791,7 +1801,8 @@ async function qiraatHTML(s,a,max){const d=await surah(s);const x=seg(d.src.qira
   return (x?`<h4 class="wqh">الموسوعة القرآنية</h4><div class="txt">${fmt(cut(x.t))}</div>`:'')+(y?`<h4 class="wqh">النشر في القراءات العشر — ابن الجزري</h4><div class="txt">${fmt(cut(y.t))}</div>`:'')}
 const wtype=()=>'meaning';
 async function wordBody(s,a,i,t){
-  if(t==='qiraat')return '<div class="small muted" style="text-align:center">قراءات الآية كاملة (لا تُفصَّل لكل كلمة)</div>'+await qiraatHTML(s,a,500);
+  if(t==='qiraat'){const [wq,ay]=await Promise.all([wordQiraat(s,a,i),qiraatHTML(s,a,500)]);
+    return wq+`<div class="small muted wf">قراءات الكلمة: مركز تفسير للدراسات القرآنية</div><div class="small muted" style="text-align:center;margin-top:10px">قراءات الآية كاملة</div>`+ay}
   if(t==='meaning'){const x=await wordMeaning(s,a,i);return x?`<b class="qq" style="color:var(--green)">${esc(x.w)}</b>: ${esc(x.m)}`:'<span class="muted small">لا يوجد معنى مسجَّل لهذه الكلمة.</span>'}
   const ws=(await wordsOf(s))[a];const w=ws&&ws[i-1];
   const none=`<span class="muted small">لا يتوفر ${t==='irab'?'إعراب':'تصريف'} لهذه الكلمة.</span>`;

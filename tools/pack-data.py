@@ -8,7 +8,8 @@ import glob, gzip, json, os, re, sys
 for _s in (sys.stdout, sys.stderr):
     try: _s.reconfigure(encoding='utf-8')
     except Exception: pass
-srcs = sorted(glob.glob('data/s[0-9][0-9][0-9].json')) + ['data/sidx.json'] + sorted(glob.glob('data/w/[0-9][0-9][0-9].json'))
+srcs = sorted(glob.glob('data/s[0-9][0-9][0-9].json')) + ['data/sidx.json'] + sorted(glob.glob('data/w/[0-9][0-9][0-9].json')) + sorted(glob.glob('data/q/[0-9][0-9][0-9].json'))
+srcs = [f.replace('\\', '/') for f in srcs]   # ويندوز: glob يعيد \ والمفاتيح تُقارن بـ /
 sizes = {}
 for f in srcs:
     raw = open(f, 'rb').read()
@@ -20,8 +21,8 @@ for f in srcs:
         open(g, 'wb').write(z)
     sizes[f] = len(z)
 # بيانات الكلمات: الأصل data/w/NNN.json غير مرفوع إلى المستودع (.gitignore)، فإن غاب نأخذ حجم .gz الموجود حتى لا تسقط من files.json
-for g in sorted(glob.glob('data/w/[0-9][0-9][0-9].json.gz')):
-    sizes.setdefault(g[:-3], os.path.getsize(g))
+for g in sorted(glob.glob('data/w/[0-9][0-9][0-9].json.gz')) + sorted(glob.glob('data/q/[0-9][0-9][0-9].json.gz')):
+    sizes.setdefault(g[:-3].replace('\\', '/'), os.path.getsize(g))
 # files.json: قائمة ما يُحمَّل للاستخدام دون إنترنت — نستبدل أحجام ملفات السور بالمضغوطة
 fj = json.load(open('files.json', encoding='utf-8'))
 new = []
@@ -31,6 +32,8 @@ for u, sz in fj['data']:
     else: new.append([u, sz])
 # إعراب الكلمات وتصريفها: data/w/NNN.json.gz (الأصل غير المضغوط لا يُرفع إلى المستودع)
 new = [x for x in new if not x[0].startswith('data/w/')] + [[f + '.gz', sizes[f]] for f in sorted(sizes) if f.startswith('data/w/')]
+# قراءات الكلمات: data/q/NNN.json.gz
+new = [x for x in new if not x[0].startswith('data/q/')] + [[f + '.gz', sizes[f]] for f in sorted(sizes) if f.startswith('data/q/')]
 fj['data'] = new
 json.dump(fj, open('files.json', 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
 print('تم:', len(sizes), 'ملف،', round(sum(sizes.values())/1e6, 1), 'م.ب مضغوطة')
