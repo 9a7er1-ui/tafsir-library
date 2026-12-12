@@ -334,6 +334,7 @@ body.tilawa header.top{display:none}body.tilawa main{padding:0;max-width:none}bo
 #v-tilawa.has-rail #lrail{display:flex;position:absolute;left:6px;top:50%;transform:translateY(-50%);z-index:6;flex-direction:column;gap:6px;background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:6px;box-shadow:0 4px 14px rgba(0,0,0,.18)}
 #lrail button{width:44px;height:44px;border:0;background:none;border-radius:10px;color:var(--ink);cursor:pointer;display:grid;place-items:center}#lrail button.on{background:var(--green2);color:var(--green)}#lrail .ic{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 #v-tilawa.lay-panel #sidep,#v-tilawa.lay-taf #sidep{display:flex;flex-direction:column;position:absolute;top:0;bottom:0;z-index:3;background:var(--spbg,#eeeae0);padding:0 12px 0;min-width:0}
+html.lap #v-tilawa.has-rail #lrail{opacity:0;transition:opacity .25s}html.lap #v-tilawa.has-rail #lrail:hover,html.lap #v-tilawa.has-rail #lrail:focus-within{opacity:.78}
 #v-tilawa.lay-one .rstage{left:56px}#v-tilawa.lay-one .mpage.fit.scroll{padding:14px 0 160px}#v-tilawa.lay-panel.side-r #sidep{left:58px;right:50%}#v-tilawa.lay-panel.side-r .rstage{left:50%;right:0}
 #v-tilawa.lay-panel.side-l #sidep{left:50%;right:0}#v-tilawa.lay-panel.side-l .rstage{left:0;right:50%}
 #v-tilawa.lay-taf #sidep{left:58px;right:0;z-index:5}
