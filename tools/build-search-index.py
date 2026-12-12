@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # يبني فهرس البحث في التفاسير: data/sidx.json (شغّله من جذر المستودع بعد أي تغيير في data/sNNN.json)
 import json, glob, re, os, sys
-S = ['kathir','tabari','baghawi','qurtubi','saadi','mukhtasar','uthaymeen','adwa']
+S = ['kathir','tabari','baghawi','qurtubi','saadi','mukhtasar','uthaymeen','adwa','nazm']
 DIAC = re.compile('[ؐ-ًؚ-ٰٟۖ-ۭـ]')
 def norm(t):
     t = t.replace('ٱ','ا'); t = DIAC.sub('', t)
