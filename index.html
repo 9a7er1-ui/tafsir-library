@@ -328,8 +328,7 @@ body.tilawa header.top{display:none}body.tilawa main{padding:0;max-width:none}bo
 .sintro .si-source a{color:var(--green);text-decoration:underline}
 .rbubble,.ract{position:absolute;inset-inline:0;margin:auto;width:min(94vw,560px);z-index:6;display:none}
 .wcard{text-align:start;font-size:.95em;line-height:1.8;position:relative;min-width:min(78vw,300px)}.wmenu{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;width:100%}.wmenu button{font:14px "TLKufi","Noto Kufi Arabic",sans-serif;background:none;border:1px solid var(--line);padding:5px 0;border-radius:999px;color:var(--ink);cursor:pointer;text-align:center;font-size:13px}.wmenu button.on{background:var(--green2);color:var(--green);font-weight:700;border-color:var(--green)}.wcard .wbody{margin-top:8px}.wcard .wh{text-align:center;font-size:1.25em;color:var(--green);margin-bottom:2px}.wcard .wl{margin:.25em 0}.wcard .wf{margin-top:8px;font-size:.72em;line-height:1.7;text-align:center}
-.wmorebtn{display:block;margin:8px auto 0;background:none;border:0;color:var(--green);font:13px "TLKufi","Noto Kufi Arabic",sans-serif;cursor:pointer;padding:4px 10px}
-.molv,.motabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}.mohead{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:6px 0 10px}.moword{font-size:2.1em;color:var(--green);text-align:center;flex:1;line-height:1.7}.moarr{font-size:28px;line-height:1;background:none;border:1px solid var(--line);border-radius:999px;width:44px;height:44px;color:var(--ink);cursor:pointer}.mobody{line-height:1.9}#sheet.mo{align-items:flex-start;padding:5vh 8px 0}#sheet.mo #sheetbox{width:min(100%,560px);max-height:calc(95vh - 12px);overflow-y:auto;border-radius:18px}.mopg{display:block;width:100%;margin:6px 0;text-align:start}.wqh{color:var(--gold);margin:10px 0 4px}
+.wqh{color:var(--gold);margin:10px 0 4px}
 .awords .wrow{display:flex;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}.awords .wrw{flex:0 0 22%;text-align:center;color:var(--green);font-size:1.15em}.awords .wrb{flex:1}.awords .wl{margin:.15em 0}
 #lrail,#sidep{display:none}
 #v-tilawa.has-rail #lrail{display:flex;position:absolute;left:6px;top:50%;transform:translateY(-50%);z-index:6;flex-direction:column;gap:6px;background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:6px;box-shadow:0 4px 14px rgba(0,0,0,.18)}
@@ -1811,45 +1810,16 @@ async function wordBody(s,a,i,t){
 const wbox=el=>{el.style.top='';el.style.bottom='';el.style.transform='';el.style.maxHeight='';el.style.overflowY=''};
 function wpin(el){const r=el.getBoundingClientRect(),p=el.offsetParent,pr=p?p.getBoundingClientRect():{top:0};const top=r.top-pr.top;el.style.top=top+'px';el.style.bottom='auto';el.style.transform=el.id==='mmeaning'?'translateX(-50%)':'none';el.style.maxHeight=`calc(${p?p.clientHeight:innerHeight}px - ${top}px - 12px)`;el.style.overflowY='auto'}
 async function wordCardHTML(s,a,i,t){t=t||wtype();const body=await wordBody(s,a,i,t);
-  return `<div class="wcard" data-loc="${s}:${a}:${i}" data-t="${t}"><div class="wmenu">${WT.map(([k,l])=>`<button type="button" class="${k===t?'on':''}" data-wt="${k}">${l}</button>`).join('')}</div><div class="wbody">${toAr(body)}</div><button type="button" class="wmorebtn" data-wmore="1">المزيد ◂</button></div>`}
+  return `<div class="wcard" data-loc="${s}:${a}:${i}" data-t="${t}"><div class="wmenu">${WT.map(([k,l])=>`<button type="button" class="${k===t?'on':''}" data-wt="${k}">${l}</button>`).join('')}</div><div class="wbody">${toAr(body)}</div></div>`}
 document.addEventListener('click',async e=>{const c=e.target.closest('.wcard');if(!c)return;e.stopPropagation();
   const [s,a,i]=c.dataset.loc.split(':').map(Number);
   const b=e.target.closest('[data-wt]');if(b){const box=c.closest('.rbubble,.meaning');if(box)wpin(box);const h=await wordCardHTML(s,a,i,b.dataset.wt);if(c.isConnected){const d=document.createElement('div');d.innerHTML=h;c.replaceWith(d.firstElementChild)}return}
-  if(e.target.closest('[data-wmore]')){$('#rbubble').classList.remove('on');$('#mmeaning').classList.remove('on');openMore(s,a,i,'word',c.dataset.t==='qiraat'?'qiraat':c.dataset.t);return}
-  if(e.target.closest('[data-wopen]')){$('#rbubble').classList.remove('on');$('#mmeaning').classList.remove('on');st.hl=s+':'+a;openAyahSheet(s+':'+a,'tafsir')}
+  if(e.target.closest('[data-wopen]')){$('#rbubble').classList.remove('on');$('#mmeaning').classList.remove('on');st.hl=s+':'+a;openAyahSheet(s+':'+a,'tafsir');return}
+  // الضغط على المربع نفسه (خارج أزرار المعنى/الإعراب/التصريف/القراءات) يخفيه
+  $('#rbubble').classList.remove('on');$('#mmeaning').classList.remove('on')
 },true);
 
-/* ---------- نافذة «المزيد»: الكلمة / الآية / الصفحة / علوم السورة ---------- */
 const toArH=h=>h.replace(/>([^<]*)</g,(m,t)=>'>'+toAr(t)+'<');
-const MO={s:1,a:1,i:1,lvl:'word',tab:'meaning'};
-const MLV=[['word','الكلمة'],['ayah','الآية'],['sura','علوم السورة']];
-const MTB=[['meaning','المعنى'],['qiraat','القراءات'],['tasrif','التصريف'],['irab','الإعراب']],MTA=[['meaning','المعنى'],['tafsir','التفسير'],['qiraat','القراءات'],['tasrif','التصريف'],['irab','الإعراب']];
-async function openMore(s,a,i,lvl,tab){Object.assign(MO,{s:+s,a:+a,i:+i||1,lvl:lvl||MO.lvl,tab:tab||MO.tab});await renderMore();$('#sheetbox').dataset.more='1';$('#sheet').classList.add('mo','on')}
-async function moreBody(){const {s,a,i,lvl,tab}=MO;
-  if(lvl==='word'){const ws=(await wordsOf(s))[a]||[];const w=ws[i-1];
-    const head=`<div class="mohead"><button type="button" class="moarr" data-mo-w="-1" aria-label="الكلمة السابقة">›</button><div class="moword qq">${esc(w?w[0]:'')}</div><button type="button" class="moarr" data-mo-w="1" aria-label="الكلمة التالية">‹</button></div>`;
-    return head+await wordBody(s,a,i,tab)}
-  if(lvl==='ayah'){const d=await surah(s);const ws=(await wordsOf(s))[a]||[];let b='';
-    if(tab==='meaning'){if(!d.siraj)d.siraj=await sirajOf(s);const xs=d.siraj.filter(x=>x.a===a);b=xs.length?xs.map(x=>`<p class="wl"><b class="qq">${esc(x.w)}</b>: ${esc(x.m)}</p>`).join(''):'<span class="muted small">لا توجد معاني مسجَّلة لكلمات هذه الآية.</span>'}
-    else if(tab==='tafsir'){const x=seg(d.src.mukhtasar,a);b=`<h4 class="wqh">التفسير المختصر</h4>`+(x?`<div class="txt">${fmt(x.t)}</div>`:'<span class="muted small">لا يوجد في «المختصر» شيء لهذه الآية.</span>')}
-    else if(tab==='qiraat')b=await qiraatHTML(s,a,0);else b=ayahWords(ws,tab);
-    const head=`<div class="mohead"><button type="button" class="moarr" data-mo-a="-1" aria-label="الآية السابقة">›</button><div class="moword" style="font-size:1.1em">${esc(sname(s))} — الآية ${a}</div><button type="button" class="moarr" data-mo-a="1" aria-label="الآية التالية">‹</button></div>`;
-    return head+b}
-  if(lvl==='sura'){const info=await introOf(s);const parts=info?SICATS.filter(([k])=>info[k]).map(([k,l])=>`<h4 class="wqh">${l}</h4><div class="txt">${formatIntroSection(info[k],k)}</div>`).join(''):'';
-    return `<div class="mohead"><div class="moword" style="font-size:1.1em">${esc(sname(s))}</div></div>`+(parts||'<div class="empty">لا توجد علوم مسجَّلة لهذه السورة.</div>')}
-  return ''}
-async function renderMore(){const {lvl}=MO;if(lvl==='word'&&MO.tab==='tafsir')MO.tab='meaning';const body=await moreBody();
-  const tab2=MO.tab;const tabs=lvl==='word'||lvl==='ayah'?`<div class="motabs">${(lvl==='ayah'?MTA:MTB).map(([k,l])=>`<button type="button" class="chip${k===tab2?' on':''}" data-mo-t="${k}">${l}</button>`).join('')}</div>`:'';
-  $('#sheetbox').innerHTML=toArH(`<div class="molv">${MLV.map(([k,l])=>`<button type="button" class="chip${k===lvl?' on':''}" data-mo-l="${k}">${l}</button>`).join('')}</div>${tabs}<div class="mobody">${body}</div><div class="row" style="display:flex;justify-content:flex-end;margin-top:10px"><button type="button" class="btn" data-mo-x="1">إغلاق</button></div>`)}
-$('#sheetbox').addEventListener('click',async e=>{const sb=$('#sheetbox');if(sb.dataset.more!=='1')return;
-  const l=e.target.closest('[data-mo-l]'),t=e.target.closest('[data-mo-t]'),w=e.target.closest('[data-mo-w]'),ay=e.target.closest('[data-mo-a]'),g=e.target.closest('[data-mo-go]');
-  if(e.target.closest('[data-mo-x]')){sb.dataset.more='';return closeSheet()}
-  if(l){MO.lvl=l.dataset.moL;return renderMore()}
-  if(t){MO.tab=t.dataset.moT;return renderMore()}
-  if(w){const ws=(await wordsOf(MO.s))[MO.a]||[];const n=MO.i+ +w.dataset.moW;if(n>=1&&n<=ws.length){MO.i=n;renderMore()}return}
-  if(ay){const d=await surah(MO.s);const n=MO.a+ +ay.dataset.moA;const tot=typeof d.ayahs==='number'?d.ayahs:(d.ayahs||[]).length||d.n||0;if(n>=1&&n<=tot){MO.a=n;MO.i=1;renderMore()}return}
-  if(g){sb.dataset.more='';closeSheet();const k=g.dataset.moGo;setPage(Q.page[k],{hl:k});return}
-});
 
 /* ---------- الآيباد الأفقي: شريط جانبي وتخطيطات (صفحتان / صفحة + تفسير / تفسير فقط / صفحة بعرض الشاشة) + تحريك الآيات ---------- */
 const SP={tok:0,auto:null};
