@@ -327,7 +327,7 @@ body.tilawa header.top{display:none}body.tilawa main{padding:0;max-width:none}bo
 .sintro .si-source{margin-top:8px;text-align:left;font:13px/1.8 "TLKufi",sans-serif}
 .sintro .si-source a{color:var(--green);text-decoration:underline}
 .rbubble,.ract{position:absolute;inset-inline:0;margin:auto;width:min(94vw,560px);z-index:6;display:none}
-.wcard{text-align:start;font-size:.95em;line-height:1.8;position:relative;min-width:min(78vw,300px)}.wsel{font:700 14px "TLKufi","Noto Kufi Arabic",sans-serif;border:1px solid var(--line);background:var(--green2);color:var(--green);border-radius:999px;padding:3px 14px;cursor:pointer}.wmenu{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.wmenu[hidden]{display:none}.wmenu button{font:14px "TLKufi","Noto Kufi Arabic",sans-serif;background:none;border:1px solid var(--line);padding:3px 12px;border-radius:999px;color:var(--ink);cursor:pointer}.wmenu button.on{background:var(--green2);color:var(--green);font-weight:700;border-color:var(--green)}.wcard .wbody{margin-top:8px}.wcard .wh{text-align:center;font-size:1.25em;color:var(--green);margin-bottom:2px}.wcard .wl{margin:.25em 0}.wcard .wf{margin-top:8px;font-size:.72em;line-height:1.7}
+.wcard{text-align:start;font-size:.95em;line-height:1.8;position:relative;min-width:min(78vw,300px)}.wmenu{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;width:100%}.wmenu button{font:14px "TLKufi","Noto Kufi Arabic",sans-serif;background:none;border:1px solid var(--line);padding:5px 0;border-radius:999px;color:var(--ink);cursor:pointer;text-align:center}.wmenu button.on{background:var(--green2);color:var(--green);font-weight:700;border-color:var(--green)}.wcard .wbody{margin-top:8px}.wcard .wh{text-align:center;font-size:1.25em;color:var(--green);margin-bottom:2px}.wcard .wl{margin:.25em 0}.wcard .wf{margin-top:8px;font-size:.72em;line-height:1.7;text-align:center}
 .rbubble,.meaning{background:var(--paper);border:2px solid var(--gold);border-radius:16px;padding:16px 18px;font:20px/1.9 var(--tf);color:var(--ink);text-align:center;box-shadow:0 10px 34px rgba(0,0,0,.35)}
 .rbubble{top:50%;bottom:auto;transform:translateY(-50%)}
 .rbubble.on{display:block}
@@ -1762,7 +1762,7 @@ const WD={};async function wordsOf(s){s=+s;if(!WD[s]){try{WD[s]=await getJSON('d
 const WT=[['meaning','المعنى'],['irab','الإعراب'],['tasrif','التصريف']];
 const wtype=()=>'meaning';
 async function wordBody(s,a,i,t){
-  if(t==='meaning'){const x=await wordMeaning(s,a,i);return x?`<b class="qq" style="color:var(--green)">${esc(x.w)}</b>: ${esc(x.m)} <span class="small muted">— معاني المفردات</span>`:'<span class="muted small">لا يوجد معنى مسجَّل لهذه الكلمة.</span>'}
+  if(t==='meaning'){const x=await wordMeaning(s,a,i);return x?`<b class="qq" style="color:var(--green)">${esc(x.w)}</b>: ${esc(x.m)}`:'<span class="muted small">لا يوجد معنى مسجَّل لهذه الكلمة.</span>'}
   if(t==='irab')return '';
   const ws=(await wordsOf(s))[a];const w=ws&&ws[i-1];
   const none=`<span class="muted small">لا يتوفر تصريف لهذه الكلمة.</span>`;
@@ -1770,12 +1770,11 @@ async function wordBody(s,a,i,t){
   if(!w[2])return none;
   let h=`<div class="wh"><b class="qq">${esc(w[0])}</b></div>`;
   h+=w[2].map(([f,d,root,lemma,pat])=>`<p class="wl"><b>${esc(f)}</b>: ${esc(d)}${lemma?` <span class="small muted">— الأصل: ${esc(lemma)}</span>`:''}</p>`).join('');
-  return h+`<div class="small muted wf">التصريف من مدونة القرآن العربي (corpus.quran.com — Quranic Arabic Corpus).</div>`}
-async function wordCardHTML(s,a,i,t){t=t||wtype();const lab=(WT.find(x=>x[0]===t)||WT[0])[1];const body=await wordBody(s,a,i,t);
-  return `<div class="wcard" data-loc="${s}:${a}:${i}" data-t="${t}"><button type="button" class="wsel" data-wsel aria-haspopup="true" aria-expanded="false">${lab} <span aria-hidden="true">▾</span></button><div class="wmenu" hidden>${WT.map(([k,l])=>`<button type="button" class="${k===t?'on':''}" data-wt="${k}">${l}</button>`).join('')}</div><div class="wbody">${toAr(body)}</div></div>`}
+  return h+`<div class="small muted wf">مدونة القرآن</div>`}
+async function wordCardHTML(s,a,i,t){t=t||wtype();const body=await wordBody(s,a,i,t);
+  return `<div class="wcard" data-loc="${s}:${a}:${i}" data-t="${t}"><div class="wmenu">${WT.map(([k,l])=>`<button type="button" class="${k===t?'on':''}" data-wt="${k}">${l}</button>`).join('')}</div><div class="wbody">${toAr(body)}</div></div>`}
 document.addEventListener('click',async e=>{const c=e.target.closest('.wcard');if(!c)return;e.stopPropagation();
   const [s,a,i]=c.dataset.loc.split(':').map(Number);
-  if(e.target.closest('[data-wsel]')){const m=c.querySelector('.wmenu');m.hidden=!m.hidden;c.querySelector('[data-wsel]').setAttribute('aria-expanded',String(!m.hidden));return}
   const b=e.target.closest('[data-wt]');if(b){const h=await wordCardHTML(s,a,i,b.dataset.wt);if(c.isConnected){const d=document.createElement('div');d.innerHTML=h;c.replaceWith(d.firstElementChild)}return}
   if(e.target.closest('[data-wopen]')){$('#rbubble').classList.remove('on');$('#mmeaning').classList.remove('on');st.hl=s+':'+a;openAyahSheet(s+':'+a,'tafsir')}
 },true);
