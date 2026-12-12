@@ -1776,11 +1776,14 @@ async function wordBody(s,a,i,t){
   let h=`<div class="wh"><b class="qq">${esc(w[0])}</b></div>`;
   h+=w[2].map(([f,d,root,lemma,pat])=>`<p class="wl"><b>${esc(f)}</b>: ${esc(d)}${lemma?` <span class="small muted">— الأصل: ${esc(lemma)}</span>`:''}</p>`).join('');
   return h+`<div class="small muted wf">مدونة القرآن</div>`}
+/* المربع يبقى في مكانه عند التنقل بين المعنى والإعراب والتصريف: يثبت الحافة العليا والزيادة تنزل إلى أسفل */
+const wbox=el=>{el.style.top='';el.style.bottom='';el.style.transform='';el.style.maxHeight='';el.style.overflowY=''};
+function wpin(el){const r=el.getBoundingClientRect(),p=el.offsetParent,pr=p?p.getBoundingClientRect():{top:0};const top=r.top-pr.top;el.style.top=top+'px';el.style.bottom='auto';el.style.transform=el.id==='mmeaning'?'translateX(-50%)':'none';el.style.maxHeight=`calc(${p?p.clientHeight:innerHeight}px - ${top}px - 12px)`;el.style.overflowY='auto'}
 async function wordCardHTML(s,a,i,t){t=t||wtype();const body=await wordBody(s,a,i,t);
   return `<div class="wcard" data-loc="${s}:${a}:${i}" data-t="${t}"><div class="wmenu">${WT.map(([k,l])=>`<button type="button" class="${k===t?'on':''}" data-wt="${k}">${l}</button>`).join('')}</div><div class="wbody">${toAr(body)}</div></div>`}
 document.addEventListener('click',async e=>{const c=e.target.closest('.wcard');if(!c)return;e.stopPropagation();
   const [s,a,i]=c.dataset.loc.split(':').map(Number);
-  const b=e.target.closest('[data-wt]');if(b){const h=await wordCardHTML(s,a,i,b.dataset.wt);if(c.isConnected){const d=document.createElement('div');d.innerHTML=h;c.replaceWith(d.firstElementChild)}return}
+  const b=e.target.closest('[data-wt]');if(b){const box=c.closest('.rbubble,.meaning');if(box)wpin(box);const h=await wordCardHTML(s,a,i,b.dataset.wt);if(c.isConnected){const d=document.createElement('div');d.innerHTML=h;c.replaceWith(d.firstElementChild)}return}
   if(e.target.closest('[data-wopen]')){$('#rbubble').classList.remove('on');$('#mmeaning').classList.remove('on');st.hl=s+':'+a;openAyahSheet(s+':'+a,'tafsir')}
 },true);
 /* history (back button) */
@@ -1846,7 +1849,7 @@ rstage.addEventListener('contextmenu',e=>e.preventDefault());
 document.addEventListener('keydown',e=>{if(document.body.classList.contains('tafopen')||$('#dlg').classList.contains('on')||$('#benefitsOverlay')||!$('#v-tilawa').classList.contains('on')||/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName))return;if(e.key==='ArrowLeft')turn(1);if(e.key==='ArrowRight')turn(-1);if(isVert()){if(e.key==='ArrowDown')turn(1);if(e.key==='ArrowUp')turn(-1)}});
 function showBars(on){const v=$('#v-tilawa');v.classList.toggle('rbars-off',!on);clearTimeout(T.timer);if(on&&T.mode!=='tafsir')T.timer=setTimeout(()=>{if(!$('#sheet').classList.contains('on'))v.classList.add('rbars-off')},5000)}
 let bubT=null;$('#rbubble').addEventListener('click',()=>$('#rbubble').classList.remove('on'));
-function bubble(html,ms){const b=$('#rbubble');b.innerHTML=html;b.classList.add('on');clearTimeout(bubT);bubT=setTimeout(()=>b.classList.remove('on'),ms||7000)}
+function bubble(html,ms){const b=$('#rbubble');wbox(b);b.innerHTML=html;b.classList.add('on');clearTimeout(bubT);bubT=setTimeout(()=>b.classList.remove('on'),ms||7000)}
 let meaningRequest=0;
 rstage.addEventListener('click',async e=>{
   if(swiped||lpFired)return;if(e.target.closest('[data-hd]'))return;
@@ -2043,7 +2046,7 @@ $('#mpage').addEventListener('click',async e=>{if(mLP){mLP=false;return}const w=
   if(st.hl&&!(w&&w.dataset.loc.startsWith(st.hl+':'))){hlAyah(null,$('#mpage'));st.hl=null;mm.classList.remove('on');return}
   if(!w){mm.classList.remove('on');return}
   const[s,a,i]=w.dataset.loc.split(':').map(Number);
-  const h=await wordCardHTML(s,a,i);const m=$('#mmeaning');m.innerHTML=h;m.classList.add('on')});
+  const h=await wordCardHTML(s,a,i);const m=$('#mmeaning');wbox(m);m.innerHTML=h;m.classList.add('on')});
 let mx=0,my=0;$('#mpage').addEventListener('pointerdown',e=>{mx=e.clientX;my=e.clientY});
 $('#mpage').addEventListener('pointerup',e=>{const dx=e.clientX-mx,dy=e.clientY-my;if(Math.abs(dx)>70&&Math.abs(dx)>Math.abs(dy)*1.6)pageStep(dx>0?1:-1)});
 
