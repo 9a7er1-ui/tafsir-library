@@ -1796,13 +1796,13 @@ function tasrifParts(w){if(!w||!w[2])return null;return w[2].map(([f,d,root,lemm
 function ayahWords(ws,t){if(!ws||!ws.length)return `<div class="empty">لا تتوفر بيانات الكلمات لهذه الآية.</div>`;
   const rows=ws.map((w,n)=>{const b=t==='irab'?irabParts(ws,n+1):tasrifParts(w);return `<div class="wrow"><div class="wrw"><b class="qq">${esc(w[0])}</b></div><div class="wrb">${b||'<span class="muted small">—</span>'}</div></div>`}).join('');
   return `<div class="awords">${rows}</div><p class="small muted">${t==='irab'?'الإعراب: مركز تفسير للدراسات القرآنية (CC BY 4.0)':'التصريف: مدونة القرآن العربي (corpus.quran.com)'}</p>`}
-async function qiraatHTML(s,a,max){const d=await surah(s);const x=seg(d.src.qiraat,a),y=seg(d.src.nashr,a);if(!x&&!y)return '<span class="muted small">لا توجد قراءات مسجَّلة لهذه الآية.</span>';
+async function qiraatHTML(s,a,max,quiet){const d=await surah(s);const x=seg(d.src.qiraat,a),y=seg(d.src.nashr,a);if(!x&&!y)return quiet?'':'<span class="muted small">لا توجد قراءات مسجَّلة لهذه الآية.</span>';
   const cut=t=>max&&t.length>max?t.slice(0,max).replace(/\s\S*$/,'')+' …':t;
   return (x?`<h4 class="wqh">الموسوعة القرآنية</h4><div class="txt">${fmt(cut(x.t))}</div>`:'')+(y?`<h4 class="wqh">النشر في القراءات العشر — ابن الجزري</h4><div class="txt">${fmt(cut(y.t))}</div>`:'')}
 const wtype=()=>'meaning';
 async function wordBody(s,a,i,t){
-  if(t==='qiraat'){const [wq,ay]=await Promise.all([wordQiraat(s,a,i),qiraatHTML(s,a,500)]);
-    return wq+`<div class="small muted wf">قراءات الكلمة: مركز تفسير للدراسات القرآنية</div><div class="small muted" style="text-align:center;margin-top:10px">قراءات الآية كاملة</div>`+ay}
+  if(t==='qiraat'){const [wq,ay]=await Promise.all([wordQiraat(s,a,i),qiraatHTML(s,a,500,true)]);
+    return wq+`<div class="small muted wf">مركز تفسير للدراسات القرآنية</div>`+ay}
   if(t==='meaning'){const x=await wordMeaning(s,a,i);return x?`<b class="qq" style="color:var(--green)">${esc(x.w)}</b>: ${esc(x.m)}`:'<span class="muted small">لا يوجد معنى مسجَّل لهذه الكلمة.</span>'}
   const ws=(await wordsOf(s))[a];const w=ws&&ws[i-1];
   const none=`<span class="muted small">لا يتوفر ${t==='irab'?'إعراب':'تصريف'} لهذه الكلمة.</span>`;
