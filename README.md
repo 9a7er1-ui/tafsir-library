@@ -75,6 +75,6 @@ node tests/benefits.test.cjs
 ## بطاقة الكلمة (المعنى / الإعراب / التصريف)
 - عند الضغط على كلمة في «تلاوة» تظهر بطاقة فيها قائمة «النوع ▾» للتبديل بين: المعنى، الإعراب (لكل كلمة)، التصريف.
 - البيانات في `data/w/NNN.json.gz` وتُولَّد بـ: `python3 tools/import-words.py syntax.json.gz morphology.json.gz` ثم `python3 tools/pack-data.py`.
-- الإعراب الآلي من Quranic Treebank (رخصة MIT — NoorBayan / Dukes)، عبر الموسوعة القرآنية (quranpedia.net).
+- إعراب الكلمات: أُزيل الإعراب الآلي (Quranic Treebank)؛ سيُبنى من كتب الإعراب فقط.
 - التصريف من Quranic Arabic Corpus (corpus.quran.com — رخصة GNU GPL، ويلزم ذكر المصدر).
 - نحو ٣٠ آية (الإعراب) و٣٥ آية (التصريف) لا تتطابق كلماتها مع المصحف فلا تظهر لها بيانات.

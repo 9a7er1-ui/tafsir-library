@@ -1757,7 +1757,7 @@ function hlAyah(k,root=document){
 }
 /* word meaning (from al-Siraj) */
 async function wordMeaning(s,a,i){const list=await sirajOf(s);return list.find(z=>z.a===a&&z.pos&&z.pos[0]<=i&&i<=z.pos[1])}
-/* بطاقة الكلمة: المعنى / الإعراب / التصريف — إعراب الكلمات من Quranic Treebank (MIT) وتصريفها من Quranic Arabic Corpus (GPL، corpus.quran.com) */
+/* بطاقة الكلمة: المعنى / الإعراب / التصريف — إعراب الكلمات: قيد الإعداد من كتب الإعراب (لا إعراب آلي)، وتصريفها من Quranic Arabic Corpus (GPL، corpus.quran.com) */
 const WD={};async function wordsOf(s){s=+s;if(!WD[s]){try{WD[s]=await getJSON('data/w/'+pad(s)+'.json')}catch(e){WD[s]={}}}return WD[s]}
 const WT=[['meaning','المعنى'],['irab','الإعراب'],['tasrif','التصريف']];
 const wtype=()=>{const t=store.get('tl.wt','meaning');return WT.some(x=>x[0]===t)?t:'meaning'};
@@ -1766,11 +1766,7 @@ async function wordBody(s,a,i,t){
   const ws=(await wordsOf(s))[a];const w=ws&&ws[i-1];
   const none=`<span class="muted small">لا يتوفر ${t==='irab'?'إعراب':'تصريف'} لهذه الكلمة.</span>`;
   if(!w)return none;
-  if(t==='irab'){if(!w[1])return none;
-    const wt=n=>ws[n-1]?ws[n-1][0]:'';
-    let h=`<div class="wh"><b class="qq">${esc(w[0])}</b></div>`;
-    h+=w[1].map(([tx,pos,rel,hw,cl,cf,ct])=>`<p class="wl"><b>${esc(tx)}</b>: ${esc(pos)}${rel?' — '+esc(rel):''}${hw&&hw!==i?` <span class="muted">(مرتبط بـ«${esc(wt(hw))}»)</span>`:''}${cl?`<br><span class="small muted">تركيب: ${esc(cl)} «${esc(ws.slice(cf-1,ct).map(x=>x[0]).join(' '))}»</span>`:''}</p>`).join('');
-    return h+`<div class="small muted wf">إعراب آلي من المدونة النحوية (Quranic Treebank) وقد يخالف كتب الإعراب؛ للتحقق افتح قسم «الإعراب» تحت الآية. <button type="button" class="linkbtn" data-wopen>فتح الآية</button></div>`}
+  if(t==='irab')return `<span class="muted small">إعراب الكلمات قيد الإعداد من كتب الإعراب. للاطلاع على إعراب الآية افتح قسم «الإعراب» تحت الآية.</span> <button type="button" class="linkbtn" data-wopen>فتح الآية</button>`;
   if(!w[2])return none;
   let h=`<div class="wh"><b class="qq">${esc(w[0])}</b></div>`;
   h+=w[2].map(([f,d,root,lemma,pat])=>`<p class="wl"><b>${esc(f)}</b>: ${esc(d)}${lemma?` <span class="small muted">— الأصل: ${esc(lemma)}</span>`:''}</p>`).join('');
