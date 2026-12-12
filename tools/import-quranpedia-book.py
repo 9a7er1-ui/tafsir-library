@@ -22,19 +22,20 @@ def clean(t):
     t = re.sub(r'<br\s*/?>', '\n\n', t)
     t = re.sub(r'</tr>', '\n\n', t)
     t = re.sub(r'</td>\s*<td>', '  ', t)        # بين شطري البيت
-    t = re.sub(r'</?h3>|<table[^>]*>|</table>', '\n\n', t)
+    t = re.sub(r'</?h3>|</p>|<table[^>]*>|</table>', '\n\n', t)
     t = re.sub(r'<[^>]+>', '', t)                           # الباقي: span وstrong وtr وtd
     t = html.unescape(t)
     t = re.sub(r'[ \t]+\n', '\n', t)
     t = re.sub(r'\n{3,}', '\n\n', t)
     return t.strip()
 
-def build(book):
+def build(book, skip=()):
     per = collections.defaultdict(lambda: collections.OrderedDict())   # سورة -> {(آيات, مفتاح المقطع): [آيات ظهور]}
     order = collections.defaultdict(dict)
     for a in book['ayahs']:
         for it in a['content']:
-            k = (it['ayahs'], it['part'], it['page'], it['text'])
+            if (a['surah'], it['ayahs']) in skip: continue   # مقاطع ملصقة بآية ليست لها (مقدمات الكتاب في 184)
+            k = (it['ayahs'], it['part'], it.get('page'), it['text'])  # بعض الكتب (مثل 184) فيها مقاطع بلا page (مقدمات)
             d = per[a['surah']]
             if k not in d: d[k] = []
             d[k].append(a['ayah'])
@@ -43,7 +44,7 @@ def build(book):
         groups = collections.OrderedDict()   # مجموعة الآيات -> {"ay":[...], "items":[...]}
         for (ayset, part, page, text), ays in d.items():
             g = groups.setdefault(ayset, {'ay': set(), 'items': []})
-            g['ay'].update(ays); g['items'].append((int(part), page, text))
+            g['ay'].update(ays); g['items'].append((int(part), page if page is not None else 0, text))
         segs = []
         for ayset, g in groups.items():
             segs.append({'from': min(g['ay']), 'to': max(g['ay']), 't': ' '.join(clean(x[2]) for x in g['items']), '_pg': [(x[0], x[1]) for x in g['items']]})
@@ -51,9 +52,9 @@ def build(book):
         out[s] = segs
     return out
 
-def main(path, key):
+def main(path, key, skip=()):
     book = json.load(gzip.open(path, 'rt', encoding='utf-8'))
-    segs = build(book)
+    segs = build(book, skip)
     issues = []
     for s in range(1, 115):
         arr = segs.get(s)
@@ -74,5 +75,7 @@ def main(path, key):
     print('مشكلات:', len(issues)); [print(' ', i) for i in issues[:20]]
 
 if __name__ == '__main__':
-    if len(sys.argv) != 3: sys.exit(__doc__)
-    main(sys.argv[1], sys.argv[2])
+    if len(sys.argv) < 3: sys.exit(__doc__)
+    # اختياري: --skip=108:6206 يتجاوز المقاطع التي حقل ayahs فيها هذا تحت هذه السورة
+    skip = {(int(a.split('=')[1].split(':')[0]), a.split(':')[1]) for a in sys.argv[3:] if a.startswith('--skip=')}
+    main(sys.argv[1], sys.argv[2], skip)

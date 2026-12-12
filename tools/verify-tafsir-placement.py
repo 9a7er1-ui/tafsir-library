@@ -7,7 +7,7 @@
 # - المقاطع داخل كل مصدر مرتبة ومتتابعة دون تداخل أو فجوات كبيرة غير مبررة
 import json, glob, re, sys
 
-S = ['kathir','tabari','baghawi','qurtubi','saadi','mukhtasar','uthaymeen','adwa','nazm']
+S = ['kathir','tabari','baghawi','qurtubi','saadi','mukhtasar','uthaymeen','adwa','nazm','tahrir']
 problems = []
 
 files = sorted(glob.glob('data/s[0-9][0-9][0-9].json'))
