@@ -105,8 +105,8 @@ nav.tabs{flex:1;justify-content:center}nav.tabs button{min-width:46px;padding:6p
 .pane{position:relative;background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:4px 14px 14px}
 /* تقابل تفسيرين: تقف الصفحة عند وصول النص إلى أسفل الشريط، ثم يتحرك كل تفسير وحده */
 .panes.two.fit{height:var(--ph);grid-template-rows:minmax(0,1fr);overflow:hidden}
-.panes.two.fit>.pane{min-height:0;overflow:hidden}
-.panes.two.fit.dk>.pane{overflow-y:auto;-webkit-overflow-scrolling:touch}
+.panes.two.fit>.pane{min-height:0;overflow:hidden;scrollbar-gutter:stable}
+.panes.two.fit.dk>.pane{overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
 .phd{display:flex;align-items:center;gap:4px}.phd .chips{flex:1 1 auto;min-width:0}
 .pmax,.stmax{flex:none;width:34px;height:34px;display:inline-grid;place-items:center;border:1px solid var(--line);border-radius:10px;background:var(--paper);color:var(--ink);padding:0;min-height:0;min-width:0;cursor:pointer}
 .pmax svg,.stmax svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
