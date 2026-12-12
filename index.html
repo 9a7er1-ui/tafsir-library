@@ -1223,7 +1223,7 @@ function dockLayout(){const P=$('#panes');if(!P)return;
   if(isW)below=document.documentElement.scrollHeight-(pr.bottom+scrollY);else{const sr=sc.getBoundingClientRect();below=sc.scrollHeight-(pr.bottom-sr.top+sc.scrollTop)}
   const m=parseFloat(P.style.marginBottom)||0;below=Math.max(0,below-m);const gap=Math.min(below,10);
   const h=Math.max(260,Math.round(vh-dock+H-gap));P.style.marginBottom=(gap-below)+'px';P.style.setProperty('--ph',h+'px');P.classList.add('fit');
-  P.classList.toggle('dk',P.getBoundingClientRect().top<=dock-H+3)}
+  const dkOn=P.getBoundingClientRect().top<=dock-H+3;P.classList.toggle('dk',dkOn);if(!dkOn)$$('#panes .pane').forEach(p=>{if(p.scrollTop)p.scrollTop=0})}
 new MutationObserver(()=>updStbar()).observe($('#panes'),{childList:true,subtree:true});window.addEventListener('load',()=>updStbar());
 function switchSrc(d,i=0){const pn=$(`#panes .pane[data-p="${i}"]`);if(!pn||!D)return;const seq=srcSeq();let j=seq.indexOf(st.src[i]);j=j<0?0:(j+d+seq.length)%seq.length;const k=seq[j];st.src[i]=k;save();
   const row=pn.querySelector('.chips');row.innerHTML=chipRow(i);pn.querySelector('.pbody').innerHTML=paneBody(k);upgAll(pn);decorateSources();
