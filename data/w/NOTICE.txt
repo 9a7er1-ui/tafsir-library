@@ -4,3 +4,6 @@ Licensed under the GNU General Public License v3 (see ../../licenses/GPL-3.0.txt
 MODIFIED on 12 December 2026: converted to a compact per-word format and reduced to morphology fields (tools/import-words.py). No warranty.
 
 هذه الملفات فيها بيانات تصريف مأخوذة من مدونة القرآن العربي (Quranic Arabic Corpus)، حقوقها لـ Kais Dukes، برخصة GPL الإصدار ٣، وقد عُدّلت وحُوّلت إلى صيغة التطبيق.
+
+The i'rab (field 2 of each word) comes from "I'rab of the Holy Quran (word level)" by the Center for Quranic Studies - Tafsir (https://tafsir.net), CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Restructured and aligned to this app's Mushaf word order; texts not altered.
+إعراب الكلمات من «إعراب القرآن الكريم (على مستوى الكلمة)» لمركز تفسير للدراسات القرآنية، برخصة CC BY 4.0، وقد نُظّم وربط بكلمات المصحف دون تغيير نصوصه.
