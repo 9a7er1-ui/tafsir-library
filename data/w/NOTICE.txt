@@ -1,0 +1,6 @@
+These files contain morphology data derived from the Quranic Arabic Corpus.
+Copyright (c) Kais Dukes, 2009-2017. Maintained by the quran.com team. https://corpus.quran.com
+Licensed under the GNU General Public License v3 (see ../../licenses/GPL-3.0.txt).
+MODIFIED on 12 December 2026: converted to a compact per-word format and reduced to morphology fields (tools/import-words.py). No warranty.
+
+هذه الملفات فيها بيانات تصريف مأخوذة من مدونة القرآن العربي (Quranic Arabic Corpus)، حقوقها لـ Kais Dukes، برخصة GPL الإصدار ٣، وقد عُدّلت وحُوّلت إلى صيغة التطبيق.

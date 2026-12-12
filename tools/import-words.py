@@ -3,6 +3,7 @@
 (Quranic Arabic Corpus، ترخيص GNU GPL مع وجوب ذكر corpus.quran.com) من ملفات الموسوعة القرآنية.
 الاستعمال (من جذر المستودع):
     python3 tools/import-words.py <syntax.json.gz> <morphology.json.gz>
+تنبيه: قرار صاحب التطبيق ألّا يوجد إعراب آلي؛ فبعد التوليد صفّر حقل الإعراب (w[1]=0) قبل الرفع. ولا يُرفع تصريف إلا مع NOTICE.md.
 يطابق ترقيم الكلمات مع ترقيم المصحف (mushaf/pNNN.json)؛ وما لا يطابق في آية يُترك فلا يظهر له شيء."""
 import sys, os, re, json, gzip, glob, collections
 
