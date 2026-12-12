@@ -1237,10 +1237,10 @@ function dockLayout(){const P=$('#panes');if(!P)return;
   P.addEventListener('wheel',e=>{if(!two()||e.ctrlKey)return;const pn=e.target.closest('.pane');if(!pn)return;const i=+pn.dataset.p,d=e.deltaMode===1?e.deltaY*16:e.deltaY;
     if(d<0&&pn.scrollTop<=1){e.preventDefault();pageBy(d);return}
     if(!act())return;
-    if(PSEL===null){e.preventDefault();all().forEach(p=>{p.scrollTop+=d})}else if(i!==PSEL)e.preventDefault()},{passive:false});
-  P.addEventListener('touchstart',e=>{if(e.touches.length===1)ly=e.touches[0].clientY},{passive:true});
-  P.addEventListener('touchmove',e=>{if(!two()||e.touches.length!==1)return;const pn=e.target.closest('.pane');if(!pn)return;const y=e.touches[0].clientY,d=ly-y;ly=y;if(d<0&&pn.scrollTop<=1){if(e.cancelable)e.preventDefault();pageBy(d);return}if(!act())return;if(PSEL===null){if(e.cancelable)e.preventDefault();all().forEach(p=>{p.scrollTop+=d})}else if(+pn.dataset.p!==PSEL&&e.cancelable)e.preventDefault()},{passive:false});
-  P.addEventListener('click',e=>{if(!act())return;if(e.target.closest('button,input,textarea,select,a,.chips,.ptitle'))return;const pn=e.target.closest('.pane');if(!pn)return;PSEL=+pn.dataset.p;syncSel()});
+    if(PSEL===null){e.preventDefault();all().forEach(p=>{p.scrollTop+=d})}else if(i!==PSEL){e.preventDefault();if(d<0)pn.scrollTop+=d}},{passive:false});
+  let TT=0;P.addEventListener('touchstart',e=>{TT=Date.now();if(e.touches.length===1)ly=e.touches[0].clientY},{passive:true});
+  P.addEventListener('touchmove',e=>{if(!two()||e.touches.length!==1)return;const pn=e.target.closest('.pane');if(!pn)return;const y=e.touches[0].clientY,d=ly-y;ly=y;if(d<0&&pn.scrollTop<=1){if(e.cancelable)e.preventDefault();pageBy(d)}},{passive:false}); // باللمس: كل عمود يتحرك وحده بالتمرير الأصلي، ولا ربط بين العمودين
+  P.addEventListener('click',e=>{if(!act()||Date.now()-TT<1000)return;if(e.target.closest('button,input,textarea,select,a,.chips,.ptitle'))return;const pn=e.target.closest('.pane');if(!pn)return;PSEL=+pn.dataset.p;syncSel()});
 })();
 new MutationObserver(()=>updStbar()).observe($('#panes'),{childList:true,subtree:true});window.addEventListener('load',()=>updStbar());
 function switchSrc(d,i=0){const pn=$(`#panes .pane[data-p="${i}"]`);if(!pn||!D)return;const seq=srcSeq();let j=seq.indexOf(st.src[i]);j=j<0?0:(j+d+seq.length)%seq.length;const k=seq[j];st.src[i]=k;save();
