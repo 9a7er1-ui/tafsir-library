@@ -2389,7 +2389,6 @@ function mushafSettings(){
    ${chk('mfVert',!!U.set.vert,'تصفح رأسي')}
    ${chk('mfAwake',!!U.set.awake,'عدم قفل الشاشة')}
    ${chk('mfHz',U.set.hz!==false,'إظهار رمز الحزب')}
-   ${row('سرعة التقليب',`<div class="seg" id="mfSpeed">${Object.keys(SPEEDN).map(k=>`<button data-v="${k}" class="${(U.set.speed||'normal')===k?'on':''}">${SPEEDN[k]}</button>`).join('')}</div>`)}
    ${row('سرعة تحريك الصفحة',`<div class="seg" id="mfAsp">${Object.keys(ASPN).map(k=>`<button data-v="${k}" class="${(U.set.asp||'medium')===k?'on':''}">${ASPN[k]}</button>`).join('')}</div>`)}
    ${row('تغيير الصفحة تلقائيًا',`<div class="seg" id="mfAuto" style="flex-wrap:wrap">${AUTO.map(([k,l])=>`<button data-v="${k}" class="${(+U.set.auto||0)===k?'on':''}">${l}</button>`).join('')}</div>`)}
   </div>
@@ -2404,7 +2403,6 @@ function mushafSettings(){
   $('#mfVert').onchange=e=>{U.set.vert=e.target.checked;saveU('set');refreshPages()};
   $('#mfAwake').onchange=e=>{U.set.awake=e.target.checked;saveU('set');wake()};
   $('#mfHz').onchange=e=>{U.set.hz=e.target.checked;saveU('set');refreshPages()};
-  segOn('#mfSpeed',v=>{U.set.speed=v;saveU('set')});
   segOn('#mfAsp',v=>{U.set.asp=v;saveU('set')});
   segOn('#mfAuto',v=>{U.set.auto=+v;saveU('set');autoReset()});
 }
