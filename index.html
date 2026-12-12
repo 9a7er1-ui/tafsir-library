@@ -1209,7 +1209,7 @@ let stRaf=0;function updStbar(){cancelAnimationFrame(stRaf);stRaf=requestAnimati
   if(!bar||!ch||!D||!$('#v-read').classList.contains('on')){bar&&bar.classList.remove('on');return}
   const hh=document.body.classList.contains('tilawa')?0:($('header.top')?.offsetHeight||0),out=ch.getBoundingClientRect().bottom<hh+4;
   if(out){bar.style.top=hh+'px';const ps=$$('#panes .pane');bar.innerHTML=ps.map(p=>{const i=+p.dataset.p;return `<span>${esc(LABEL[st.src[i]]||'')}${ps.length===1?` <i>· ${esc(D.name)} ${toAr(st.a)}</i>`:''}${st.cmp&&innerWidth>=900?`<button type="button" class="stmax" data-pmax="${i}" aria-label="${PSOLO===i?'الرجوع إلى تقابل التفسيرين':'تكبير هذا التفسير'}">${PMAXI(PSOLO===i)}</button>`:''}</span>`}).join('')}
-  bar.classList.toggle('on',out);dockLayout()})}
+  const wasOn=bar.classList.contains('on');bar.classList.toggle('on',out);if(wasOn!==out){try{updateChromeColor()}catch(e){}}dockLayout()})}
 window.addEventListener('scroll',updStbar,{passive:true});$('#v-read').addEventListener('scroll',updStbar,{passive:true});window.addEventListener('resize',updStbar);
 $('#stbar').onclick=e=>{if(e.target.closest('[data-pmax]'))return;scroller().scrollTo({top:0,behavior:'smooth'})};
 document.addEventListener('click',e=>{const b=e.target.closest('[data-pmax]');if(!b)return;e.preventDefault();const i=+b.dataset.pmax;PSOLO=PSOLO===i?null:i;renderPanes(true)});
@@ -1663,7 +1663,7 @@ async function restoreFile(f){if(!f)return;try{const d=validateBackup(JSON.parse
   if(ne+ng){ovSave();try{ovSched();ovRerender()}catch(e){}}
   closeDlg();try{renderNB()}catch(e){}bkMark();toast('تم الدمج والاستعادة دون تكرار')}}catch(e){toast('النسخة غير صالحة؛ لم تتغيّر محفوظاتك')}}
 $('#restore').onchange=async e=>{const f=e.target.files[0];e.target.value='';restoreFile(f)};
-function updateChromeColor(){const mode=U?.set?.mode||'auto',dark=mode==='dark'||(mode==='auto'&&matchMedia('(prefers-color-scheme:dark)').matches);let color=mode==='calm'?'#f1ebdb':dark?'#151c18':'#fffdf6';if(document.body.classList.contains('tilawa')){const pb=getComputedStyle(document.body).backgroundColor;if(pb&&pb!=='rgba(0, 0, 0, 0)')color=pb}$$('meta[name="theme-color"]').forEach(m=>{m.removeAttribute('media');m.content=color});document.documentElement.style.backgroundColor=color}
+function updateChromeColor(){const mode=U?.set?.mode||'auto',dark=mode==='dark'||(mode==='auto'&&matchMedia('(prefers-color-scheme:dark)').matches);let color=mode==='calm'?'#f1ebdb':dark?'#151c18':'#fffdf6';if(document.body.classList.contains('tilawa')){const pb=getComputedStyle(document.body).backgroundColor;if(pb&&pb!=='rgba(0, 0, 0, 0)')color=pb}const sbr=document.getElementById('stbar');if(sbr&&sbr.classList.contains('on')){const sc=getComputedStyle(sbr).backgroundColor;if(sc&&sc!=='rgba(0, 0, 0, 0)')color=sc}$$('meta[name="theme-color"]').forEach(m=>{m.removeAttribute('media');m.content=color});document.documentElement.style.backgroundColor=color}
 matchMedia('(prefers-color-scheme:dark)').addEventListener('change',()=>updateChromeColor());
 document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;if($('#dlg').classList.contains('on'))return closeDlg();if($('#benefitsMenu'))return $('#benefitsMenu').remove();if($('#benefitsOverlay'))closeBenefits();hideSelection()});
 
