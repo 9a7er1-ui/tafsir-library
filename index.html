@@ -333,15 +333,15 @@ body.tilawa header.top{display:none}body.tilawa main{padding:0;max-width:none}bo
 #lrail,#sidep{display:none}
 #v-tilawa.has-rail #lrail{display:flex;position:absolute;left:6px;top:50%;transform:translateY(-50%);z-index:6;flex-direction:column;gap:6px;background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:6px;box-shadow:0 4px 14px rgba(0,0,0,.18)}
 #lrail button{width:44px;height:44px;border:0;background:none;border-radius:10px;color:var(--ink);cursor:pointer;display:grid;place-items:center}#lrail button.on{background:var(--green2);color:var(--green)}#lrail .ic{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-#v-tilawa.lay-panel #sidep,#v-tilawa.lay-taf #sidep{display:flex;flex-direction:column;position:absolute;top:0;bottom:0;z-index:3;background:#eeeae0;padding:0 12px 0;min-width:0}
+#v-tilawa.lay-panel #sidep,#v-tilawa.lay-taf #sidep{display:flex;flex-direction:column;position:absolute;top:0;bottom:0;z-index:3;background:var(--spbg,#eeeae0);padding:0 12px 0;min-width:0}
 #v-tilawa.lay-one .rstage{left:56px}#v-tilawa.lay-one .mpage.fit.scroll{padding:14px 0 160px}#v-tilawa.lay-panel.side-r #sidep{left:58px;right:50%}#v-tilawa.lay-panel.side-r .rstage{left:50%;right:0}
 #v-tilawa.lay-panel.side-l #sidep{left:50%;right:0}#v-tilawa.lay-panel.side-l .rstage{left:0;right:50%}
 #v-tilawa.lay-taf #sidep{left:58px;right:0;z-index:5}
-.sp-top{display:flex;align-items:center;gap:8px;background:#e4e9d9;margin:0 -12px;padding:10px 12px 12px;flex:0 0 auto}.sp-tabs{display:flex;gap:6px;flex:1;min-width:0;overflow-x:auto;white-space:nowrap}
-.sptab{flex:0 0 auto;font:14px "TLKufi","Noto Kufi Arabic",sans-serif;background:none;border:1px solid #333;color:#222;border-radius:999px;padding:9px 20px;cursor:pointer}.sptab.on{background:#5e7a34;border-color:#5e7a34;color:#fff}
+.sp-top{display:flex;align-items:center;gap:8px;background:color-mix(in srgb,var(--spbg,#eeeae0),#000 7%);margin:0 -12px;padding:10px 12px 12px;flex:0 0 auto}.sp-tabs{display:flex;gap:6px;flex:1;min-width:0;overflow-x:auto;white-space:nowrap}
+.sptab{flex:0 0 auto;font:14px "TLKufi","Noto Kufi Arabic",sans-serif;background:none;border:1px solid #333;color:#222;border-radius:999px;padding:9px 20px;cursor:pointer}.sptab.on{background:var(--spac,#5e7a34);border-color:var(--spac,#5e7a34);color:#fff}
 #spAa{flex:0 0 auto;background:none;border:0;color:#333;font-weight:800;display:flex;align-items:baseline;gap:1px;cursor:pointer;padding:4px 6px}#spNav{display:none;gap:6px}#v-tilawa.lay-taf #spNav{display:flex}#spNav button{width:38px;height:34px;border:1px solid #333;background:none;border-radius:999px;font-size:22px;line-height:1;color:#222;cursor:pointer}
-.sp-body{font-family:var(--tf);flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:0 4px 30px;font-size:calc(1.5em*var(--spfs,1));line-height:2.1;text-align:justify}.sp-body .ptitle{display:none}
-.spa{padding:0 0 18px}.spa.hl .spah{color:var(--green)}.spah{margin:0 0 12px;padding:14px 0;text-align:center;font-weight:400;font-size:.8em;color:#222;border-top:1px solid #c9c5b8;border-bottom:1px solid #c9c5b8;cursor:pointer}
+.sp-body{font-family:var(--tf);flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;margin:0 -12px;padding:0 16px 30px;font-size:calc(1.5em*var(--spfs,1));line-height:2.1;text-align:justify}.sp-body .ptitle{display:none}
+.spa{padding:0 0 18px}.spa.hl .spah{color:var(--green)}.spah{background:#fff;margin:0 -16px 12px;padding:14px 16px;text-align:center;font-weight:400;font-size:.8em;color:#222;border-top:1px solid #c9c5b8;border-bottom:1px solid #c9c5b8;cursor:pointer}
 .spw{margin:0 0 .9em}.spwh{color:#8a0f2a}
 .rbubble,.meaning{background:var(--paper);border:2px solid var(--gold);border-radius:16px;padding:16px 18px;font:20px/1.9 var(--tf);color:var(--ink);text-align:center;box-shadow:0 10px 34px rgba(0,0,0,.35)}
 .rbubble{top:50%;bottom:auto;transform:translateY(-50%)}
@@ -637,7 +637,7 @@ body.tilawa .stbar{padding-top:calc(6px + env(safe-area-inset-top))}
 
 <section class="view" id="v-tilawa" aria-label="مصحف التلاوة">
   <div class="rstage" id="rstage"><div class="rtrack" id="rtrack"></div></div>
-  <div class="rbar top" id="rtop"><button id="rExit" aria-label="خروج" title="خروج">✕</button><div class="ttl" id="rttl"></div><button id="rPanel" aria-label="اليوم والختمة والفواصل والتمييزات" title="اليوم والختمة والفواصل والتمييزات"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg></button><button id="rSearch" aria-label="بحث" title="بحث"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l5 5"/></svg></button><button id="rGrade" aria-label="درجة الحديث" title="درجة الحديث"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M7.7 10.7l2 2 3.6-3.8"/><path d="M15.5 15.5l5 5"/></svg></button><div class="rmodes" aria-hidden="true"></div><span class="rdir" id="rDir" title="اتجاه الصفحة" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24"><rect class="dp dl" x="3.5" y="4.5" width="7.6" height="15" rx="1.4"/><rect class="dp dr" x="12.9" y="4.5" width="7.6" height="15" rx="1.4"/></svg></span><button id="rSet" aria-label="الإعدادات" title="الإعدادات"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2.8v2.4M12 18.8v2.4M2.8 12h2.4M18.8 12h2.4M5.5 5.5l1.7 1.7M16.8 16.8l1.7 1.7M5.5 18.5l1.7-1.7M16.8 7.2l1.7-1.7"/></svg></button></div>
+  <div class="rbar top" id="rtop"><button id="rExit" aria-label="خروج" title="خروج">✕</button><div class="ttl" id="rttl"></div><button id="rPanel" aria-label="اليوم والختمة والفواصل والتمييزات" title="اليوم والختمة والفواصل والتمييزات"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg></button><button id="rSearch" aria-label="بحث" title="بحث"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l5 5"/></svg></button><div class="rmodes" aria-hidden="true"></div><button id="rSet" aria-label="الإعدادات" title="الإعدادات"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2.8v2.4M12 18.8v2.4M2.8 12h2.4M18.8 12h2.4M5.5 5.5l1.7 1.7M16.8 16.8l1.7 1.7M5.5 18.5l1.7-1.7M16.8 7.2l1.7-1.7"/></svg></button></div>
   <div class="rbubble" id="rbubble"></div>
   <div id="lrail" aria-label="تخطيط الصفحة"></div>
   <div id="sidep"><div class="sp-top"><div class="sp-tabs" id="spTabs"></div><button type="button" id="spAa" aria-label="حجم الخط" title="حجم الخط"><span style="font-size:14px">T</span><span style="font-size:21px">T</span></button><span id="spNav"><button type="button" data-spp="1" aria-label="الصفحة التالية">‹</button><button type="button" data-spp="-1" aria-label="الصفحة السابقة">›</button></span></div><div class="sp-body" id="spBody"></div></div>
@@ -1446,7 +1446,7 @@ document.addEventListener('click',e=>{if(e.target.closest('#dlg,#selbar'))return
     $$('#dlgbox [data-del]').forEach(x=>x.onclick=()=>{ovMark('grades',x.dataset.del,{deleted:true});ovRerender();closeDlg()});return}
   const h=e.target.closest('#panes .txt .hd');if(h&&getSelection().isCollapsed&&!e.target.closest('a,button'))ovOpenGrade('tap',h.textContent)});
 setTimeout(()=>{if(ovSess)ovSync()},1500);
-$('#ovBtn').onclick=()=>ovOpenGrade('top','');$('#rGrade').onclick=()=>ovOpenGrade('top','');$('#ayGrade').onclick=()=>ovOpenGrade('top','');
+$('#ovBtn').onclick=()=>ovOpenGrade('top','');$('#ayGrade').onclick=()=>ovOpenGrade('top','');
 /* ---------- تفسير وفوائد: المقتطف الواحد، ووجهات عرضه ---------- */
 const KINDS=[['tafsir','تفسير'],['benefit','الفوائد'],['reference','نقل توثيقي'],['question','إشكال للبحث']];
 const TAGS=['عقدية','فقهية','بلاغية','لغوية','أدبية','تاريخية','تربوية','مناسبات الآيات والسور'];
@@ -1486,7 +1486,7 @@ function closeBenefits(){const o=$('#benefitsOverlay');if(!o)return;$('main').ap
 $('#benefitsBack').onclick=closeBenefits;
 // The same small benefits menu is available from either reading screen.
 const menuIcon='<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h13v18H5zM8 8h7M8 12h7M8 16h4"/></svg>';
-for(const parent of ['#rtop','#tabs']){const b=document.createElement('button');b.type='button';b.className=parent==='#tabs'?'gear':'';b.setAttribute('aria-label','قائمة الفوائد');b.title='قائمة الفوائد';b.innerHTML=menuIcon;b.onclick=benefitMenu;$(parent).append(b)}
+for(const parent of ['#tabs']){const b=document.createElement('button');b.type='button';b.className=parent==='#tabs'?'gear':'';b.setAttribute('aria-label','قائمة الفوائد');b.title='قائمة الفوائد';b.innerHTML=menuIcon;b.onclick=benefitMenu;$(parent).append(b)}
 {const b=document.createElement('button');b.type='button';b.id='rTaf';b.setAttribute('aria-label','التفسير');b.title='التفسير';b.innerHTML='<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5C6.5 4.5 9.5 4.5 12 6c2.5-1.5 5.5-1.5 8-.5V19c-2.5-1-5.5-1-8 .5-2.5-1.5-5.5-1.5-8-.5z"/><path d="M12 6v13.5"/><path d="M6.5 9.5H9M6.5 12.5H9M15 9.5h2.5"/></svg>';b.onclick=()=>openTaf(st.hl||firstOfPage(st.page));$('#rtop').append(b)}
 $('#rtop').append($('#rSet'));
 $('#benefitTag').innerHTML='<option value="">جميع التصنيفات</option>'+TAGS.map(t=>`<option>${t}</option>`).join('');
@@ -1841,7 +1841,7 @@ const LAYS=[['two','صفحتان متقابلتان','<rect x="3.5" y="4.5" widt
 const SPT=[['mukhtasar','المختصر'],['wtasrif','التصريف'],['wirab','إعراب الآية'],['qiraat','القراءات']];
 const spTab=()=>{const k=U.set.stab;return SPT.some(x=>x[0]===k)?k:'mukhtasar'};
 const SPFS=[1,1.18,1.36];
-function applyLay(){const v=$('#v-tilawa');if(!v)return;const l=lay(),w=tafWide();
+function applyLay(){const v=$('#v-tilawa');if(!v)return;applySp();const l=lay(),w=tafWide();
   v.classList.toggle('has-rail',w);['two','one','panel','taf'].forEach(x=>v.classList.toggle('lay-'+x,w&&l===x));
   const odd=(+st.page||1)%2===1;v.classList.toggle('side-r',odd);v.classList.toggle('side-l',!odd);
   const r=$('#lrail');if(r){if(!r.firstChild)r.innerHTML=LAYS.map(([k,t,d])=>`<button type="button" data-lay="${k}" title="${t}" aria-label="${t}"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${d}</svg></button>`).join('');
@@ -2111,7 +2111,7 @@ $('#ayS').onclick=openAyahSearch;
 function quranMatches(q){const nq=norm(q),na=NA(nq),lq=LOOSE(q);const res=[];if(!QNA){QNA={};QLO={};for(const k in Q.norm){QNA[k]=NA(Q.norm[k]);QLO[k]=LOOSE(Q.text[k])}}for(const k in Q.norm){if(Q.norm[k].includes(nq)||(na.length>2&&QNA[k].includes(na))||(lq.length>1&&QLO[k].includes(lq)))res.push(k)}
   res.sort((x,y)=>{const[a,b]=x.split(':').map(Number),[c,d]=y.split(':').map(Number);return a-c||b-d});return res}
 function openReaderSearch(){dialog(`<h2 style="margin-top:0">بحث في المصحف</h2><input id="rsq" placeholder="كلمة من القرآن، أو «الفلق ١»، أو رقم صفحة" style="width:100%" autocomplete="off"><div id="rsr" style="margin-top:8px"></div><div class="row"><button class="btn" data-close>إغلاق</button></div>`);
-  let searchMode='quran';$('#rsq').insertAdjacentHTML('beforebegin','<div class="seg" id="rsScope"><button data-scope="quran" class="on">القرآن</button><button data-scope="taf">التفاسير</button><button data-scope="saved">مختاراتي</button></div>');$('#rsScope').onclick=e=>{const b=e.target.closest('[data-scope]');if(!b)return;searchMode=b.dataset.scope;readerSearchToken++;$$('#rsScope button').forEach(x=>x.classList.toggle('on',x===b));runRS()};let h;$('#rsq').focus();$('#rsq').addEventListener('input',()=>{clearTimeout(h);h=setTimeout(runRS,250)});
+  let searchMode='quran';let h;$('#rsq').focus();$('#rsq').addEventListener('input',()=>{clearTimeout(h);h=setTimeout(runRS,250)});
   function runRS(){const q=$('#rsq').value.trim();if(searchMode!=='taf')readerSearchToken++;const box=$('#rsr');if(!q){box.innerHTML='';return}if(searchMode==='saved'){searchSavedInto(q,box);return}if(searchMode==='taf'){readerTafSearch(q,box);return}
     const n=+fromAr(q);if(/^[\d٠-٩]+$/.test(q)&&n>=1&&n<=604){box.innerHTML=`<button class="res" data-pg="${n}"><div class="ref">اذهب إلى صفحة ${toAr(n)}</div></button>`;return}
     const r=parseRef(q);const pre=r?`<button class="res" data-k="${r.s}:${r.a}"><div class="ref">${esc(sname(r.s))} — الآية ${toAr(r.a)}</div></button>`:'';
@@ -2366,6 +2366,8 @@ function genWire(F){
 function openSettings(){return tafSettings()}
 
 /* ---------- إعدادات المصحف ---------- */
+const PSP=[['#eeeae0','بيج','#5e7a34'],['#e3edd6','أخضر فاتح','#4f7a2e'],['#f1dde1','عنابي فاتح','#7d2a3b'],['#dcebf4','سماوي فاتح','#2f6f8f'],['#f2e8cf','ذهبي فاتح','#8a6a1f'],['#e9e1f1','بنفسجي فاتح','#6a4a8a']];
+const applySp=()=>{const c=PSP.find(x=>x[0]===U.set.spc)||PSP[0],e=$('#sidep');if(e){e.style.setProperty('--spbg',c[0]);e.style.setProperty('--spac',c[2])}};
 const PGL=[['#fff8f3','كريمي'],['#fef8ef','عاجي'],['#f1f8f1','أخضر باهت'],['#fdf9f9','وردي باهت'],['#e7f4fa','أزرق باهت']];
 const PGD=[['#000000','أسود'],['#505050','رمادي'],['#171c1f','فحمي'],['#1b2935','أزرق ليلي'],['#173c29','أخضر غامق']];
 const isDarkNow=()=>{const m=U.set.mode||'auto';return m==='dark'||(m==='auto'&&matchMedia('(prefers-color-scheme:dark)').matches)};
@@ -2379,6 +2381,7 @@ function mushafSettings(){
   <div class="setsec" style="border:0;margin:0;padding:0"><h3>المظهر</h3>
    ${row('النمط',`<div class="seg" id="mfMode">${[['light','نهاري'],['dark','ليلي']].map(([k,l])=>`<button data-v="${k}" class="${(isDarkNow()?'dark':'light')===k?'on':''}">${l}</button>`).join('')}</div>`)}
    ${row('لون الصفحة','<div id="mfPg"></div>')}
+   ${row('لون لوحة التفسير','<div id="mfSp"></div>')}
   </div>
   <div class="setsec"><h3>القراءة</h3>
    ${chk('mfTwo',U.set.two!==false,'صفحتان في الوضع الأفقي')}
@@ -2390,6 +2393,8 @@ function mushafSettings(){
    ${row('تغيير الصفحة تلقائيًا',`<div class="seg" id="mfAuto" style="flex-wrap:wrap">${AUTO.map(([k,l])=>`<button data-v="${k}" class="${(+U.set.auto||0)===k?'on':''}">${l}</button>`).join('')}</div>`)}
   </div>
   <div class="row" style="margin-top:12px"><button class="btn" data-close>إغلاق</button></div>`);
+  const paintSp=()=>{const cur=(U.set.spc||PSP[0][0]).toLowerCase();$('#mfSp').innerHTML=`<div class="csw">${PSP.map(([c,n])=>`<button type="button" data-v="${c}" class="${cur===c?'on':''}" style="--c:${c}" aria-label="${n}" title="${n}"></button>`).join('')}</div>`};paintSp();
+  $('#mfSp').addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(!b)return;U.set.spc=b.dataset.v;saveU('set');applySp();paintSp()});
   const paint=()=>{$('#mfPg').innerHTML=swatches()};paint();
   const segOn=(id,fn)=>$(id).addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;$$(id+' button').forEach(x=>x.classList.toggle('on',x===b));fn(b.dataset.v)});
   segOn('#mfMode',v=>{U.set.mode=v;saveU('set');applyTheme();paint()});
