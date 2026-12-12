@@ -334,15 +334,16 @@ body.tilawa header.top{display:none}body.tilawa main{padding:0;max-width:none}bo
 #lrail,#sidep{display:none}
 #v-tilawa.has-rail #lrail{display:flex;position:absolute;left:6px;top:50%;transform:translateY(-50%);z-index:6;flex-direction:column;gap:6px;background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:6px;box-shadow:0 4px 14px rgba(0,0,0,.18)}
 #lrail button{width:44px;height:44px;border:0;background:none;border-radius:10px;color:var(--ink);cursor:pointer;display:grid;place-items:center}#lrail button.on{background:var(--green2);color:var(--green)}#lrail .ic{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-#v-tilawa.lay-panel #sidep,#v-tilawa.lay-taf #sidep{display:flex;flex-direction:column;position:absolute;top:0;bottom:0;z-index:3;background:var(--bg);padding:50px 12px 0;min-width:0}
+#v-tilawa.lay-panel #sidep,#v-tilawa.lay-taf #sidep{display:flex;flex-direction:column;position:absolute;top:0;bottom:0;z-index:3;background:#eeeae0;padding:0 12px 0;min-width:0}
 #v-tilawa.lay-panel.side-r #sidep{left:58px;right:50%}#v-tilawa.lay-panel.side-r .rstage{left:50%;right:0}
 #v-tilawa.lay-panel.side-l #sidep{left:50%;right:0}#v-tilawa.lay-panel.side-l .rstage{left:0;right:50%}
 #v-tilawa.lay-taf #sidep{left:58px;right:0;z-index:5}
-.sp-hd{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px}.sp-hd b{color:var(--green)}.sp-hd button{width:40px;height:36px;border:1px solid var(--line);background:none;border-radius:999px;font-size:22px;line-height:1;color:var(--ink);cursor:pointer}
-.sp-tabs,.sp-nums{display:flex;gap:6px;overflow-x:auto;white-space:nowrap;padding:2px 0 6px;flex:0 0 auto;-webkit-overflow-scrolling:touch}.sp-tabs .chip{flex:0 0 auto}
-.spn{flex:0 0 auto;min-width:34px;height:32px;border:1px solid var(--line);background:none;border-radius:999px;color:var(--ink);cursor:pointer;font:13px "TLKufi","Noto Kufi Arabic",sans-serif}
-.sp-body{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding-bottom:30px;line-height:1.95}.sp-body .ptitle{display:none}
-.spa{padding:8px 4px 14px;border-bottom:1px solid var(--line);border-radius:8px}.spa.hl{background:var(--green2)}.spah{margin:4px 0 6px;color:var(--gold);cursor:pointer}
+.sp-top{display:flex;align-items:center;gap:8px;background:#e4e9d9;margin:0 -12px;padding:10px 12px 12px;flex:0 0 auto}.sp-tabs{display:flex;gap:6px;flex:1;min-width:0;overflow-x:auto;white-space:nowrap}
+.sptab{flex:0 0 auto;font:14px "TLKufi","Noto Kufi Arabic",sans-serif;background:none;border:1px solid #333;color:#222;border-radius:999px;padding:9px 20px;cursor:pointer}.sptab.on{background:#5e7a34;border-color:#5e7a34;color:#fff}
+#spAa{flex:0 0 auto;background:none;border:0;color:#333;font-weight:800;display:flex;align-items:baseline;gap:1px;cursor:pointer;padding:4px 6px}#spNav{display:none;gap:6px}#v-tilawa.lay-taf #spNav{display:flex}#spNav button{width:38px;height:34px;border:1px solid #333;background:none;border-radius:999px;font-size:22px;line-height:1;color:#222;cursor:pointer}
+.sp-body{font-family:var(--tf);flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:0 4px 30px;font-size:calc(1.5em*var(--spfs,1));line-height:2.1;text-align:justify}.sp-body .ptitle{display:none}
+.spa{padding:0 0 18px}.spa.hl .spah{color:var(--green)}.spah{margin:0 0 12px;padding:14px 0;text-align:center;font-weight:400;font-size:.8em;color:#222;border-top:1px solid #c9c5b8;border-bottom:1px solid #c9c5b8;cursor:pointer}
+.spw{margin:0 0 .9em}.spwh{color:#8a0f2a}
 .rbubble,.meaning{background:var(--paper);border:2px solid var(--gold);border-radius:16px;padding:16px 18px;font:20px/1.9 var(--tf);color:var(--ink);text-align:center;box-shadow:0 10px 34px rgba(0,0,0,.35)}
 .rbubble{top:50%;bottom:auto;transform:translateY(-50%)}
 .rbubble.on{display:block}
@@ -640,7 +641,7 @@ body.tilawa .stbar{padding-top:calc(6px + env(safe-area-inset-top))}
   <div class="rbar top" id="rtop"><button id="rExit" aria-label="خروج" title="خروج">✕</button><div class="ttl" id="rttl"></div><button id="rPanel" aria-label="الفهرس" title="الفهرس"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button><button id="rSearch" aria-label="بحث" title="بحث"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l5 5"/></svg></button><button id="rGrade" aria-label="درجة الحديث" title="درجة الحديث"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M7.7 10.7l2 2 3.6-3.8"/><path d="M15.5 15.5l5 5"/></svg></button><div class="rmodes" aria-hidden="true"></div><span class="rdir" id="rDir" title="اتجاه الصفحة" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24"><rect class="dp dl" x="3.5" y="4.5" width="7.6" height="15" rx="1.4"/><rect class="dp dr" x="12.9" y="4.5" width="7.6" height="15" rx="1.4"/></svg></span><button id="rSet" aria-label="الإعدادات" title="الإعدادات"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2.8v2.4M12 18.8v2.4M2.8 12h2.4M18.8 12h2.4M5.5 5.5l1.7 1.7M16.8 16.8l1.7 1.7M5.5 18.5l1.7-1.7M16.8 7.2l1.7-1.7"/></svg></button></div>
   <div class="rbubble" id="rbubble"></div>
   <div id="lrail" aria-label="تخطيط الصفحة"></div>
-  <div id="sidep"><div class="sp-hd"><button type="button" data-spp="1" aria-label="الصفحة التالية">‹</button><b id="spTtl"></b><button type="button" data-spp="-1" aria-label="الصفحة السابقة">›</button></div><div class="sp-tabs" id="spTabs"></div><div class="sp-nums" id="spNums"></div><div class="sp-body" id="spBody"></div></div>
+  <div id="sidep"><div class="sp-top"><div class="sp-tabs" id="spTabs"></div><button type="button" id="spAa" aria-label="حجم الخط" title="حجم الخط"><span style="font-size:14px">T</span><span style="font-size:21px">T</span></button><span id="spNav"><button type="button" data-spp="1" aria-label="الصفحة التالية">‹</button><button type="button" data-spp="-1" aria-label="الصفحة السابقة">›</button></span></div><div class="sp-body" id="spBody"></div></div>
   <div class="ract" id="ract"></div>
   <div class="rbar bot" id="rbot"><button id="rBack" aria-label="رجوع إلى الموضع السابق" title="رجوع إلى الموضع السابق"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" style="stroke-width:2.4"><path d="M9 6L4 11l5 5"/><path d="M4 11h9a6 6 0 010 12h-2"/></svg></button><button id="rSaveQ" aria-label="حفظ هذه الصفحة" title="حفظ هذه الصفحة للعودة إليها"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.5h12a1 1 0 011 1V21l-7-4-7 4V4.5a1 1 0 011-1z"/></svg></button><span class="pn" id="rpn"></span><input type="range" id="rslider" min="1" max="604" step="1" value="1" aria-label="الصفحة"></div>
 </section>
@@ -1855,7 +1856,9 @@ const LAYS=[['two','صفحتان متقابلتان','<rect x="3.5" y="4.5" widt
  ['taf','التفسير فقط','<path d="M5 6h14M5 10h14M5 14h14M5 18h9"/>'],
  ['one','صفحة بعرض الشاشة','<rect x="6" y="4.5" width="12" height="15" rx="1.4"/>'],
  ['auto','تحريك الآيات إلى أعلى','<path d="M12 5v14M6 13l6 6 6-6"/>']];
-const spTab=()=>{const k=U.set.stab||'mukhtasar';return LABEL[k]?k:'mukhtasar'};
+const SPT=[['mukhtasar','المختصر'],['wtasrif','التصريف'],['wirab','إعراب الآية'],['qiraat','القراءات']];
+const spTab=()=>{const k=U.set.stab;return SPT.some(x=>x[0]===k)?k:'mukhtasar'};
+const SPFS=[1,1.18,1.36];
 function applyLay(){const v=$('#v-tilawa');if(!v)return;const l=lay(),w=tafWide();
   v.classList.toggle('has-rail',w);['two','one','panel','taf'].forEach(x=>v.classList.toggle('lay-'+x,w&&l===x));
   const odd=(+st.page||1)%2===1;v.classList.toggle('side-r',odd);v.classList.toggle('side-l',!odd);
@@ -1864,12 +1867,15 @@ function applyLay(){const v=$('#v-tilawa');if(!v)return;const l=lay(),w=tafWide(
   if(!(l==='panel'||l==='taf'))spStop()}
 const pageAyat=p=>{const r=[];for(const k in Q.page)if(Q.page[k]===p)r.push(k.split(':').map(Number));return r};
 async function paneFor(s,a,k){const d=await surah(s);if(!d.siraj)d.siraj=await sirajOf(s);if(!d.w)d.w=await wordsOf(s);const o=[D,st.a,st.s];D=d;st.a=a;st.s=s;let h='';try{h=paneBody(k)}finally{D=o[0];st.a=o[1];st.s=o[2]}return h}
+function spWordsHTML(ws,t){if(!ws||!ws.length)return '';const out=[];
+  if(t==='wirab'){let i=0;while(i<ws.length){const w=ws[i];if(!Array.isArray(w[1])||!w[1].length){i++;continue}const key=JSON.stringify(w[1]);let j=i;while(j+1<ws.length&&JSON.stringify(ws[j+1][1])===key)j++;
+      out.push(`<p class="spw"><span class="spwh">﴿${esc(ws.slice(i,j+1).map(x=>x[0]).join(' '))}﴾</span> : ${w[1].map(([wd,tx])=>esc(tx)).join(' ')}</p>`);i=j+1}}
+  else ws.forEach(w=>{if(!w[2])return;out.push(`<p class="spw"><span class="spwh">﴿${esc(w[0])}﴾</span> : ${w[2].map(([f,d,root,lemma])=>esc(f)+': '+esc(d)+(lemma?' — الأصل: '+esc(lemma):'')).join(' / ')}</p>`)});
+  return out.join('')}
 async function renderSide(){const l=lay();if(l!=='panel'&&l!=='taf')return;const tok=++SP.tok,p=+st.page||1,ks=pageAyat(p),tab=spTab();
-  $('#spTtl').textContent=toAr('صفحة '+p);
-  $('#spTabs').innerHTML=[...TAFS.map(t=>t[0]),...SECS.map(x=>x[0])].map(k=>`<button type="button" class="chip${k===tab?' on':''}" data-spt="${k}">${esc(LABEL[k])}</button>`).join('');
-  {const on=$('#spTabs .chip.on');if(on)on.scrollIntoView({block:'nearest',inline:'nearest'})}
-  $('#spNums').innerHTML=ks.map(([s,a])=>`<button type="button" class="spn" data-spk="${s}:${a}">${toAr(a)}</button>`).join('');
-  const parts=await Promise.all(ks.map(async([s,a])=>{let h='';try{h=await paneFor(s,a,tab)}catch(e){}return `<section class="spa" data-k="${s}:${a}"><h4 class="spah" data-spk="${s}:${a}">${esc(sname(s))} — الآية ${a}</h4>${h}</section>`}));
+  $('#spTabs').innerHTML=SPT.map(([k,t])=>`<button type="button" class="sptab${k===tab?' on':''}" data-spt="${k}">${t}</button>`).join('');
+  $('#sidep').style.setProperty('--spfs',SPFS[+U.set.spfs||0]||1);
+  const parts=await Promise.all(ks.map(async([s,a])=>{let h='';try{if(tab==='wirab'||tab==='wtasrif')h=spWordsHTML((await wordsOf(s))[a],tab)||'<div class="empty">لا يوجد لهذه الآية.</div>';else{h=await paneFor(s,a,tab)}}catch(e){}return `<section class="spa" data-k="${s}:${a}"><h4 class="spah" data-spk="${s}:${a}">${esc(sname(s))} - الآية ${a}</h4>${h}</section>`}));
   if(tok!==SP.tok)return;const b=$('#spBody');b.innerHTML=toArH(parts.join(''));b.scrollTop=0;spStop();if(st.hl)sideFocus(st.hl,true)}
 function sideFocus(k,quiet){if(!k||!$('#v-tilawa').classList.contains('has-rail')||!(lay()==='panel'||lay()==='taf'))return;const b=$('#spBody'),e=b.querySelector(`.spa[data-k="${k}"]`);b.querySelectorAll('.spa.hl').forEach(x=>x.classList.remove('hl'));if(!e)return;e.classList.add('hl');if(!quiet||true)b.scrollTo({top:e.offsetTop-b.offsetTop-6,behavior:quiet?'auto':'smooth'})}
 function spStop(){if(SP.auto){clearInterval(SP.auto);SP.auto=null;const x=document.querySelector('#lrail [data-lay=auto]');if(x)x.classList.remove('on')}}
@@ -1878,6 +1884,7 @@ function spAuto(){if(SP.auto)return spStop();const l=lay();if(l!=='panel'&&l!=='
 $('#lrail').addEventListener('click',e=>{const b=e.target.closest('[data-lay]');if(!b)return;const k=b.dataset.lay;if(k==='auto')return spAuto();
   U.set.lay=k;U.set.two=k==='two';saveU('set');applyLay();renderSide();renderTilawa()});
 $('#sidep').addEventListener('click',e=>{const t=e.target.closest('[data-spt]');if(t){U.set.stab=t.dataset.spt;saveU('set');return renderSide()}
+  if(e.target.closest('#spAa')){U.set.spfs=((+U.set.spfs||0)+1)%SPFS.length;saveU('set');$('#sidep').style.setProperty('--spfs',SPFS[U.set.spfs]);return}
   const n=e.target.closest('[data-spk]');if(n){const k=n.dataset.spk;st.hl=k;hlAyah(k,rtrack);sideFocus(k);return}
   const g=e.target.closest('[data-spp]');if(g)setPage(Math.max(1,Math.min(604,(+st.page||1)+ +g.dataset.spp)),{push:false})});
 $('#spBody').addEventListener('pointerdown',spStop);
