@@ -1890,6 +1890,9 @@ async function buildPage(p,box,o){o=o||{};let pg,f;
   box.innerHTML=top+(o.fit?`<div class="mlines" style="width:${box.dataset.lw}px;max-width:100%">${body}</div>`:body)+`<div class="mfoot">${toAr(p)}</div>`;
   box.dataset.p=p;
   if(f){box.querySelectorAll('.mline:not(.center)').forEach(l=>{if(!l.clientWidth)return;let k=1;while(l.scrollWidth>l.clientWidth+1&&k>0.8){k-=0.02;l.style.fontSize=k+'em'}})}
+  if(f){box.querySelectorAll('.mline:not(.center)').forEach(l=>{const W=l.clientWidth;if(!W)return;let n=0;for(const c of l.children)if(!c.classList.contains('hzm'))n+=c.getBoundingClientRect().width;l.dataset.fill=(n/W).toFixed(2);if(n<W*.8)l.classList.add('center','short')})}
+  if(f&&p>=3){let G=0,N=0;box.querySelectorAll('.mline:not(.center)').forEach(l=>{const W=l.clientWidth,ws=[...l.children].filter(c=>!c.classList.contains('hzm'));if(!W||ws.length<2)return;const n=ws.reduce((t,c)=>t+c.getBoundingClientRect().width,0);G+=(W-n)/(ws.length-1);N++});
+    const g=N?Math.max(0,G/N):0;box.querySelectorAll('.mline.center:not(.pg12)').forEach(l=>{l.style.gap=g.toFixed(2)+'px'})}
   if(!f){box.style.fontSize=(fs*0.82)+'px';await document.fonts.ready;box.querySelectorAll('.mline').forEach(l=>{let k=1;while(l.scrollWidth>l.clientWidth+1&&k>0.6){k-=0.04;l.style.fontSize=k+'em'}})}
   return true}
 function hlAyah(k,root=document){
