@@ -613,6 +613,16 @@ body.tilawa .stbar{padding-top:calc(6px + env(safe-area-inset-top))}
 #rbot #rFind .ic,#rbot #rBack .ic{width:24px!important;height:24px!important;stroke-width:2!important}
 #rbot #rBack.on{position:relative}
 #rbot #rBack .rbn{position:absolute;top:calc(50% + 13px);left:0;right:0;text-align:center}
+
+/* v144: سطر الصفحة كله بخط «رواء» */
+#rstage .mtop .page-surah,#rstage .mtop .page-number,#rstage .mtop .page-juz,#rstage .mtop .page-juz>span,.mpage .mtop .page-surah,.mpage .mtop .page-number,.mpage .mtop .page-juz,.mpage .mtop .page-juz>span{font:500 clamp(12px,1.83vh,18px)/1.3 -apple-system,"SF Arabic","SF Pro Text",system-ui,"Segoe UI",Tahoma,sans-serif!important;color:light-dark(#3f6b3f,#9fc29f)!important;text-decoration:none!important}
+.mtop .rwface text{font-family:-apple-system,"SF Arabic","SF Pro Text",system-ui,"Segoe UI",Tahoma,sans-serif!important}
+.mtop .pgbk{color:light-dark(#3f6b3f,#9fc29f)!important}
+
+#v-tilawa.ph-on:not(.pill-on) #phpill{display:none!important}
+#rbot #rSaveQ{display:none!important}
+#rbot #rBack{display:flex!important;position:relative;color:#3f6b3f;width:44px;min-width:44px;background:transparent}
+#v-tilawa.ph-panel .mtop [data-hd]{pointer-events:none}
 </style>
 </head>
 <body>
@@ -2071,7 +2081,7 @@ function endSwipe(){clearTimeout(lpT);if(!sdrag)return;sdrag=false;if(lpFired||!
 window.addEventListener('pointerup',endSwipe);window.addEventListener('pointercancel',endSwipe);window.addEventListener('blur',endSwipe);
 rstage.addEventListener('contextmenu',e=>e.preventDefault());
 document.addEventListener('keydown',e=>{if(document.body.classList.contains('tafopen')||$('#dlg').classList.contains('on')||$('#benefitsOverlay')||!$('#v-tilawa').classList.contains('on')||/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName))return;if(e.key==='ArrowLeft')turn(1);if(e.key==='ArrowRight')turn(-1);if(isVert()){if(e.key==='ArrowDown')turn(1);if(e.key==='ArrowUp')turn(-1)}});
-function showBars(on){const v=$('#v-tilawa');v.classList.toggle('rbars-off',!on);if(!on)v.classList.remove('rtools');else requestAnimationFrame(()=>slTag(+$('#rslider').value));clearTimeout(T.timer);if(on&&T.mode!=='tafsir')T.timer=setTimeout(()=>{if(!$('#sheet').classList.contains('on'))v.classList.add('rbars-off')},5000)}
+function showBars(on){const v=$('#v-tilawa');v.classList.toggle('rbars-off',!on);if(!v.classList.contains('ph-panel'))v.classList.toggle('pill-on',!!on);if(!on)v.classList.remove('rtools');else requestAnimationFrame(()=>slTag(+$('#rslider').value));clearTimeout(T.timer);if(on&&T.mode!=='tafsir')T.timer=setTimeout(()=>{if(!$('#sheet').classList.contains('on'))v.classList.add('rbars-off')},5000)}
 let bubT=null;$('#rbubble').addEventListener('click',()=>$('#rbubble').classList.remove('on'));
 function bubble(html,ms){const b=$('#rbubble');wbox(b);b.innerHTML=html;b.classList.add('on');clearTimeout(bubT);bubT=setTimeout(()=>b.classList.remove('on'),ms||7000)}
 let meaningRequest=0;
@@ -2080,7 +2090,9 @@ function pickWord(e,root){const x=e.clientX,y=e.clientY;let best=null,bd=1e9;
     const rg=document.createRange();rg.selectNodeContents(w);const a=rg.getBoundingClientRect(),cy=(a.top+a.bottom)/2,d=Math.abs(y-cy);if(d<bd){bd=d;best=w}}
   return best||e.target.closest('.mw')}
 rstage.addEventListener('click',async e=>{
-  if(swiped||lpFired)return;if(e.target.closest('[data-hd]'))return;
+  if(swiped||lpFired)return;
+  if($('#v-tilawa').classList.contains('ph-panel')){$('#rbubble').classList.remove('on');$('#v-tilawa').classList.toggle('pill-on');return}
+  if(e.target.closest('[data-hd]'))return;
   {const v=$('#v-tilawa'),pg=e.target.closest('.mpage')||[...rstage.querySelectorAll('.mpage')].find(x=>{const r=x.getBoundingClientRect();return r.width&&e.clientX>=r.left&&e.clientX<=r.right});
    const ls=pg?pg.querySelectorAll('.mline'):[],last=ls.length?ls[ls.length-1].getBoundingClientRect().bottom:Infinity;
    if(e.clientY>last&&!document.body.classList.contains('tafopen')){$('#rbubble').classList.remove('on');showBars(v.classList.contains('rbars-off'));return}}
