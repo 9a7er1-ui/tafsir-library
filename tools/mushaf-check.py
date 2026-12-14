@@ -4,7 +4,7 @@ need=['#rExit','#rPanel','#rSearch','#rSet','#rBack','#rSaveQ','#rttl','#phpill'
 with sync_playwright() as p:
     b=p.chromium.launch();c=b.new_context(viewport={'width':390,'height':844},service_workers='block')
     pg=c.new_page();errs=[];pg.on('pageerror',lambda e:errs.append(str(e)))
-    pg.add_init_script("localStorage.setItem('tl.state',JSON.stringify({s:2,a:255,src:['saadi'],cmp:False,tmode:'tilawa',tafOpen:False}).replace('False','false'))")
+    pg.add_init_script("localStorage.setItem('tl.state',JSON.stringify({s:2,a:255,src:['saadi'],cmp:false,tmode:'tilawa',tafOpen:false}))")
     pg.goto('http://localhost:8765/index.html');pg.wait_for_timeout(2500)
     pg.evaluate("document.querySelector('#tabs [data-v=tilawa]').click()");pg.wait_for_timeout(3000)
     bad=[s for s in need if not pg.query_selector(s)]
