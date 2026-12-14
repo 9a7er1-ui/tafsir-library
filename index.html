@@ -331,12 +331,12 @@ body.tilawa header.top{display:none}body.tilawa main{padding:0;max-width:none}bo
 .wqh{color:var(--gold);margin:10px 0 4px}
 .awords .wrow{display:flex;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}.awords .wrw{flex:0 0 22%;text-align:center;color:var(--green);font-size:1.15em}.awords .wrb{flex:1}.awords .wl{margin:.15em 0}
 #lrail,#sidep,#phpill{display:none}
-#v-tilawa.ph-on #phpill{display:flex;position:absolute;right:10px;bottom:calc(66px + env(safe-area-inset-bottom));z-index:6;gap:4px;background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:4px;box-shadow:0 2px 10px rgba(0,0,0,.12);opacity:.92}
+#v-tilawa.ph-on #phpill{display:flex;flex-direction:column;position:absolute;right:max(6px,env(safe-area-inset-right));top:50%;transform:translateY(-50%);z-index:6;gap:4px;background:color-mix(in srgb,var(--paper) 55%,transparent);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border:1px solid var(--line);border-radius:14px;padding:4px;box-shadow:0 2px 10px rgba(0,0,0,.08);opacity:.6}#v-tilawa.ph-on #phpill:active,#v-tilawa.ph-on #phpill:focus-within{opacity:.95}
 #phpill button{width:42px;height:42px;border:0;background:none;border-radius:10px;color:var(--ink);display:grid;place-items:center}#phpill button.on{background:var(--green2);color:var(--green)}#phpill .ic{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8}
-#v-tilawa.ph-panel #phpill{bottom:calc(42% + 8px)}
-#v-tilawa.ph-panel #sidep{display:flex;flex-direction:column;position:absolute;left:0;right:0;bottom:0;height:42%;z-index:3;background:var(--spbg,#eeeae0);padding:0 12px;min-width:0;border-top:1px solid var(--line)}
-#v-tilawa.ph-panel #spBody{padding-bottom:calc(64px + env(safe-area-inset-bottom))}
-#v-tilawa.ph-panel .rstage{bottom:42%}
+#v-tilawa.ph-panel.side-l #phpill{right:auto;left:max(6px,env(safe-area-inset-left))}
+#v-tilawa.ph-panel #sidep{display:flex;flex-direction:column;position:absolute;top:0;bottom:0;z-index:3;background:var(--spbg,#eeeae0);padding:0 12px;min-width:0}#v-tilawa.ph-panel.side-r #sidep{left:0;right:50%;padding-left:max(12px,env(safe-area-inset-left));border-right:1px solid var(--line)}#v-tilawa.ph-panel.side-l #sidep{left:50%;right:0;padding-right:max(12px,env(safe-area-inset-right));border-left:1px solid var(--line)}
+#v-tilawa.ph-panel #spBody{padding-bottom:calc(16px + env(safe-area-inset-bottom))}
+#v-tilawa.ph-panel.side-r .rstage{left:50%;right:0}#v-tilawa.ph-panel.side-l .rstage{left:0;right:50%}
 #v-tilawa.has-rail #lrail{display:flex;position:absolute;left:6px;top:50%;transform:translateY(-50%);z-index:6;flex-direction:column;gap:6px;background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:6px;box-shadow:0 4px 14px rgba(0,0,0,.18)}
 #lrail button{width:44px;height:44px;border:0;background:none;border-radius:10px;color:var(--ink);cursor:pointer;display:grid;place-items:center}#lrail button.on{background:var(--green2);color:var(--green)}#lrail .ic{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 #v-tilawa.lay-panel #sidep,#v-tilawa.lay-taf #sidep{display:flex;flex-direction:column;position:absolute;top:0;bottom:0;z-index:3;background:var(--spbg,#eeeae0);padding:0 12px 0;min-width:0}
@@ -2251,9 +2251,9 @@ let ptab='idx',pidx='s';
 let pmode=null;
 function openPanel(t,m){pmode=m||null;if(t)ptab=t;$('#panel').classList.add('on');renderPanel()}
 const closePanel=()=>$('#panel').classList.remove('on');
-$('#panel').addEventListener('click',e=>{if(e.target.dataset&&e.target.dataset.x!=null)closePanel()});
+$('#panel').addEventListener('click',e=>{if(e.target.closest&&e.target.closest('[data-x]'))closePanel()});
 $('#panelBtn').onclick=()=>openPanel();
-function renderPanel(){$('#ptabs').innerHTML=(pmode==='s'||pmode==='r')?'':PTABS.filter(x=>!(pmode==='more'&&x[0]==='idx')).map(([k,l,ic])=>`<button data-pt="${k}" class="${ptab===k?'on':''}"><svg viewBox="0 0 24 24">${ic}</svg>${l}</button>`).join('');
+function renderPanel(){$('#ptabs').innerHTML=PTABS.map(([k,l,ic])=>`<button data-pt="${k}" class="${ptab===k?'on':''}"><svg viewBox="0 0 24 24">${ic}</svg>${l}</button>`).join('');
   document.getElementById('scrub')?.remove();$('#pbody').className='';const f={idx:pIndex,day:pDay,kh:pKhatma,dv:pDividers,mk:pMarks}[ptab];f()}
 $('#ptabs').addEventListener('click',e=>{const b=e.target.closest('[data-pt]');if(b){ptab=b.dataset.pt;renderPanel()}});
 const pgo=(k,p)=>{closePanel();if(k)jumpKey(k);else setPage(p)};
@@ -2284,7 +2284,7 @@ function ixToggle(btn){const id=btn.dataset.more,body=$('#pbody'),old=body.query
   const x=body.querySelector('.ixx');if(x&&x.scrollIntoView)x.scrollIntoView({block:'nearest'})}
 async function pIndex(){const M=await metaAll();const body=$('#pbody');const J=M.juz||JUZ;
   body.className='ix';
-  const seg=`<div class="ixh"><div class="seg">${(pmode?[]:[['s','السور'],['j','الأجزاء'],['h','الأحزاب'],['r','الأرباع'],['p','الصفحات']]).map(([k,l])=>`<button data-pi="${k}" class="${pidx===k?'on':''}">${l}</button>`).join('')}</div><button class="bk" data-x aria-label="رجوع"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button></div>`;let rows='';
+  const seg=`<div class="ixh"><div class="seg">${([['s','السور'],['j','الأجزاء'],['h','الأحزاب'],['r','الأرباع'],['p','الصفحات']]).map(([k,l])=>`<button data-pi="${k}" class="${pidx===k?'on':''}">${l}</button>`).join('')}</div><button class="bk" data-x aria-label="رجوع"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button></div>`;let rows='';
   const curJ=juzOf(st.s,st.a)-1;let labels=null;
   if(pidx==='s'){rows=Object.keys(Q.names).map(s=>`<div class="ixc one" id="ix-${s}">${sRow(s,`${s}:1`,Q.page[s+":1"],+s===st.s,!pmode)}</div>`).join('');
     labels=[1,6,11,16,21,26,30,35,40,45,50,55,60,65,70,75,80,85,89,94,99,104,109,114]}
