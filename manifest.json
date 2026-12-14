@@ -1,1 +1,1 @@
-{"name":"مكتبة التفسير","short_name":"التفسير","start_url":"./","display":"standalone","dir":"rtl","lang":"ar","background_color":"#fffdf6","theme_color":"#fffdf6","icons":[{"src":"icon.png","sizes":"512x512","type":"image/png"}],"display_override":["fullscreen","standalone"]}
+{"name":"تبيان","short_name":"تبيان","start_url":"./","display":"standalone","dir":"rtl","lang":"ar","background_color":"#fffdf6","theme_color":"#fffdf6","icons":[{"src":"icon.png","sizes":"512x512","type":"image/png"}],"display_override":["fullscreen","standalone"]}
