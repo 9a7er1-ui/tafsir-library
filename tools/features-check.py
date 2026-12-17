@@ -1,0 +1,63 @@
+# فحص «الميزات المعتمدة»: يتأكد أن كل ميزة في FEATURES.md ما زالت موجودة في الكود.
+# شغّله قبل أي دمج:  python3 tools/features-check.py   (يخرج برمز ١ إن نقصت ميزة)
+import re,sys,os,json
+os.chdir(os.path.join(os.path.dirname(__file__),'..'))
+H=open('index.html',encoding='utf-8').read();W=open('sw.js',encoding='utf-8').read()
+F=lambda p:os.path.exists(p)
+C=[
+# --- عام
+('اسم التطبيق «تبيان»',lambda:'<title>تبيان' in H and json.load(open('manifest.json',encoding='utf-8'))['name']=='تبيان'),
+('أيقونة التطبيق بكل المقاسات',lambda:all(F(x) for x in ['icon.png','apple-touch-icon.png','icon-192.png','favicon.png']) and 'apple-touch-icon.png' in H),
+('الأرقام الهندية في الواجهة (toAr)',lambda:'const toAr' in H or 'function toAr' in H),
+('العمل بدون إنترنت: تنزيل التفاسير والمصحف',lambda:'id="dlData"' in H and 'id="dlMushaf"' in H),
+('النسخة الاحتياطية والاستعادة',lambda:'id="bkNow"' in H and 'id="bkRestore"' in H),
+('زر تحديث التطبيق ورقم الإصدار',lambda:'id="updNow"' in H and 'رقم الإصدار على جهازك' in H),
+('مزامنة دفتري عبر GitHub',lambda:'id="ghsave"' in H or 'id="syncnow"' in H),
+('منع إطفاء الشاشة (wakeLock) وخياره في إعدادات المصحف والتفسير',lambda:"navigator.wakeLock.request('screen')" in H and "chk('mfAwake'" in H and 'id="setAwake"' in H),
+('أقسام إعدادات التفسير تنطوي وتنسدل',lambda:"setsec.fold" in H),
+('ملء الشاشة',lambda:'id="fullScreenBtn"' in H),
+# --- المصحف
+('المصحف بخط المجمع QCF',lambda:'data/qpc.json' in W),
+('الفهرس كاملًا: السور والأجزاء والأحزاب والأرباع والصفحات',lambda:all(x in H for x in ["'السور'","'الأجزاء'","'الأحزاب'","'الأرباع'","'الصفحات'"])),
+('لوحة الفهرس واليوم والختمة والفواصل والتمييزات',lambda:all(x in H for x in ['الختمة','الفواصل','التمييزات'])),
+('زر الرجوع في اللوحة يغلق بأي ضغطة',lambda:"closest('[data-x]')" in H),
+('سطر الصفحة بخط رواء: اسم السورة الأولى فقط + رقم الصفحة + الجزء + رمز المصحف',lambda:'esc(sname(ss[0]))' in H and 'function rwFace' in H and '/* v144' in H),
+('الضغط على اسم السورة يفتح الفهرس',lambda:'data-hd="s"' in H),
+('الضغط على رقم الصفحة يظهر «الإعدادات» و«التفسير» فقط',lambda:'id="pnMenu"' in H and 'data-pm="set"' in H and 'data-pm="taf"' in H),
+('الضغط تحت آخر سطر يظهر الشريط السفلي',lambda:'e.clientY>last' in H),
+('الشريط العلوي للمصحف مخفي',lambda:'#rtop{display:none!important}' in H),
+('مسطرة الصفحات بشكل رواء (الحبة الخضراء والفقاعة)',lambda:'id="slTag"' in H and 'id="slBub"' in H),
+('عدسة البحث وزر الرجوع أسفل الصفحة بحجم ولون واحد، والرجوع ظاهر دائمًا',lambda:'id="rFind"' in H and '#rbot #rBack{display:flex!important' in H),
+('تقريب كلمات الأسطر القصيرة المتوسطة',lambda:"l.classList.add('center','short')" in H and 'mline.center:not(.pg12)' in H),
+('بطاقة الكلمة: المختصر والمعنى والإعراب والتصريف والقراءات',lambda:all(x in H for x in ['wordCardHTML','mkHTML','qiraatOf'])),
+('ملفات المختصر الخفيفة data/x',lambda:F('data/x/002.json') and 'data/x/' in H),
+('سرعة التقليب في الإعدادات',lambda:'id="mfSpeed"' in H),
+('تواصل الصفحات',lambda:"chk('mfCont'" in H),
+('تحريك النص آليًا',lambda:'function spAuto' in H),
+# --- الوضع الأفقي
+('الآيباد الأفقي: صفحتان، صفحة+تفسير، صفحة، آية ثم مختصرها، تحريك',lambda:all("['%s',"%k in H for k in ['two','panel','one','mix','auto'])),
+('الآيفون الأفقي: صفحة، صفحة+المختصر، آية ثم مختصرها، تحريك',lambda:all('data-ph="%s"'%k in H for k in ['one','panel','mix','auto'])),
+('الآيفون الأفقي: الأزرار مخفية وتظهر بلمسة على المصحف',lambda:"#v-tilawa.ph-on:not(.pill-on) #phpill{display:none!important}" in H and "if(phoneOn()){$('#rbubble').classList.remove('on');$('#v-tilawa').classList.toggle('pill-on');return}" in H),
+('الآيفون الأفقي: المعنى بالضغط الطويل فقط',lambda:"if(phoneOn()){if(lay()!=='one')return;" in H),
+('الآيفون الأفقي مع التفسير: المختصر فقط ولا استجابة للكلمات',lambda:"if(phoneOn()||lay()==='mix')return 'mukhtasar'" in H and '#v-tilawa.ph-panel #spTabs{display:none}' in H),
+('التفسير الجانبي يظهر فور التدوير',lambda:"SP.want!==key" in H),
+# --- التفسير
+('تقابل التفسيرين',lambda:'تقابل' in H or 'cmp' in H),
+('دفتري ومختاراتي والفوائد والتدبر',lambda:'دفتري' in H),
+('تلوين الحديث ودرجته وأحكامي وتصحيحاتي (من داخل التفسير)',lambda:all(x in H for x in ['function ovGrades','function ovFixes','ovOpenGrade'])),
+('مقدمات السور الخاصة بالمستخدم',lambda:'intro' in H),
+]
+# ما حُذف عمدًا بطلبه — يجب ألا يعود
+GONE=[
+('قسم الأحاديث في الإعدادات',lambda:'الأحاديث: درجة الحديث وتصحيحاتي' not in H),
+('الإعراب الآلي Treebank',lambda:'Treebank' not in H),
+('زر «المزيد» ونافذته',lambda:'id="moreBtn"' not in H),
+]
+bad=0
+for n,f in C:
+    try:ok=bool(f())
+    except Exception as e:ok=False
+    print(('✓ ' if ok else '✗ ناقصة: ')+n);bad+=not ok
+for n,f in GONE:
+    ok=bool(f());print(('✓ محذوفة كما طُلب: ' if ok else '✗ عادت وهي محذوفة بطلبه: ')+n);bad+=not ok
+print('PASS' if not bad else f'FAIL ({bad})');sys.exit(1 if bad else 0)
