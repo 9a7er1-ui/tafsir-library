@@ -34,6 +34,14 @@ C=[
 ('سرعة التقليب في الإعدادات',lambda:'id="mfSpeed"' in H),
 ('تواصل الصفحات',lambda:"chk('mfCont'" in H),
 ('تحريك النص آليًا',lambda:'function spAuto' in H),
+# --- الختمات والمظهر
+('ثلاث ختمات: التفسير والتلاوة والحفظ',lambda:"const KHN={tafsir:'التفسير',tilawa:'التلاوة',hifz:'الحفظ'}" in H and 'id="khSeg"' in H and 'const curKh=' in H),
+('التلاوة والحفظ: المعنى بالضغط الطويل على الكلمة والمختصر على رمز الآية',lambda:'async function plainCardHTML' in H and 'if(khRead()){' in H),
+('الشريطان شبه شفافين والسفلي أنزل',lambda:'#v-tilawa .rbar.bot,#v-tilawa .rbar.top{background:color-mix' in H),
+('نافذة خيارات الآية تُغلق بأي ضغطة',lambda:'function hideAct()' in H and "if(!e.target.closest('#ract'))hideAct()" in H),
+('نهاري وليلي فقط بلا خيارات ألوان الصفحة',lambda:'id="mfPg"' not in H and 'id="mfSp"' not in H and "'setPb'" not in H and "['calm','هادئ']" not in H),
+('الوضع الليلي واضح (ألوان متكيّفة)',lambda:'color:light-dark(#3f6b3f,#9fc29f);width:44px' in H and '.spwh{color:light-dark(#8a0f2a' in H),
+('فيديو احتياطي لعدم انطفاء الشاشة',lambda:'const NSV_SRC=' in H and 'function nsOn()' in H),
 # --- الوضع الأفقي
 ('الآيباد الأفقي: صفحتان، صفحة+تفسير، صفحة، آية ثم مختصرها، تحريك',lambda:all("['%s',"%k in H for k in ['two','panel','one','mix','auto'])),
 ('الآيفون الأفقي: صفحة، صفحة+المختصر، آية ثم مختصرها، تحريك',lambda:all('data-ph="%s"'%k in H for k in ['one','panel','mix','auto'])),
