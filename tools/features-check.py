@@ -54,6 +54,10 @@ C=[
 ('دفتري ومختاراتي والفوائد والتدبر',lambda:'دفتري' in H),
 ('تلوين الحديث ودرجته وأحكامي وتصحيحاتي (من داخل التفسير)',lambda:all(x in H for x in ['function ovGrades','function ovFixes','ovOpenGrade'])),
 ('مقدمات السور الخاصة بالمستخدم',lambda:'intro' in H),
+('تلوين الحديث مع «النبيء» (التحرير والتنوير)',lambda:"النبيء?|نبيء?" in H),
+('البحث في النص: فوري، بلا رجوع للأولى، بلا تجمّد',lambda:all(x in H for x in ['function sqShow(pn)','CSS.highlights.set(\'sq\'','P._dk=dock-H;',"behavior:'instant'"]) and 'sqres' not in H),
+('نقل النص إلى السورة السابقة/التالية',lambda:all(x in H for x in ['async function ovMoveSurah(dir)','data-act="mvsprev"','data-act="mvsnext"'])),
+('التحرير والتنوير: كل مقطع يبدأ من عنوان آيته',lambda:__import__('json').load(open('data/s002.json',encoding='utf-8'))['src']['tahrir'][2]['t'].startswith('[٣][سُورَة الْبَقَرَة')),
 ]
 # ما حُذف عمدًا بطلبه — يجب ألا يعود
 GONE=[
