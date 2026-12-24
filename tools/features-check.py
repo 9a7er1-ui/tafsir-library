@@ -58,6 +58,10 @@ C=[
 ('البحث في النص: فوري، بلا رجوع للأولى، بلا تجمّد',lambda:all(x in H for x in ['function sqShow(pn)','CSS.highlights.set(\'sq\'','P._dk=dock-H;',"behavior:'instant'"]) and 'sqres' not in H),
 ('نقل النص إلى السورة السابقة/التالية',lambda:all(x in H for x in ['async function ovMoveSurah(dir)','data-act="mvsprev"','data-act="mvsnext"'])),
 ('التحرير والتنوير: كل مقطع يبدأ من عنوان آيته',lambda:__import__('json').load(open('data/s002.json',encoding='utf-8'))['src']['tahrir'][2]['t'].startswith('[٣][سُورَة الْبَقَرَة')),
+('إطار الآية الحمراء ولو لآية واحدة، وإخفاء التكرار تحته',lambda:'passageHTML(D.s,x,a,TAFK.has(k))' in H and 'function dupLead(ps,s,x)' in H),
+('التظليل من التطبيق نفسه على اللمس (بلا قائمة المتصفح)',lambda:'function tsSet(box,u,v)' in H and '.tsel #v-read,.tsel #v-read *{user-select:none' in H),
+('الشريط السفلي لا يعلق على لمسة قديمة',lambda:"if(e.isPrimary)selectionMotion.pointers.clear()" in H),
+('زر «نسخ» في شريط التظليل',lambda:'data-act="copy"' in H and 'async function copySelection()' in H),
 ]
 # ما حُذف عمدًا بطلبه — يجب ألا يعود
 GONE=[
