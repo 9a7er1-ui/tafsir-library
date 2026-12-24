@@ -1125,19 +1125,25 @@ function hadithFmt(arr,skip){
    تُخفى الفقرة إن كانت آيات المقطع (أو أوله) وحدها؛ فإن سبقها كلام المفسر («القول في تأويل قوله تعالى»، «قوله تعالى») بقيت. */
 const dupN=t=>String(t).replace(/\[[^\]]*\]/g,' ').replace(/ٰ/g,'ا').replace(/[\u064B-\u065F\u06D6-\u06EDـ]/g,'').replace(/[^\u0621-\u064Aٱ]/g,'').replace(/[اأإآٱءىيوؤئ]/g,'').replace(/ة/g,'ه');
 function dupSame(a,b){if(!a||!b)return a===b;const m=Math.min(24,Math.max(4,Math.floor(b.length*.06)));if(Math.abs(a.length-b.length)>m)return false;if(a===b)return true;   // فرق يسير في الرسم بين طبعات الكتب
-  let pr=new Int32Array(b.length+1).map((_,j)=>j);const lim=b.length<12?0:Math.min(m,Math.floor(b.length*.08));
+  let pr=new Int32Array(b.length+1).map((_,j)=>j);const lim=b.length<6?0:b.length<13?1:Math.min(m,Math.floor(b.length*.08));
   for(let i=1;i<=a.length;i++){const c=new Int32Array(b.length+1).fill(9999);if(i<=m)c[0]=i;let best=9999;for(let j=Math.max(1,i-m);j<=Math.min(b.length,i+m);j++){c[j]=Math.min(pr[j]+1,c[j-1]+1,pr[j-1]+(a[i-1]===b[j-1]?0:1));if(c[j]<best)best=c[j]}if(best>lim)return false;pr=c}
   return pr[b.length]<=lim}
 function dupLead(ps,s,x){const out=new Set();if(!x||!Q.text)return out;
   const LT=/[^\u0621-\u064Aٱ]/g,let0=t=>t.replace(LT,'').length,V=[];let V0='';for(let a=x.from;a<=x.to;a++){V0+=Q.text[s+':'+a]||'';V.push([dupN(V0),let0(V0)])}
-  const own=p=>/[﴿]/.test(p)&&let0(p.replace(/﴿[^﴾]*﴾|\[[^\]]*\]/g,''))>1;   // فيها كلام للمفسر
+  const own=p=>/^\s*و?(?:قوله|القول|قال الله)\s+(?:تعالى|تعالي|سبحانه|عز|جل|في)/.test(p.replace(/[\u064B-\u065F]/g,''))||/[﴿]/.test(p)&&let0(p.replace(/﴿[^﴾]*﴾|\[[^\]]*\]/g,''))>1;   // فيها كلام للمفسر
   let i=0;while(i<ps.length&&i<4&&(/^\s*(?:\[[^\]]*\]\s*)+$/.test(ps[i])||!(s===1&&x.from===1)&&/^بسمالله?الرحم[اٰ]?نالرحيم$/.test(ps[i].replace(LT,'').replace(/ٱ/g,'ا'))))i++;
   let acc='',n=0,end=-1;const top=V[V.length-1][0].length*1.1+4;
   for(let j=i;j<ps.length-1&&!own(ps[j]);j++){const z=dupN(ps[j]);if(!z)break;acc+=z;n+=let0(ps[j].replace(/\[[^\]]*\]/g,''));if(acc.length>top)break;
-    if(V.some(([v,l])=>acc.slice(0,3)===v.slice(0,3)&&(v.length>=6||n<=l+3)&&dupSame(acc,v)))end=j}
-  for(let k=i;k<=end;k++)out.add(k);return out}
+    if(V.some(([v,l])=>(v.length>=6||n<=l+3)&&dupSame(acc,v)))end=j}
+  for(let k=i;k<=end;k++)out.add(k);
+  if(end>=0)for(let k=0;k<i;k++)if(/^\s*\[.*(?:آي|الْ?آ).*\]\s*$/.test(ps[k].replace(/[\u064B-\u065F]/g,'')))out.add(k);   // عنوان الكتاب «[٣٣][سورة الجاثية (٤٥) : آية ٣٣]» يُخفى مع الآية
+  return out}
+/* آية يتلوها كلام المفسر في الفقرة نفسها («… (٢٤) طوى القرآن…»): تُفصل الآية ليُخفى التكرار وحده ويبقى كلامه */
+function dupSplit(ps,s,x){if(!x)return;const i=/^\s*\[.*\]\s*$/.test(ps[0]||'')?1:0,m=ps[i]&&new RegExp('^([^﴿]*\\('+toAr(x.to)+'\\))\\s+(\\S[\\s\\S]*)$').exec(ps[i]);if(!m||m[1].length>4000)return;
+  if(dupLead([m[1],m[2]],s,x).has(0))ps.splice(i,1,m[1],m[2])}
 function fmt(t,x,source,loc,dupS){
   const raw=toAr(String(t)).split(/\n+/).filter(p=>p.trim());
+  if(dupS)dupSplit(raw,dupS,x);
   const dup=dupS?dupLead(raw,dupS,x):null;let dupAt=0;
   if(loc){const mi=ovMovesIn(loc);if(mi.length){const g=m=>toAr(String(m.t)).split(/\n+/).filter(q=>q.trim());{const st0=mi.filter(m=>m.p==='start').flatMap(g);dupAt=st0.length;raw.unshift(...st0)}raw.push(...mi.filter(m=>m.p!=='start').flatMap(g))}}
   const isHead=p=>/^irab_/.test(source||'')?/^(الإعراب|الصرف|البلاغة|الفوائد|الفتح|اللغة|الحواشي)\s*:?$/.test(p.trim()):source==='kathir'&&p.length<130&&(()=>{const z=p.replace(/[\u064B-\u065F\u0670\u0640]/g,'').trim();return z.length<=90&&/^(ذكر|فصل|حديث آخر)(\s|$)/.test(z)&&!/[.:؟!؛،"﴿\[]/.test(z)})();
