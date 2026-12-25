@@ -34,6 +34,15 @@ C=[
 ('سرعة التقليب في الإعدادات',lambda:'id="mfSpeed"' in H),
 ('تواصل الصفحات',lambda:"chk('mfCont'" in H),
 ('تحريك النص آليًا',lambda:'function spAuto' in H),
+# --- v152
+('الختمات في النسخة الاحتياطية والمزامنة',lambda:'function khMerge' in H and 'return {kh:U.kh,khs:' in H),
+('الختمات الثلاث تظهر معًا',lambda:"['hifz','tilawa','tafsir'].map(card)" in H),
+('سحب المسطرة من التطبيق وفوق شريط الجهاز',lambda:"$('#rbot .slw')" in H and '#rbot,#rbot *{touch-action:none}' in H and 'safe-area-inset-bottom,0px) + 6px' in H),
+('التظليل رمادي خلف النص',lambda:'.tsr{background:light-dark(#cfd0d2' in H and "Highlight(TS.r)" not in H),
+('الآيباد: الشريط الجانبي لا يغطي الكلمات',lambda:'function railFit' in H and 'id="railTab"' in H),
+('زر «موضع الآية»',lambda:'function ayahSpot' in H),
+('ابن عثيمين: آل عمران ١٦٠ و١٧٢ في موضعهما',lambda:(lambda U:all(next(x for x in U if x['from']==a)['t'].startswith('ثم قال') and len(next(x for x in U if x['from']==a)['t'])<20000 for a in (160,172)))(json.load(open('data/s003.json',encoding='utf-8'))['src']['uthaymeen'])),
+('المتشابهات وأسباب النزول لكل السور',lambda:(lambda d:len(d['mut'])>100 and len(d['asbab']['wahidi'])>70)(json.load(open('data/s002.json',encoding='utf-8')))),
 # --- الختمات والمظهر
 ('ثلاث ختمات: التفسير والتلاوة والحفظ',lambda:"const KHN={tafsir:'التفسير',tilawa:'التلاوة',hifz:'الحفظ'}" in H and 'id="khSeg"' in H and 'const curKh=' in H),
 ('التلاوة والحفظ: المعنى بالضغط الطويل على الكلمة والمختصر على رمز الآية',lambda:'async function plainCardHTML' in H and 'if(khRead()){' in H),
