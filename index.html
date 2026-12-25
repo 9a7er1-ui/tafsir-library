@@ -1296,7 +1296,7 @@ async function renderSintro(s,a){const el=$('#sintro');if(!el)return;if(a!==1){e
     return `<div class="sirow${siOpen.has(kk)?' on':''}" data-k="${kk}"><button class="sibtn" type="button">${esc(l)}<span class="sv">▾</span></button><div class="sibody">${formatIntroSection(info[k],k)}<div class="si-source"><a href="https://dorar.net/tafseer/${Number(s)}" target="_blank" rel="noopener noreferrer">الدرر السنية</a></div></div></div>`}).join('')}
 $('#sintro').addEventListener('click',e=>{const b=e.target.closest('.sibtn');if(!b)return;const row=b.closest('.sirow');const kk=row.dataset.k;
   if(siOpen.has(kk)){siOpen.delete(kk);row.classList.remove('on')}else{siOpen.add(kk);row.classList.add('on')}});
-let ayahRender=0;async function renderAyah(){const token=++ayahRender,s=st.s,a=st.a,d=await surah(s);if(!d.siraj)d.siraj=await sirajOf(s);if(!d.w)d.w=await wordsOf(s);if(token!==ayahRender||st.s!==s||st.a!==a)return;D=d;
+let ayahRender=0;async function renderAyah(){const token=++ayahRender,s=st.s,a=st.a,d=await surah(s);if(!d.siraj)d.siraj=await sirajOf(s);if(!d.w)d.w=await wordsOf(s);if(!d.q)d.q=await qiraatOf(s);if(token!==ayahRender||st.s!==s||st.a!==a)return;D=d;
   renderSintro(st.s,a);
   $('#ddS').textContent=D.name;$('#ddA').textContent=toAr(a);
   $('#aref').textContent=`سورة ${D.name} — الآية ${toAr(a)} من ${toAr(D.n)}`;
@@ -1318,7 +1318,7 @@ let PSOLO=null;const PMAXI=on=>on?'<svg viewBox="0 0 24 24" aria-hidden="true"><
 function renderPanes(keep){fixSrc();$('#cmpBtn').classList.toggle('pri',st.cmp);const two=st.cmp&&innerWidth>=900;if(!two)PSOLO=null;const n=two&&PSOLO==null?2:1;$('#cmpBtn').title=innerWidth<900?'التبديل بين آخر تفسيرين':'مقارنة تفسيرين';$('#cmpBtn').setAttribute('aria-label',$('#cmpBtn').title);$('#panes').className='panes'+(n===2?' two':'');
   $('#panes').innerHTML=(PSOLO!=null?[PSOLO]:[...Array(n)].map((_,i)=>i)).map(i=>`<div class="pane" data-p="${i}" data-ayah="${st.s}:${st.a}"><div class="phd"><div class="chips">${chipRow(i)}</div>${two?`<button type="button" class="pmax" data-pmax="${i}" aria-pressed="${PSOLO===i}" aria-label="${PSOLO===i?'الرجوع إلى تقابل التفسيرين':'تكبير هذا التفسير'}" title="${PSOLO===i?'الرجوع إلى تقابل التفسيرين':'تكبير هذا التفسير'}">${PMAXI(PSOLO===i)}</button>`:''}</div><div class="pbody">${paneBody(st.src[i]||tafSeq().vis[0])}</div></div>`).join('');$$('#panes .chip.on').forEach(c=>{try{c.scrollIntoView({block:'nearest',inline:'center'})}catch(e){}});upgAll($('#panes'));decorateSources();if(keep!==true)window.scrollTo(0,0);updStbar()}
 function has(k){const a=st.a;if(k==='wirab'||k==='wtasrif'){const ws=D.w&&D.w[a];return !!(ws&&ws.some(w=>k==='wirab'?(Array.isArray(w[1])&&w[1].length):w[2]))}if(k==='mine')return !!(D.mine&&(seg(D.mine.segs,a)||(a===1&&D.mine.intro)));if(k==='siraj')return D.siraj.some(x=>x.a===a);if(k==='irab')return IRAB.some(b=>!!seg(D.src[b[0]],a));
-  if(k==='mut')return !!D.mut[a];if(k==='asbab')return !!(seg(D.asbab.muqbil,a)||seg(D.asbab.wahidi,a));if(k==='qiraat')return !!(seg(D.src.qiraat,a)||seg(D.src.nashr,a));return !!seg(D.src[k],a)}
+  if(k==='mut')return !!D.mut[a];if(k==='asbab')return !!(seg(D.asbab.muqbil,a)||seg(D.asbab.wahidi,a));if(k==='qiraat')return !!(D.q&&D.q[a]&&Object.keys(D.q[a]).length);return !!seg(D.src[k],a)}
 /* «المختصر» ينتقل من قائمة التفاسير إلى بطاقة الكلمة (تبويب أول) */
 const TAFHID=['mukhtasar'];
 function tafSeq(){const ord=(U.set.tord||[]).filter(k=>TAFS.some(t=>t[0]===k)&&!TAFHID.includes(k));const all=[...new Set([...ord,...TAFS.map(t=>t[0]).filter(k=>!TAFHID.includes(k))])];const hid=new Set(U.set.thid||[]);let vis=all.filter(k=>!hid.has(k));if(!vis.length)vis=[all[0]];return{all,vis}}
@@ -1430,6 +1430,10 @@ function dockLayout(){const P=$('#panes');if(!P)return;
     if(d<0&&pn.scrollTop<=1){e.preventDefault();pageBy(d);return}
     if(!act())return;
     if(PSEL===null){e.preventDefault();all().forEach(p=>{p.scrollTop+=d})}else if(i!==PSEL){e.preventDefault();if(d<0)pn.scrollTop+=d}},{passive:false});
+  // v155: سهم الصعود في لوحة المفاتيح: إذا وصل العمود أعلاه يُكمل السهم الصعود بالصفحة كلها حتى قائمة اختيار التفاسير.
+  document.addEventListener('keydown',e=>{if(e.key!=='ArrowUp'||e.defaultPrevented||e.shiftKey||e.ctrlKey||e.altKey||e.metaKey||!two()||!$('#v-read').classList.contains('on')||$('#benefitsOverlay')||['#dlg','#sheet','#panel'].some(s=>$(s)?.classList.contains('on'))||e.target.closest?.('input,textarea,select,[contenteditable]'))return;
+    if(act()){const sel=PSEL===null?null:P.querySelector('.pane[data-p="'+PSEL+'"]');if(sel){if(sel.scrollTop>1)return}else if(!atTop()){e.preventDefault();all().forEach(p=>{p.scrollTop-=40});return}}
+    e.preventDefault();pageBy(-40)});
   let TT=0;P.addEventListener('touchstart',e=>{TT=Date.now();if(e.touches.length===1)ly=e.touches[0].clientY},{passive:true});
   P.addEventListener('touchmove',e=>{if(!two()||e.touches.length!==1)return;const pn=e.target.closest('.pane');if(!pn)return;const y=e.touches[0].clientY,d=ly-y;ly=y;if(d<0&&pn.scrollTop<=1){if(e.cancelable)e.preventDefault();pageBy(d)}},{passive:false}); // باللمس: كل عمود يتحرك وحده بالتمرير الأصلي، ولا ربط بين العمودين
   P.addEventListener('click',e=>{if(!act()||Date.now()-TT<1000)return;if(e.target.closest('button,input,textarea,select,a,.chips,.ptitle'))return;const pn=e.target.closest('.pane');if(!pn)return;PSEL=+pn.dataset.p;syncSel()});
@@ -1457,8 +1461,7 @@ function paneBody(k){const a=st.a;const L=LABEL[k];const none=`<div class="empty
   if(k==='siraj'){const xs=D.siraj.filter(x=>x.a===a);return title('معاني المفردات')+(xs.length?`<div class="txt" data-src="siraj" data-label="معاني المفردات">`+xs.map(x=>`<p><b class="qq">${esc(x.w)}</b>: ${esc(x.m)}</p>`).join('')+'</div>':none)}
   if(k==='irab'){const bs=IRAB.map(([b,l])=>[b,l,seg(D.src[b],a)]).filter(z=>z[2]);if(!bs.length)return title(L)+`<div class="empty">لا يوجد إعراب لهذه الآية في الكتب الثلاثة.</div>`;
     return title(L)+bs.map(([b,l,x])=>`<h4 style="color:var(--gold)">${esc(l)} <span class="tag">${rng(x)}</span></h4>${passageHTML(D.s,x,a)}<div class="txt" data-src="${b}" data-loc="${b}|${D.s}:${x.from}" data-label="${esc(l)}">${fmt(x.t,x,b,b+'|'+D.s+':'+x.from)}</div>`).join('')+`<p class="small muted">النصوص من الموسوعة القرآنية (quranpedia.net).</p>`}
-  if(k==='qiraat'){const x=seg(D.src.qiraat,a),y=seg(D.src.nashr,a);if(!x&&!y)return title(L)+none;
-    return title(L)+(x?`<h4 class="txt" style="font:700 15px 'Noto Kufi Arabic';color:var(--gold)">الموسوعة القرآنية <span class="tag">${rng(x)}</span></h4><div class="txt" data-src="qiraat" data-loc="qiraat|${D.s}:${x.from??0}" data-label="القراءات (الموسوعة القرآنية)">${fmt(x.t,null,null,'qiraat|'+D.s+':'+(x.from??0))}</div>`:'')+(y?`<h4 style="color:var(--gold)">النشر في القراءات العشر — ابن الجزري <span class="tag">${rng(y)}</span></h4><div class="txt" data-src="nashr" data-loc="nashr|${D.s}:${y.from??0}" data-label="النشر لابن الجزري">${fmt(y.t,null,null,'nashr|'+D.s+':'+(y.from??0))}</div>`:'')}
+  if(k==='qiraat')return title(L)+(D.q?`<div class="txt" data-src="markaz" data-label="القراءات (مركز تفسير)">${toArH(ayahQiraat(D.q[a]))}</div><p class="small muted">القراءات: مركز تفسير للدراسات القرآنية (CC BY ٤٫٠)</p>`:`<div class="empty">${QFAIL}</div>`);
   if(k==='asbab'){const m=(D.asbab.muqbil||[]).filter(x=>x.from<=a&&a<=x.to),w=(D.asbab.wahidi||[]).filter(x=>x.from<=a&&a<=x.to);if(!m.length&&!w.length)return title(L)+`<div class="empty">لم يُذكر لهذه الآية سبب نزول عند الواحدي.</div>`;
     return title(L)+m.map(x=>`<h4>الصحيح المسند من أسباب النزول — الوادعي <span class="tag">صحيح</span> <span class="tag">${x.whole?'سبب نزول السورة':rng(x)}</span></h4><div class="txt" data-src="muqbil" data-loc="muqbil|${D.s}:${x.from??0}" data-label="الصحيح المسند (الوادعي)">${fmt(x.t,null,null,'muqbil|'+D.s+':'+(x.from??0))}</div>`+(x.fn?`<details class="fold"><summary>الحواشي</summary><div class="txt small">${fmt(x.fn)}</div></details>`:'')).join('')
       +w.map(x=>`<h4>أسباب النزول — الواحدي <span class="tag">${x.whole?'سبب نزول السورة':rng(x)}</span></h4><div class="txt" data-src="wahidi" data-loc="wahidi|${D.s}:${x.from??0}" data-label="أسباب النزول (الواحدي)">${fmt(x.t,null,null,'wahidi|'+D.s+':'+(x.from??0))}</div>`+(x.fn?`<details class="fold"><summary>تخريج المحقق (الحميدان)</summary><div class="txt">${fmt(x.fn)}</div></details>`:'')).join('')}
@@ -2165,14 +2168,10 @@ function tasrifParts(w){if(!w||!w[2])return null;return w[2].map(([f,d,root,lemm
 function ayahWords(ws,t){if(!ws||!ws.length)return `<div class="empty">لا تتوفر بيانات الكلمات لهذه الآية.</div>`;
   const rows=ws.map((w,n)=>{const b=t==='irab'?irabParts(ws,n+1):tasrifParts(w);return `<div class="wrow"><div class="wrw"><b class="qq">${esc(w[0])}</b></div><div class="wrb">${b||'<span class="muted small">—</span>'}</div></div>`}).join('');
   return `<div class="awords">${rows}</div><p class="small muted">${t==='irab'?'الإعراب: مركز تفسير للدراسات القرآنية (CC BY 4.0)':'التصريف: مدونة القرآن العربي (corpus.quran.com)'}</p>`}
-async function qiraatHTML(s,a,max,quiet){const d=await surah(s);const x=seg(d.src.qiraat,a),y=seg(d.src.nashr,a);if(!x&&!y)return quiet?'':'<span class="muted small">لا توجد قراءات مسجَّلة لهذه الآية.</span>';
-  const cut=t=>max&&t.length>max?t.slice(0,max).replace(/\s\S*$/,'')+' …':t;
-  return (x?`<h4 class="wqh">الموسوعة القرآنية</h4><div class="txt">${fmt(cut(x.t))}</div>`:'')+(y?`<h4 class="wqh">النشر في القراءات العشر — ابن الجزري</h4><div class="txt">${fmt(cut(y.t))}</div>`:'')}
 const wtype=()=>'meaning';
 async function wordBody(s,a,i,t){
   if(t==='mukhtasar')return mkHTML(s,a,await mkOf(s));
-  if(t==='qiraat'){const [wq,ay]=await Promise.all([wordQiraat(s,a,i),qiraatHTML(s,a,500,true)]);
-    return wq+`<div class="small muted wf">مركز تفسير للدراسات القرآنية</div>`+ay}
+  if(t==='qiraat')return await wordQiraat(s,a,i)+`<div class="small muted wf">مركز تفسير للدراسات القرآنية</div>`;
   if(t==='meaning'){const x=await wordMeaning(s,a,i);return x?`<b class="qq" style="color:var(--green)">${esc(x.w)}</b>: ${esc(x.m)}`:'<span class="muted small">لا يوجد معنى مسجَّل لهذه الكلمة.</span>'}
   const ws=(await wordsOf(s))[a];const w=ws&&ws[i-1];
   const none=`<span class="muted small">لا يتوفر ${t==='irab'?'إعراب':'تصريف'} لهذه الكلمة.</span>`;
@@ -2228,16 +2227,19 @@ let railT=0;function railFit(){const v=$('#v-tilawa'),r=$('#lrail');if(!v||!r)re
   v.classList.toggle('rail-cover',c);if(!c)v.classList.remove('rail-open')}
 function railOpen(on){const v=$('#v-tilawa');v.classList.toggle('rail-open',on);clearTimeout(railT);if(on)railT=setTimeout(()=>v.classList.remove('rail-open'),6000)}
 const pageAyat=p=>{const r=[];for(const k in Q.page)if(Q.page[k]===p)r.push(k.split(':').map(Number));return r};
-async function paneFor(s,a,k){const d=await surah(s);if(!d.siraj)d.siraj=await sirajOf(s);if(!d.w)d.w=await wordsOf(s);const o=[D,st.a,st.s];D=d;st.a=a;st.s=s;let h='';try{h=paneBody(k)}finally{D=o[0];st.a=o[1];st.s=o[2]}return h}
+async function paneFor(s,a,k){const d=await surah(s);if(!d.siraj)d.siraj=await sirajOf(s);if(!d.w)d.w=await wordsOf(s);if(!d.q)d.q=await qiraatOf(s);const o=[D,st.a,st.s];D=d;st.a=a;st.s=s;let h='';try{h=paneBody(k)}finally{D=o[0];st.a=o[1];st.s=o[2]}return h}
 function spWordsHTML(ws,t){if(!ws||!ws.length)return '';const out=[];
   if(t==='wirab'){let i=0;while(i<ws.length){const w=ws[i];if(!Array.isArray(w[1])||!w[1].length){i++;continue}const key=JSON.stringify(w[1]);let j=i;while(j+1<ws.length&&JSON.stringify(ws[j+1][1])===key)j++;
       out.push(`<p class="spw"><span class="spwh">﴿${esc(ws.slice(i,j+1).map(x=>x[0]).join(' '))}﴾</span> : ${w[1].map(([wd,tx])=>esc(tx)).join(' ')}</p>`);i=j+1}}
   else ws.forEach(w=>{if(!w[2])return;out.push(`<p class="spw"><span class="spwh">﴿${esc(w[0])}﴾</span> : ${w[2].map(([f,d,root,lemma])=>esc(f)+': '+esc(d)+(lemma?' — الأصل: '+esc(lemma):'')).join(' / ')}</p>`)});
   return out.join('')}
-async function spQiraat(s,a){const Q=await qiraatOf(s),q=(Q&&Q[a])||{};let h='',prev=null;
+/* v155: قراءات الآية من مركز تفسير وحده (العشرة ورواتهم) — لقسم التفسير وللوحة الجانبية */
+const QFAIL='تعذّر تحميل القراءات؛ تحقق من الاتصال ثم أعد المحاولة.';
+function ayahQiraat(q){q=q||{};let h='',prev=null;
   Object.keys(q).map(Number).sort((x,y)=>x-y).forEach(i=>{const en=q[i],key=JSON.stringify(en);if(prev&&prev.i===i-1&&prev.k===key){prev.i=i;return}prev={i,k:key};
     en.forEach(([wd,secs,note])=>{h+=`<p class="spw"><span class="spwh">﴿${esc(wd)}﴾</span></p>`+secs.map(([ti,its])=>(ti?`<div class="small muted">${esc(ti)}</div>`:'')+its.map(([r,x])=>`<p class="spw">${r?`<b>${esc(r)}</b>: `:''}${esc(x)}</p>`).join('')).join('')+(note?`<p class="small muted spw">${esc(note)}</p>`:'')})});
-  return h+await qiraatHTML(s,a,0,true)}
+  return h||'<p class="spw">لا خلاف بين القراء في هذه الآية.</p>'}
+async function spQiraat(s,a){const Q=await qiraatOf(s);return Q?ayahQiraat(Q[a]):`<div class="empty">${QFAIL}</div>`}
 async function renderSide(){const l=lay();if(l!=='panel'&&l!=='taf'&&l!=='mix')return;const MIX=l==='mix';const tok=++SP.tok,p=+st.page||1,ks=pageAyat(p),tab=spTab();
   $('#spTabs').innerHTML=SPT.map(([k,t])=>`<button type="button" class="sptab${k===tab?' on':''}" data-spt="${k}">${t}</button>`).join('');
   $('#sidep').style.setProperty('--spfs',SPFS[+U.set.spfs||0]||1);
