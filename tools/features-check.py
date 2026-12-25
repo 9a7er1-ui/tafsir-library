@@ -74,6 +74,8 @@ C=[
 ('التظليل من التطبيق نفسه على اللمس (بلا قائمة المتصفح)',lambda:'function tsSet(box,u,v)' in H and '.tsel #v-read,.tsel #v-read *{user-select:none' in H),
 ('الشريط السفلي لا يعلق على لمسة قديمة',lambda:"if(e.isPrimary)selectionMotion.pointers.clear()" in H),
 ('زر «نسخ» في شريط التظليل',lambda:'data-act="copy"' in H and 'async function copySelection()' in H),
+# --- v154
+('قسم «القراءات» للقرآن كله (الموسوعة القرآنية والنشر)',lambda:all(json.load(open(f'data/s{s:03d}.json',encoding='utf-8'))['src'].get('qiraat') for s in range(1,114)) and sum(1 for s in range(1,115) if json.load(open(f'data/s{s:03d}.json',encoding='utf-8'))['src'].get('nashr'))>=108),
 ]
 # ما حُذف عمدًا بطلبه — يجب ألا يعود
 GONE=[

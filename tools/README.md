@@ -16,6 +16,7 @@
 | `import-tafsir-irab.py` | إعراب كل كلمة من مركز تفسير (CC BY 4.0) إلى `data/w`. |
 | `import-quranpedia-book.py` | تفسير من ملف الموسوعة القرآنية (`tafsir-book-NNN.json.gz`) إلى `src[<مفتاح>]` في `data/sNNN.json` (استُعمل لـ «نظم الدرر» بالمفتاح `nazm` ولـ «التحرير والتنوير» بالمفتاح `tahrir` مع `--skip=108:6206`). بعده: فهرس البحث ثم الضغط. |
 | `import-tafsir-qiraat.py` | قراءات كل كلمة من قاعدة tafsir-mcp (مركز تفسير، CC BY 4.0) إلى `data/q`. يستعمل مطابقة `import-tafsir-irab.py`. |
+| `import-qiraat-ayah.py` | القراءات تحت الآية (الموسوعة القرآنية والنشر) من spa5k/tafsir_api إلى `src.qiraat` و`src.nashr`، مع رد تسع كتل إلى آياتها. |
 | `import-words.py` | التصريف من Quranic Arabic Corpus (GPL) إلى `data/w`. بعد تشغيله أعد استيراد الإعراب. لا يُرفع منه إعراب آلي. |
 | `import-irab.py` | كتب الإعراب القديمة (الجدول والدعاس والمجتبى) إلى `data/sNNN.json`. غير ظاهرة في التطبيق الآن. |
 | `import-fatiha.py` | نص ابن عثيمين للفاتحة من ملف نصي. |
