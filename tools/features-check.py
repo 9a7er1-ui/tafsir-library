@@ -34,6 +34,9 @@ C=[
 ('سرعة التقليب في الإعدادات',lambda:'id="mfSpeed"' in H),
 ('تواصل الصفحات',lambda:"chk('mfCont'" in H),
 ('تحريك النص آليًا',lambda:'function spAuto' in H),
+# --- v153
+('الختمات في أول إعدادات المصحف ولكل واحدة صفحتها',lambda:'id="mfKh"' in H and 'function switchKh' in H and 'C.page=st.page' in H),
+('نافذة الإعدادات لا تنزاح يمينًا ويسارًا',lambda:'.dlg .box{overflow-x:hidden!important' in H),
 # --- v152
 ('الختمات في النسخة الاحتياطية والمزامنة',lambda:'function khMerge' in H and 'return {kh:U.kh,khs:' in H),
 ('الختمات الثلاث تظهر معًا',lambda:"['hifz','tilawa','tafsir'].map(card)" in H),
