@@ -74,11 +74,13 @@ C=[
 ('التظليل من التطبيق نفسه على اللمس (بلا قائمة المتصفح)',lambda:'function tsSet(box,u,v)' in H and '.tsel #v-read,.tsel #v-read *{user-select:none' in H),
 ('الشريط السفلي لا يعلق على لمسة قديمة',lambda:"if(e.isPrimary)selectionMotion.pointers.clear()" in H),
 ('زر «نسخ» في شريط التظليل',lambda:'data-act="copy"' in H and 'async function copySelection()' in H),
-# --- v154
-('قسم «القراءات» للقرآن كله (الموسوعة القرآنية والنشر)',lambda:all(json.load(open(f'data/s{s:03d}.json',encoding='utf-8'))['src'].get('qiraat') for s in range(1,114)) and sum(1 for s in range(1,115) if json.load(open(f'data/s{s:03d}.json',encoding='utf-8'))['src'].get('nashr'))>=108),
+# --- v155
+('القراءات من مركز تفسير وحده في التفسير وبطاقة الكلمة واللوحة الجانبية',lambda:all(x in H for x in ['function ayahQiraat(q)','data-src="markaz"','return Q?ayahQiraat(Q[a])',"if(t==='qiraat')return await wordQiraat(s,a,i)"]) and all(F(f'data/q/{s:03d}.json.gz') for s in range(1,115))),
+('تقابل التفسيرين: سهم الصعود يُكمل حتى قائمة التفاسير',lambda:"if(e.key!=='ArrowUp'" in H and 'pageBy(-40)' in H),
 ]
 # ما حُذف عمدًا بطلبه — يجب ألا يعود
 GONE=[
+('قراءات الموسوعة القرآنية والنشر',lambda:'D.src.nashr' not in H and 'd.src.nashr' not in H and 'النشر في القراءات العشر' not in H),
 ('قسم الأحاديث في الإعدادات',lambda:'الأحاديث: درجة الحديث وتصحيحاتي' not in H),
 ('الإعراب الآلي Treebank',lambda:'Treebank' not in H),
 ('زر «المزيد» ونافذته',lambda:'id="moreBtn"' not in H),
