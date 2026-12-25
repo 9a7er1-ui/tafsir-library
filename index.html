@@ -666,6 +666,9 @@ body.tilawa .stbar{padding-top:calc(6px + env(safe-area-inset-top))}
 #v-tilawa.rail-cover #lrail{transition:transform .22s,opacity .22s}
 #v-tilawa.rail-cover:not(.rail-open) #lrail{transform:translate(-80px,-50%);opacity:0;pointer-events:none}
 #v-tilawa.rail-cover.rail-open #railTab{display:none}
+/* v153: النافذة تتحرك رأسيًا فقط، فلا تنزاح يمينًا ويسارًا مع الإصبع */
+.dlg{touch-action:none}.dlg .box{overflow-x:hidden!important;overscroll-behavior:contain;touch-action:pan-y}
+#mfKh button{flex:1}
 /* v152: الختمات الثلاث معًا */
 .khc{margin-bottom:12px}.khc.on{border:2px solid var(--green)}
 .khc .kht{display:flex;align-items:center;justify-content:space-between;margin:0 0 8px}.khc .kht b{font-size:18px}
@@ -1965,7 +1968,7 @@ async function exportWord(which){const keys=which==='ayah'?[st.nbk]:which==='all
 $('#expAyah').onclick=()=>exportWord('ayah');$('#expWord').onclick=()=>exportWord('surah');$('#expAll').onclick=()=>exportWord('all');
 async function download(name,blob){try{const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),10000);return true}catch(e){return false}}
 const khProg=K=>(K.count||0)*604+(K.done||0);
-function khMerge(p){let ch=false;const one=(l,x)=>{if(!x||typeof x!=='object')return l;const a=l.u||0,b=x.u||0;if(b>a||(a===b&&khProg(x)>khProg(l))){ch=true;return Object.assign({ppd:5,done:0,count:0,log:{}},x)}return l};
+function khMerge(p){let ch=false;const one=(l,x)=>{if(!x||typeof x!=='object')return l;const a=l.u||0,b=x.u||0;if(b>a||(a===b&&khProg(x)>khProg(l))){ch=true;return Object.assign({ppd:5,done:0,count:0,log:{},page:l.page},x)}return l};
   U.kh=one(U.kh,p.kh);if(p.khs)for(const k of ['tilawa','hifz'])U.khs[k]=one(U.khs[k],p.khs[k]);
   if(ch){store.set('tl.kh',U.kh);store.set('tl.khs',U.khs);try{if($('#panel').classList.contains('on')&&ptab==='kh')pKhatma();khUpd()}catch(e){}}}
 function backupPrefs(){return {kh:U.kh,khs:{tilawa:U.khs.tilawa,hifz:U.khs.hifz},u:store.get('tl.prefs.u',0),set:U.set,div:U.div,hl:U.hl,fav:U.fav,tf:st.tf,fs:st.fs,afs:st.afs}}
@@ -2287,7 +2290,7 @@ const grp=s=>rtrack.querySelector(`.pgrp[data-s=${s}]`);
 function buildNeighbours(tok){const base=+grp('cur').dataset.p,step=stepN();const out=[];
   [['next',base+step],['prev',base-step]].forEach(([slot,np])=>{const old=grp(slot);if(old)old.remove();if(np<1||np>604)return;const g=mkGroup(spread(np),slot);rtrack.appendChild(g);out.push(fillGroup(g))});
   T.nb=Promise.all(out).then(()=>{if(tok!==T.tok)return;const b=+grp('cur').dataset.p;[b+step,b-step].forEach(x=>{if(x>=1&&x<=604)pageFont(x)});[b+2*step,b-2*step].forEach(x=>{if(x>=1&&x<=604){pageFont(x);pageJSON(x).catch(()=>0)}})})}
-function titleUpdate(){requestAnimationFrame(railFit);const g=grp('cur');const p=+g.dataset.p;const k0=firstOfPage(p).split(':').map(Number);
+function titleUpdate(){try{const C=curKh();if(C.page!==st.page){C.page=st.page;const k=U.khs.cur==='tafsir'?'kh':'khs';store.set('tl.'+k,U[k])}}catch(e){}requestAnimationFrame(railFit);const g=grp('cur');const p=+g.dataset.p;const k0=firstOfPage(p).split(':').map(Number);
   $('#rttl').textContent=`${sname(k0[0])} • الجزء ${toAr(juzOf(k0[0],k0[1]))}`;$('#rpn').textContent=toAr(p);$('#rslider').value=p;slTag(p);khUpd();
   $('#rbubble').classList.remove('on');$('#ract').classList.remove('on');
   const rd=$('#rDir');if(rd){rd.classList.toggle('r',p%2===1);rd.classList.toggle('l',p%2===0)}
@@ -2661,6 +2664,9 @@ function pDay(){const k=dayKey();const[s,a]=k.split(':');const pb=$('#pbody');co
   <div class="pc"><div class="small muted" style="margin-bottom:6px">آية اليوم — ${esc(sname(s))}، الآية ${toAr(a)} • صفحة ${toAr(Q.page[k])}</div><div class="tdb qup" data-k="${k}" data-c="{}" style="font-size:24px;border:0">${esc(Q.text[k])}</div>
   <button class="lk" data-pa="daytaf">التفسير ‹</button>
   <div class="acts"><button class="pri" data-pa="daytil">في مصحف التلاوة</button><button data-pa="daynext">آية أخرى</button><button data-pa="dayshare">مشاركة صورة</button></div></div>`;upgAll(pb)}
+/* v153: كل ختمة تتذكر آخر صفحة كنتَ فيها، والانتقال إليها يفتح صفحتها */
+function switchKh(k){if(!KHN[k])return;if(k!==U.khs.cur){curKh().page=st.page;U.khs.cur=k;const C=curKh();store.set('tl.kh',U.kh);saveU('khs');
+    const t=C.page||(C.done?Math.min(604,C.done+1):0);khUpd();if(t&&t!==st.page)setPage(t);else refreshPages();toast('ختمة '+KHN[k]+' — صفحة '+toAr(st.page))}}
 function pKhatma(){const K=curKh();const pb=$('#pbody');const today=new Date().toISOString().slice(0,10);const doneT=K.log[today]||0;
   const from=Math.min(604,K.done+1),to=Math.min(604,K.done+K.ppd);const pct=Math.round(100*K.done/604);
   const days=Object.keys(K.log).sort().slice(-7);const wk=days.reduce((t,d)=>t+K.log[d],0);
@@ -2675,7 +2681,7 @@ function pKhatma(){const K=curKh();const pb=$('#pbody');const today=new Date().t
   pb.innerHTML=PH('الختمة')+`<div id="khSeg">${['hifz','tilawa','tafsir'].map(card).join('')}</div>
   <h3 style="margin:16px 4px 8px">إحصاءات خفيفة</h3><div class="pc stats" style="flex-direction:column;gap:6px"><span>صفحات قرأتها آخر ٧ أيام مسجّلة: <b>${toAr(wk)}</b></span><span>مجموع الصفحات المسجّلة: <b>${toAr(tot)}</b></span><span>آيات في دفتري: <b>${toAr(nbN)}</b></span><span>الآيات المظلَّلة: <b>${toAr(Object.keys(U.hl).length)}</b> • المفضلة: <b>${toAr(Object.keys(U.fav).length)}</b></span></div>`;
   pb.querySelectorAll('.khppd').forEach(i=>i.onchange=()=>{const n=+fromAr(i.value),k=i.dataset.k,C=k==='tafsir'?U.kh:U.khs[k];if(n>=1&&n<=100){C.ppd=n;C.u=Date.now();saveU(k==='tafsir'?'kh':'khs')}pKhatma()});
-  $('#khSeg').addEventListener('click',e=>{const b=e.target.closest('button[data-k]');if(!b)return;U.khs.cur=b.dataset.k;saveU('khs');pKhatma();khUpd();refreshPages()})}
+  $('#khSeg').addEventListener('click',e=>{const b=e.target.closest('button[data-k]');if(!b)return;switchKh(b.dataset.k);pKhatma()})}
 function panelAct(b){const a=b.dataset.pa;const K=curKh();const today=new Date().toISOString().slice(0,10);
   if(a==='daytaf'){const k=dayKey();closePanel();st.page=Q.page[k];st.hl=k;save();show('mushaf');setTimeout(()=>openTaf(k),350)}
   if(a==='daytil'){const k=dayKey();closePanel();jumpKey(k);if(!$('#v-tilawa').classList.contains('on'))show('tilawa')}
@@ -2824,7 +2830,12 @@ function mushafSettings(){
   const chk=(id,on,l)=>row(l,`<input type="checkbox" id="${id}" ${on?'checked':''} style="min-height:auto;width:22px;height:22px">`);
   const AUTO=[[0,'إيقاف'],[30,'٣٠ ثانية'],[60,'٦٠ ثانية'],[120,'١٢٠ ثانية']];
   dialog(`<h2 style="margin-top:0">إعدادات المصحف</h2>
-  <div class="setsec" style="border:0;margin:0;padding:0"><h3>المظهر</h3>
+  <div class="setsec" style="border:0;margin:0;padding:0"><h3>الختمات</h3>
+   <div class="seg" id="mfKh" style="display:flex">${['hifz','tilawa','tafsir'].map(k=>`<button data-v="${k}" class="${U.khs.cur===k?'on':''}">${KHN[k]}</button>`).join('')}</div>
+   <p class="small muted" id="mfKhT" style="margin:8px 0"></p>
+   <button class="btn" id="mfKhGo" style="width:100%">الورد والتقدّم في الختمات الثلاث</button>
+  </div>
+  <div class="setsec"><h3>المظهر</h3>
    ${row('النمط',`<div class="seg" id="mfMode">${[['light','نهاري'],['dark','ليلي']].map(([k,l])=>`<button data-v="${k}" class="${(isDarkNow()?'dark':'light')===k?'on':''}">${l}</button>`).join('')}</div>`)}
   </div>
   <div class="setsec"><h3>القراءة</h3>
@@ -2840,6 +2851,8 @@ function mushafSettings(){
   <div class="row" style="margin-top:12px"><button class="btn" data-close>إغلاق</button></div>`);
   const segOn=(id,fn)=>$(id).addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;$$(id+' button').forEach(x=>x.classList.toggle('on',x===b));fn(b.dataset.v)});
   segOn('#mfMode',v=>{U.set.mode=v;saveU('set');applyTheme()});
+  const khT=()=>{$('#mfKhT').textContent='أنت الآن في ختمة '+KHN[U.khs.cur]+'، صفحة '+toAr(st.page)};khT();segOn('#mfKh',v=>{switchKh(v);khT()});
+  $('#mfKhGo').onclick=()=>{closeDlg();openPanel('kh')};
   $('#mfTwo').onchange=e=>{U.set.two=e.target.checked;U.set.lay=e.target.checked?'two':'one';saveU('set');refreshPages();applyLay()};
   $('#mfVert').onchange=e=>{U.set.vert=e.target.checked;saveU('set');refreshPages()};
   $('#mfAwake').onchange=e=>{U.set.awake=e.target.checked;saveU('set');wake()};
