@@ -83,6 +83,7 @@ C=[
 ('عبس ٢٥: «أَنَّا» بالهمزة (v157)',lambda:'"80:25":"\u0623' in open('data/quran.json',encoding='utf-8').read()),
 # --- v158
 ('الحواشي عند أرقامها: السهم على اللابتوب والضغط على اللمس، وفي البحث',lambda:all(x in H for x in ['function fnSplit(raw)','function fnLink(ps,blocks)','function fnLate(prev,next)','function fnOpen(m,pin)',"e.pointerType!=='mouse'||e.buttons",'template class="fns"','const fr=fnHits(pn,q)']) and "fn=loc?fnPrep(raw,source,x):null" in H),
+('رقم الحاشية لا يُخرج الكلمة عن السطر في سفاري (v159)',lambda:'replace(FN_UNIT,' in H and '.txt .fnw{display:inline-block' in H),
 ]
 # ما حُذف عمدًا بطلبه — يجب ألا يعود
 GONE=[
