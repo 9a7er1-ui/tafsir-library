@@ -811,6 +811,8 @@ const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v)
 
 /* sources */
 const TAFS=[['mine','تفسيري'],['kathir','ابن كثير'],['tabari','الطبري'],['baghawi','البغوي'],['qurtubi','القرطبي'],['saadi','السعدي'],['mukhtasar','المختصر'],['uthaymeen','ابن عثيمين'],['adwa','أضواء البيان'],['nazm','نظم الدرر'],['tahrir','التحرير والتنوير']];
+/* تفاسيري الخاصة: أسماؤها ونصوصها من حساب المستخدم وجهازه فقط، ولا يوضع منها شيء في هذا المستودع */
+const PVB=store.get('tl.pv',[]).filter(b=>b&&/^pv_\w+$/.test(b.id));for(const b of PVB)TAFS.push([b.id,b.label]);
 const SECS=[['siraj','معاني المفردات'],['qiraat','القراءات'],['mut','المتشابهات'],['asbab','أسباب النزول'],['wirab','إعراب الكلمات'],['wtasrif','التصريف']];
 const IRAB=[['irab_jadwal','الجدول في إعراب القرآن — محمود صافي'],['irab_daas','إعراب القرآن وبيانه — الدعاس وآخرون'],['irab_mujtaba','المجتبى من مشكل إعراب القرآن — الخراط']];
 const LABEL=Object.fromEntries([...TAFS,...SECS,...IRAB,['kathir','ابن كثير']]);
@@ -895,7 +897,7 @@ async function packMigrate(){try{if(!navigator.onLine||!window.caches)return;con
   await Promise.all([w(),w()])}catch(e){}}
 window.packMigrate=packMigrate;setTimeout(packMigrate,8000);
 const pad=n=>String(n).padStart(3,'0');
-async function surah(s){if(!cache[s]){cache[s]=await getJSON(`data/s${pad(s)}.json`);try{ovReloc(cache[s])}catch(e){}}return cache[s]}
+async function surah(s){if(!cache[s]){const d=await getJSON(`data/s${pad(s)}.json`);try{await pvAttach(d)}catch(e){}if(!cache[s]){cache[s]=d;try{ovReloc(d)}catch(e){}}}return cache[s]}
 /* v152: مقاطع ابن عثيمين أُعيدت إلى آياتها، فتصحيحات المستخدم المحفوظة عليها تنتقل مع نصها */
 function ovReloc(d){const pre='uthaymeen|'+d.s+':',es=OV.edits.filter(e=>!e.deleted&&String(e.loc||'').startsWith(pre)&&e.orig);if(!es.length)return;let N=null;
   for(const e of es){const o=nzs(e.orig),segs=d.src.uthaymeen||[],cur=segs.find(x=>x.from===+e.loc.slice(pre.length));if(cur&&nzs(cur.t).includes(o))continue;
@@ -1264,6 +1266,7 @@ async function searchTafsir(q){const my=++sTok,nq=norm(q);const box=$('#sres');b
     if(my!==sTok)return;
     parts.forEach(a=>res.push(...a));done+=grp.length;
     box.innerHTML=`<p class="muted">جارٍ البحث… ${toAr(done)} / ${toAr(order.length)} سورة</p>`}
+  try{res.push(...await pvSearch(q,400));if(my!==sTok)return;res.sort((a,b)=>a.s-b.s)}catch(e){}
   box.innerHTML=`<h2>${toAr(res.length)} نتيجة في التفاسير</h2>`+res.slice(0,400).map(r=>{const sn=r.n.slice(Math.max(0,r.p-70),r.p+nq.length+90);
     return `<button class="res" data-k="${r.s}:${r.x.from}" data-src="${r.k}"><div class="ref">${esc(LABEL[r.k])} — ${esc(sname(r.s))} ${toAr(r.x.from)}${r.x.to>r.x.from?'–'+toAr(r.x.to):''}</div><div class="small">…${esc(sn).replace(esc(nq),'<mark>'+esc(nq)+'</mark>')}…</div></button>`}).join('')}
 setTimeout(()=>{try{loadSidx().catch(()=>{})}catch(e){}},6000);
@@ -1568,6 +1571,56 @@ const ovSched=()=>{clearTimeout(ovT);ovT=setTimeout(ovSync,500)};
 function ovPaint(){const el=$('#ovSt');if(el)el.textContent=!ovSess?'المزامنة غير مفعّلة — ادخل بالبريد لتصل التعديلات إلى بقية أجهزتك':ovErr?ovErr:ovBusy?'جارٍ المزامنة…':'مزامنة فعّالة — '+(ovSess.email||'')}
 setInterval(()=>{if(document.visibilityState==='visible')ovSync()},25000);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')ovSync()});window.addEventListener('online',ovSync);
+/* ---------- تفاسيري الخاصة (الحساب + الجهاز) ----------
+   النص يُرفع إلى جدول tafsir_private المحمي (لا يقرؤه إلا صاحبه) وتُحفظ نسخة على الجهاز (IndexedDB) فتعمل دون إنترنت، وفهرس بحثها على الجهاز وحده. */
+let PVD=null,pvBusy=false,pvMsg='';
+const pvDb=()=>PVD||(PVD=new Promise((ok,no)=>{const q=indexedDB.open('tibyan-private',1);q.onupgradeneeded=()=>q.result.createObjectStore('b');q.onsuccess=()=>ok(q.result);q.onerror=()=>{PVD=null;no(q.error)}}));
+const pvTx=async(mode,fn)=>{const db=await pvDb();return new Promise((ok,no)=>{const t=db.transaction('b',mode),r=fn(t.objectStore('b'));t.oncomplete=()=>ok(r&&r.result);t.onerror=t.onabort=()=>no(t.error)})};
+const pvGet=(b,s)=>pvTx('readonly',o=>o.get(b+'|'+s));
+const pvPut=(b,s,v,d)=>pvTx('readwrite',o=>o.put({v,d,n:d.map(x=>norm(x.t))},b+'|'+s));
+const pvKeys=()=>pvTx('readonly',o=>o.getAllKeys());
+const pvSave=()=>store.set('tl.pv',PVB.map(b=>({id:b.id,label:b.label,m:b.m||{}})));
+async function pvAttach(d){for(const b of PVB){const r=await pvGet(b.id,d.s);if(r&&r.d)d.src[b.id]=r.d;else delete d.src[b.id]}}
+function pvAdd(id,label){let b=PVB.find(x=>x.id===id);if(!b){b={id,label,m:{}};PVB.push(b);TAFS.push([id,label]);TAFK.add(id)}b.label=label;const t=TAFS.find(x=>x[0]===id);if(t)t[1]=label;LABEL[id]=label;return b}
+function pvDrop(id){const i=PVB.findIndex(b=>b.id===id);if(i>=0)PVB.splice(i,1);const j=TAFS.findIndex(t=>t[0]===id);if(j>=0)TAFS.splice(j,1);TAFK.delete(id);for(const s in cache)if(cache[s].src)delete cache[s].src[id];
+  st.src=st.src.map((k,n)=>k===id?(n?'tabari':'kathir'):k);save()}
+async function pvWipe(ids){const all=!ids;ids=ids||PVB.map(b=>b.id);for(const id of ids)pvDrop(id);pvSave();try{await pvTx('readwrite',o=>all?o.clear():o.delete(IDBKeyRange.bound(ids[0]+'|',ids[0]+'|\uffff')))}catch(e){}pvRefresh()}
+async function pvRefresh(){for(const s in cache)try{await pvAttach(cache[s])}catch(e){}if(D&&$('#v-read').classList.contains('on')){refreshChips();if(st.src.some(k=>/^pv_/.test(k)))ovRerender()}}
+const pvB64=u=>{let o='';for(let i=0;i<u.length;i+=32768)o+=String.fromCharCode.apply(null,u.subarray(i,i+32768));return btoa(o)};
+const pvZip=async o=>{await loadFflate();return pvB64(window.fflate.gzipSync(new TextEncoder().encode(JSON.stringify(o))))};
+const pvUnzip=async t=>{const b=atob(t),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return JSON.parse(new TextDecoder().decode(await gunz(u)))};
+const PVU=SBU+'/rest/v1/tafsir_private';
+function pvPaint(m){if(m!=null)pvMsg=m;const el=$('#pvSt');if(!el)return;el.textContent=pvMsg||(!ovSess?'ادخل بحسابك أولًا.':PVB.length?'':'لا توجد تفاسير خاصة بعد.');
+  const l=$('#pvList');if(l)l.innerHTML=PVB.map(b=>`<div class="set-row"><label>${esc(b.label)}</label><span class="small muted">${toAr(Object.keys(b.m||{}).length)} سورة</span></div>`).join('')}
+/* إضافة ملف: يُرفع إلى الحساب أولًا، ولا يُحفظ على الجهاز إلا بعد نجاح الرفع */
+async function pvImport(file){if(pvBusy)return;if(!ovSess){ovAccount();return toast('ادخل بحسابك أولًا')}pvBusy=true;
+  try{pvPaint('جارٍ قراءة الملف…');let j;try{j=JSON.parse(await file.text())}catch(e){throw new Error('الملف غير صالح')}
+    if(!j||j.fmt!=='tibyan-private-1'||!Array.isArray(j.books)||!j.books.every(b=>/^pv_\w+$/.test(b.id)&&b.label&&b.surahs))throw new Error('الملف غير صالح');
+    try{if(navigator.storage&&navigator.storage.persist)await navigator.storage.persist()}catch(e){}
+    const have=await pvRemote(),jobs=[];for(const b of j.books)for(const s of Object.keys(b.surahs))jobs.push([b,+s]);let done=0,i=0;
+    const send=async rows=>{const r=await fetch(PVU+'?on_conflict=owner_id,book,s',{method:'POST',headers:{...ovH(await ovTok()),Prefer:'resolution=merge-duplicates,return=minimal'},body:JSON.stringify(rows)});if(!r.ok)throw new Error('تعذّر الرفع إلى حسابك، أعد المحاولة')};
+    const w=async()=>{while(i<jobs.length){const[b,s]=jobs[i++],x=b.surahs[s];if(have[b.id]?.[s]!==x.v)await send([{book:b.id,s,ver:x.v,data:await pvZip(x.d),updated_at:new Date().toISOString()}]);done++;pvPaint(`جارٍ الرفع إلى حسابك… ${toAr(done)} من ${toAr(jobs.length)}`)}};
+    await Promise.all([w(),w(),w()]);
+    for(const b of j.books)await send([{book:b.id,s:0,ver:b.label,data:'',updated_at:new Date().toISOString()}]);
+    for(const b of j.books){const q=pvAdd(b.id,b.label);q.m=q.m||{};for(const s of Object.keys(b.surahs)){await pvPut(b.id,+s,b.surahs[s].v,b.surahs[s].d);q.m[s]=b.surahs[s].v}}
+    pvSave();await pvRefresh();pvPaint('تمت الإضافة ✓ وستصل إلى بقية أجهزتك عند فتح التطبيق فيها بالحساب نفسه.')}
+  catch(e){pvPaint(e.message||'تعذّرت الإضافة')}finally{pvBusy=false}}
+async function pvRemote(){const r=await fetch(PVU+'?select=book,s,ver&order=book,s&limit=1000',{headers:ovH(await ovTok())});if(!r.ok)throw new Error('تعذّر الاتصال بحسابك');const o={};for(const x of await r.json())(o[x.book]||(o[x.book]={}))[x.s]=x.ver;return o}
+/* تنزيل ما تغيّر من الحساب إلى هذا الجهاز */
+async function pvSync(){if(pvBusy||!ovSess||!navigator.onLine||!window.indexedDB)return;pvBusy=true;let ch=false;
+  try{const R=await pvRemote(),keys=new Set(await pvKeys());
+    for(const b of PVB.slice())if(!(R[b.id]&&R[b.id][0])){pvDrop(b.id);await pvTx('readwrite',o=>o.delete(IDBKeyRange.bound(b.id+'|',b.id+'|\uffff')));ch=true}
+    for(const id of Object.keys(R)){if(!R[id][0]||!/^pv_\w+$/.test(id))continue;const old=PVB.find(b=>b.id===id);if(!old||old.label!==R[id][0])ch=true;const b=pvAdd(id,R[id][0]);b.m=b.m||{};
+      const need=Object.keys(R[id]).filter(s=>s!=='0'&&(b.m[s]!==R[id][s]||!keys.has(id+'|'+s)));let i=0,n=0;
+      const w=async()=>{while(i<need.length){const s=need[i++],r=await fetch(`${PVU}?select=data&book=eq.${id}&s=eq.${s}`,{headers:ovH(await ovTok())});if(!r.ok)throw new Error('تعذّر التنزيل من حسابك');const[row]=await r.json();if(!row)continue;await pvPut(id,+s,R[id][s],await pvUnzip(row.data));b.m[s]=R[id][s];ch=true;n++;pvPaint(`جارٍ التنزيل إلى هذا الجهاز… ${toAr(n)} من ${toAr(need.length)}`)}};
+      try{await Promise.all([w(),w(),w()])}finally{pvSave()}}
+    pvSave();pvPaint('')}
+  catch(e){pvPaint(e.message||'')}finally{pvBusy=false;if(ch)await pvRefresh();pvPaint()}}
+/* البحث فيها على الجهاز وحده */
+async function pvSearch(q,max){const nq=norm(q),out=[];if(!nq||!PVB.length)return out;
+  for(const b of PVB)for(let s=1;s<=114&&out.length<max;s++){if(!b.m||!b.m[s])continue;const r=await pvGet(b.id,s);if(!r)continue;r.n.forEach((t,i)=>{const p=t.indexOf(nq);if(p>=0)out.push({s,k:b.id,x:r.d[i],n:t,p})})}
+  return out.sort((a,b)=>a.s-b.s)}
+setTimeout(pvSync,3000);window.addEventListener('online',()=>pvSync());
 /* ---------- حفظ التعديلات ---------- */
 function ovAdd(tb,rec){rec.id=uid();rec.ts=ovTs();rec.dirty=true;rec.deleted=false;OV[tb].push(rec);ovSave();ovSched();return rec}
 function ovMark(tb,id,patch){const r=OV[tb].find(x=>x.id===id);if(!r)return;Object.assign(r,patch,{ts:ovTs(),dirty:true});ovSave();ovSched()}
@@ -1657,10 +1710,10 @@ function ovFixes(){const es=OV.edits.filter(e=>!e.deleted).sort((a,b)=>b.ts-a.ts
   dialog(`<h2>تصحيحاتي</h2>${es.length?es.map(e=>`<div class="ovres"><div class="small muted">${e.cls==='mv'?'نقل إلى '+((ovMv(e)||{}).s?'سورة '+esc(sname((ovMv(e)||{}).s)||'')+' — ':'')+'الآية '+toAr((ovMv(e)||{}).a||'')+((ovMv(e)||{}).p==='start'?' (في أولها)':' (في آخرها)'):e.kind==='text'?'تعديل نص':'تعديل تنسيق'+(nm[e.cls]?': '+esc(nm[e.cls]):'')}</div><div class="txt" style="font-size:18px">${esc(e.orig)}${e.kind==='text'?' ← '+esc(e.repl):''}</div><button class="btn" data-del="${e.id}" type="button">إلغاء التعديل</button></div>`).join(''):'<p class="muted">لا تعديلات بعد.</p>'}<div class="row" style="margin-top:10px"><button class="btn" data-close type="button">إغلاق</button></div>`);
   $$('#dlgbox [data-del]').forEach(b=>b.onclick=()=>{ovMark('edits',b.dataset.del,{deleted:true});ovRerender();ovFixes()})}
 function ovAccount(){dialog(`<h2>الحساب والمزامنة</h2><div id="ovSt" class="small muted"></div>${ovSess?`<div class="row" style="display:flex;gap:8px;flex-wrap:wrap;margin:10px 0"><button class="btn" id="ovNow" type="button">زامن الآن</button><button class="btn" id="ovOut" type="button">خروج</button></div>`:`<label class="field">البريد<input id="ovE" type="email" autocomplete="email" dir="ltr"></label><label class="field">كلمة السر<input id="ovP" type="password" autocomplete="current-password" dir="ltr"></label><div class="row" style="display:flex;gap:8px;margin-top:10px"><button class="btn pri" id="ovIn" type="button">دخول</button><button class="btn" id="ovUp" type="button">حساب جديد</button></div>`}<div class="small muted" style="margin:12px 0 6px">نسخة احتياطية</div><div class="row" style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="ovExp" type="button">حفظ نسخة</button><label class="btn" style="cursor:pointer">استعادة<input id="ovImp" type="file" accept="application/json" hidden></label><button class="btn" data-close type="button">إغلاق</button></div>`);ovPaint();
-  const go=async su=>{try{await ovAuth($('#ovE').value.trim(),$('#ovP').value,su);OV.le='';OV.lg='';OV.edits.forEach(x=>x.dirty=true);OV.grades.forEach(x=>x.dirty=true);ovSave();toast('تم الدخول');ovAccount();ovSync()}catch(e){$('#ovSt').textContent=e.message}};
+  const go=async su=>{try{await ovAuth($('#ovE').value.trim(),$('#ovP').value,su);OV.le='';OV.lg='';OV.edits.forEach(x=>x.dirty=true);OV.grades.forEach(x=>x.dirty=true);ovSave();toast('تم الدخول');ovAccount();ovSync();pvSync()}catch(e){$('#ovSt').textContent=e.message}};
   if($('#ovIn')){$('#ovIn').onclick=()=>go(false);$('#ovUp').onclick=()=>go(true)}
-  if($('#ovNow'))$('#ovNow').onclick=()=>{ovSync();toast('جارٍ المزامنة')};
-  if($('#ovOut'))$('#ovOut').onclick=()=>{ovSess=null;store.set('tl.sb.sess',null);ovAccount()};
+  if($('#ovNow'))$('#ovNow').onclick=()=>{ovSync();pvSync();toast('جارٍ المزامنة')};
+  if($('#ovOut'))$('#ovOut').onclick=()=>{ovSess=null;store.set('tl.sb.sess',null);pvWipe();ovAccount()};
   $('#ovExp').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({edits:OV.edits,grades:OV.grades})],{type:'application/json'}));a.download='tafsir-ov-backup.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000)};
   $('#ovImp').onchange=async e=>{try{const j=JSON.parse(await e.target.files[0].text());for(const[tb,k]of[['edits','edits'],['grades','grades']])for(const x of j[k]||[]){const c=OV[tb].find(y=>y.id===x.id);if(!c)OV[tb].push({...x,dirty:true});else if(x.ts>c.ts)Object.assign(c,x,{dirty:true})}ovSave();ovSched();ovRerender();toast('استُعيدت النسخة')}catch(err){toast('الملف غير صالح')}}}
 /* نقرة على شارة الدرجة تفتح تفاصيلها، ونقرة على الحديث الملوّن تبحث عن درجته */
@@ -1951,6 +2004,7 @@ let readerSearchToken=0;
 async function readerTafSearch(term,box){const token=++readerSearchToken;box.innerHTML='<p class="muted">جارٍ البحث…</p>';try{const d=await loadSidx(),ws=norm(term).match(/[ء-ي]+/g)||[];let cand=null;
   for(const w of ws){const ids=new Set(sidxIds(d,w));cand=cand?new Set([...cand].filter(i=>ids.has(i))):ids}if(!cand)cand=new Set();const by={};[...cand].sort((a,b)=>a-b).forEach(i=>{const[s,k,n]=d.segs[i];(by[s]||(by[s]=[])).push([k,n])});const res=[];
   for(const s of Object.keys(by)){if(token!==readerSearchToken||!box.isConnected)return;const data=cache[s]||await getJSON(`data/s${pad(s)}.json`);for(const[k,n]of by[s]){const x=k==='mine'?data.mine?.segs[n]:data.src?.[k]?.[n];if(x&&norm(x.t).includes(norm(term)))res.push({s,k,x})}if(res.length>=100)break}
+  try{res.push(...await pvSearch(term,100));res.sort((a,b)=>a.s-b.s)}catch(e){}
   if(token!==readerSearchToken||!box.isConnected)return;box.innerHTML=`<p class="small muted">${toAr(res.length)} نتيجة${res.length>=100?' — أول مئة نتيجة':''}</p>`+res.slice(0,100).map(({s,k,x})=>`<button class="res" data-src="${k}" data-k="${s}:${x.from}"><div class="ref">${esc(LABEL[k])} — ${esc(sname(s))} ${toAr(x.from)}</div><div class="small">${hl(x.t.slice(Math.max(0,x.t.indexOf(term)-50),Math.max(0,x.t.indexOf(term)-50)+180),term)}</div></button>`).join('')
   }catch(e){if(token===readerSearchToken)box.innerHTML='<p class="muted">تعذّر البحث؛ نزّل بيانات التفاسير للعمل دون اتصال.</p>'}}
 function trashDialog(){const items=allQuotes().filter(({q})=>q.deleted);dialog(`<h2>المحذوفات</h2>${items.length?items.map(({q})=>`<article class="benefit-quote"><div>${esc(q.label)}</div><div class="txt">${esc(q.t)}</div><button class="btn" data-trash-restore="${esc(q.id)}">استعادة</button><button class="btn" data-trash-purge="${esc(q.id)}">حذف نهائي</button></article>`).join(''):'<p>لا توجد مقتطفات محذوفة.</p>'}<button class="btn" data-close>إغلاق</button>`);
@@ -2752,7 +2806,14 @@ async function tafSettings(){let F=null;try{F=await getJSON('files.json')}catch(
    <div class="mlist" id="mlist">${all.map(k=>`<div class="mrow" data-k="${k}"><span class="mh" aria-label="اسحب للترتيب">☰</span><span class="mn">${esc(LABEL[k])}</span><button type="button" class="btn" data-mv="-1" aria-label="أعلى">▲</button><button type="button" class="btn" data-mv="1" aria-label="أسفل">▼</button><input type="checkbox" aria-label="إظهار ${esc(LABEL[k])}" ${hid.has(k)?'':'checked'}></div>`).join('')}</div>
    <div class="row"><button class="btn" id="mReset">الترتيب الافتراضي</button></div>
   </div>
+  <div class="setsec"><h3>تفاسيري الخاصة</h3>
+   <p class="small muted" style="margin:0 0 6px">تُحفظ في حسابك وعلى أجهزتك فقط، ولا يراها غيرك.</p>
+   <div id="pvList"></div>
+   <div class="row"><button class="btn" id="pvAcc" type="button">الحساب</button><label class="btn pri" style="cursor:pointer">إضافة ملف<input id="pvFile" type="file" accept=".json,application/json" hidden></label></div>
+   <div id="pvSt" class="small muted" style="margin-top:6px" role="status"></div>
+  </div>
   <div class="row" style="margin-top:12px"><button class="btn" id="tafReset">الافتراضي</button><button class="btn" data-close>إغلاق</button></div>`);
+  $('#pvAcc').onclick=ovAccount;$('#pvFile').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)pvImport(f)};if(!pvBusy)pvMsg='';pvPaint();
   const segOn=(id,fn)=>$(id).addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;$$(id+' button').forEach(x=>x.classList.toggle('on',x===b));fn(b.dataset.v)});
   const swOn=(id,key)=>$(id).addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;$$(id+' button').forEach(x=>x.classList.toggle('on',x===b));U.set[key]=b.dataset.v;saveU('set');applyTheme()});
   segOn('#setMode',v=>{U.set.mode=v;saveU('set');applyTheme()});segOn('#setLh',v=>{U.set.tlh=v;saveU('set');applyTheme()});
