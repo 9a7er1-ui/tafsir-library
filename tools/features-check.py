@@ -77,6 +77,9 @@ C=[
 # --- v155
 ('القراءات من مركز تفسير وحده في التفسير وبطاقة الكلمة واللوحة الجانبية',lambda:all(x in H for x in ['function ayahQiraat(q)','data-src="markaz"','return Q?ayahQiraat(Q[a])',"if(t==='qiraat')return await wordQiraat(s,a,i)"]) and all(F(f'data/q/{s:03d}.json.gz') for s in range(1,115))),
 ('تقابل التفسيرين: سهم الصعود يُكمل حتى قائمة التفاسير',lambda:"if(e.key!=='ArrowUp'" in H and 'pageBy(-40)' in H),
+# --- v156
+('تفاسيري الخاصة: الإضافة والمزامنة والبحث والمسح عند الخروج',lambda:all(x in H for x in ['async function pvImport(file)','async function pvSync()','async function pvSearch(q,max)','<h3>تفاسيري الخاصة</h3>','await pvAttach(d)',"store.set('tl.sb.sess',null);pvWipe()"])),
+('التفاسير الخاصة ليست في المستودع',lambda:not any(b'"fmt":"tibyan-private' in open(os.path.join(r,f),'rb').read(300) for r,_,fs in os.walk('.') if '.git' not in r.split(os.sep) for f in fs)),
 ]
 # ما حُذف عمدًا بطلبه — يجب ألا يعود
 GONE=[
