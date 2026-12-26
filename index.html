@@ -687,7 +687,8 @@ body.tilawa .stbar{padding-top:calc(6px + env(safe-area-inset-top))}
   #v-read>.ayahbar:first-child .btn.dd{white-space:nowrap;overflow:hidden;font-size:13px}
 }
 /* v158: رقم الحاشية وإطارها */
-.txt .fnm{position:relative;white-space:nowrap;color:var(--green);font-weight:400;cursor:pointer;border-radius:6px;-webkit-tap-highlight-color:transparent}
+.txt .fnw{display:inline-block;white-space:nowrap;text-align-last:auto;text-indent:0}
+.txt .fnm{position:relative;color:var(--green);font-weight:400;cursor:pointer;border-radius:6px;-webkit-tap-highlight-color:transparent}
 .txt .fnm::after{content:"";position:absolute;inset:-6px -7px}
 .txt .fnm.on,.txt .fnm:focus-visible{background:var(--green2);outline:none}
 #fnpop{position:fixed;z-index:71;box-sizing:border-box;width:max-content;max-width:min(400px,calc(100vw - 16px));overflow-y:auto;overscroll-behavior:contain;padding:9px 14px;font-size:calc(var(--fs)*.88);background:var(--paper);border:1px solid var(--line);border-top:3px solid var(--gold);border-radius:12px;box-shadow:0 8px 28px #0003;direction:rtl}
@@ -1243,8 +1244,10 @@ function fnPrep(raw,source,x){const f=fnSplit(raw),A=D&&D.src&&D.src[source],i=A
   if(i>=0&&f.blocks.every(b=>b.pg)){const pv=A[i-1]&&f.blocks.length?fnLate(A[i-1],x):null;if(pv)f.blocks[0].skip=new Set(pv.ns.map(n=>n.n+n.t.join('\n')));late=fnLate(x,A[i+1])}
   if(late&&late.ns.length){const l=f.blocks[f.blocks.length-1];f.blocks.push({a:l?l.b:0,b:f.body.length,ns:late.ns,late:1})}
   return f.blocks.length?f:null}
+/* الكلمة ورقمها وما يليه من ترقيم وحدة لا تنقسم: سفاري يُخرج الكلمة الملاصقة للرقم عن حافة السطر فتنسحب الصفحة يمينًا ويسارًا (v159) */
+const FN_UNIT=/[^\s<>&;]{0,40}<span class="fnm"[^>]*>\([٠-٩]+\)<\/span>[.،؛:؟!»)\]"'…-]*/g;
 /* الأرقام تصير مواضع ضغط، ونصوص الحواشي في <template> (خارج النص فلا تدخل في التظليل والنسخ)، وما لم يُعرف رقمه يبقى ظاهرًا في موضعه */
-function fnShow(ps,f,nl){const{at,notes}=fnLink(ps,f.blocks),out=ps.map((h,p)=>{if(!at[p])return h;let k=0;return h.replace(FN_TOK,(m,n)=>{if(!n)return m;const z=at[p][k++];return z?`<span class="fnm" role="button" tabindex="0" data-fn="${z.join('.')}" aria-label="الحاشية ${n}">${m}</span>`:m})});
+function fnShow(ps,f,nl){const{at,notes}=fnLink(ps,f.blocks),out=ps.map((h,p)=>{if(!at[p])return h;let k=0;return h.replace(FN_TOK,(m,n)=>{if(!n)return m;const z=at[p][k++];return z?`<span class="fnm" role="button" tabindex="0" data-fn="${z.join('.')}" aria-label="الحاشية ${n}">${m}</span>`:m}).replace(FN_UNIT,'<span class="fnw">$&</span>')});
   let tpl='',c=0;const left={};
   f.blocks.forEach((b,i)=>b.ns.forEach((n,j)=>{const h=n.t.map(()=>nl[c++]).filter(z=>z&&z!=='\u0004').map(z=>z.replace(/^\u0003/,''));
     if(notes[i][j])tpl+=`<div data-fn="${i}.${j}">${h.map(z=>`<p>${z}</p>`).join('')}</div>`;
