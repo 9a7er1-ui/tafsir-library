@@ -80,6 +80,7 @@ C=[
 # --- v156
 ('تفاسيري الخاصة: الإضافة والمزامنة والبحث والمسح عند الخروج',lambda:all(x in H for x in ['async function pvImport(file)','async function pvSync()','async function pvSearch(q,max)','<h3>تفاسيري الخاصة</h3>','await pvAttach(d)',"store.set('tl.sb.sess',null);pvWipe()"])),
 ('التفاسير الخاصة ليست في المستودع',lambda:not any(b'"fmt":"tibyan-private' in open(os.path.join(r,f),'rb').read(300) for r,_,fs in os.walk('.') if '.git' not in r.split(os.sep) for f in fs)),
+('السورة ورقم الآية بين القوسين بحجم رقم الحاشية (v168)',lambda:'.ayr{font-size:.6em;line-height:0}' in H and 'return ayCit(paneRaw(k))' in H),
 ('رقم الحاشية أصغر من النص (٦٠٪) ومرفوع قليلًا (v167)',lambda:'.txt .fnm{position:relative;top:-.5em;font-size:.6em;line-height:0;' in H),
 ('العودة إلى المكان نفسه عند فتح التطبيق: الصفحة أو التفسير بسطره وقسمه (v166)',lambda:all(x in H for x in ['async function atBack()','setTimeout(atBack,60)','function atSave()',"window.addEventListener('pagehide',atSave)",'o.mh=[MH.m,MH.sec]'])),
 ('منع القفل يُطلب من جديد فورًا إن أوقفه الجهاز (v166)',lambda:"x.addEventListener('release'" in H and 'setTimeout(wake,' in H),
@@ -90,7 +91,7 @@ C=[
 ('الحواشي عند أرقامها: السهم على اللابتوب والضغط على اللمس، وفي البحث',lambda:all(x in H for x in ['function fnSplit(raw)','function fnLink(ps,blocks)','function fnLate(prev,next)','function fnOpen(m,pin)',"e.pointerType!=='mouse'||e.buttons",'template class="fns"','const fr=fnHits(pn,q)']) and "fn=loc?fnPrep(raw,source,x):null" in H),
 ('رقم الحاشية لا يُخرج الكلمة عن السطر في سفاري (v159)',lambda:'replace(FN_UNIT,' in H and '.txt .fnw{display:inline-block' in H),
 # --- v160
-('التفسير الخاص المقسّم: الأقسام بترتيبها، والمفصّل والمتصل، وملء النافذة',lambda:all(x in H for x in ['function mhBody(k,x)','المفصّل</button>','المتصل</button>','#v-read.mhfull','if(x.p)return mhBody(k,x)']) and re.findall(r"^(?:const MHS=\[| )\['(\w)','",H,re.M)==list('gmtrlbiqns')),
+('التفسير الخاص المقسّم: الأقسام بترتيبها، والمفصّل والمتصل، وملء النافذة',lambda:all(x in H for x in ['function mhBody(k,x)','المفصّل</button>','المتصل</button>','#v-read.mhfull','if(x.p)return mhBody(k,x)']) and re.findall(r"^(?:const MHS=\[| )\['(\w)','",H,re.M)==list('gmtsrlbiqn')),
 ('التفسير الخاص المقسّم: الحواشي والفوائد إلى دفتري، والبحث في قسم، ومقدمات السورة، والمقارنة لغير الجوال',lambda:all(x in H for x in ['mhPop(d,m)','class="mhfn"','function mhSend(','function mhFind(k)','async function mhIntro()','const mhNo2='])),
 ('التفسير الخاص المقسّم: التظليل للعناوين وحدها، لا للشرح (v161)',lambda:'.mhx .txt p.mhv,.mhx .txt p.sh{background:' in H and 'mhcur' not in H),
 ('شريط الأقسام لا يخرج عن شاشة الآيفون (v162)',lambda:'.mhsecs:has(.mhs:nth-child(7)) .mhs{min-width:28px' in H),

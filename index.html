@@ -689,6 +689,7 @@ body.tilawa .stbar{padding-top:calc(6px + env(safe-area-inset-top))}
 /* v158: رقم الحاشية وإطارها */
 .txt .fnw{display:inline-block;white-space:nowrap;text-align-last:auto;text-indent:0}
 .txt .fnm{position:relative;top:-.5em;font-size:.6em;line-height:0;color:var(--green);font-weight:400;cursor:pointer;border-radius:6px;-webkit-tap-highlight-color:transparent}
+.ayr{font-size:.6em;line-height:0}
 .txt .fnm::after{content:"";position:absolute;inset:-11px -10px}
 .txt .fnm.on,.txt .fnm:focus-visible{background:var(--green2);outline:none}
 #fnpop{position:fixed;z-index:71;box-sizing:border-box;width:max-content;max-width:min(400px,calc(100vw - 16px));overflow-y:auto;overscroll-behavior:contain;padding:9px 14px;font-size:calc(var(--fs)*.88);background:var(--paper);border:1px solid var(--line);border-top:3px solid var(--gold);border-radius:12px;box-shadow:0 8px 28px #0003;direction:rtl}
@@ -1614,7 +1615,16 @@ function switchSrc(d,i=0){const pn=$(`#panes .pane[data-p="${i}"]`);if(!pn||!D)r
 function refreshChips(){if(!D||!$('#v-read').classList.contains('on'))return;const before=st.src.slice();fixSrc();$$('#panes .pane').forEach((p,i)=>{p.querySelector('.chips').innerHTML=chipRow(i);if(st.src[i]!==before[i]){p.querySelector('.pbody').innerHTML=paneBody(st.src[i]);upgAll(p);decorateSources()}});updStbar()}
 function title(lbl,x,src,text){return `<div class="ptitle"><b>${esc(lbl)}</b><div class="psrch"><input class="sq-in" type="search" inputmode="search" enterkeyhint="search" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="بحث في النص" aria-label="بحث في نص التفسير"><span class="sq-n" aria-live="polite"></span><button type="button" class="sq-b" data-sq="-1" aria-label="النتيجة السابقة">↑</button><button type="button" class="sq-b" data-sq="1" aria-label="النتيجة التالية">↓</button></div>${x?`<span class="rng">${rng(x)}</span>`:''}${text?`<button class="btn small" data-act="addall" data-src="${src}" data-label="${esc(lbl)}" data-t="${encodeURIComponent(text)}">حفظ النص كاملًا</button>`:''}</div>`}
 const TAFK=new Set(TAFS.map(t=>t[0]));   // كتب التفسير وحدها (لا المعاني والقراءات وغيرها)
-function paneBody(k){const a=st.a;const L=LABEL[k];const none=`<div class="empty">لا يوجد في «${esc(L)}» شيء لهذه الآية.</div>`;
+/* ---------- v168: السورة ورقم الآية بين القوسين بحجم رقم الحاشية (للعرض فقط) ----------
+   لا يُصغَّر إلا ما بدأ باسم سورة ثم رقم؛ فلا تدخل صفحات المراجع مثل (ص: ١٦٩) */
+let ayRX=null;
+const ayFold=t=>t.replace(/[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06ED\u0640]/g,'').replace(/[أإآٱ]/g,'ا').replace(/ى/g,'ي').replace(/ؤ/g,'و').replace(/ئ/g,'ي').replace(/\s+/g,' ').trim();
+function ayRef(o,b){if(!ayRX){const n=[...Object.values(Q.names),'براءة','بني إسرائيل','المؤمن','حم السجدة','الم السجدة','الدهر','تبارك','الانشراح','اقرأ','ن','القتال','تبت','اللهب','عم','التطفيف','المؤمنين','المنافقين','الكافرين','الصافات','الشعرا','سبإ','الأنبيا','النسا','الإسرا'].map(ayFold).sort((a,z)=>z.length-a.length).join('|');
+    ayRX=new RegExp(`^(?:(?:و|انظر:? )?(?:سورة )?(?:${n}|(?:ال)?ايه|(?:ال)?اية) ?[:،؛-]? ?(?:(?:ال)?اي(?:ة|ه|ات|تان|تين) ?:? ?)?[0-9٠-٩][0-9٠-٩ ،,.و/\\\\–—-]*[؛;،]? ?)+$`)}
+  const t=ayFold(b);return !(o==='('&&/^ص /.test(t.replace(':',' ')))&&ayRX.test(t)}
+const ayCit=h=>/[\[(]/.test(h)?h.split(/(<[^>]*>)/).map((z,i)=>i%2?z:z.replace(/([\[(])([^\[\](){}﴿﴾]{3,90})([\])])/g,(m,o,b)=>/[0-9٠-٩]/.test(b)&&ayRef(o,b)?`<span class="ayr">${m}</span>`:m)).join(''):h;
+function paneBody(k){return ayCit(paneRaw(k))}
+function paneRaw(k){const a=st.a;const L=LABEL[k];const none=`<div class="empty">لا يوجد في «${esc(L)}» شيء لهذه الآية.</div>`;
   if(k==='mine'){if(!D.mine)return title(L)+`<div class="empty">«تفسيري» لم يُضَف لهذه السورة بعد.</div>`;let h='';const x=seg(D.mine.segs,a);const basm=D.s===1&&a===1&&x;
     const items=[];if(a===1){if(D.mine.intro)items.push(['intro','مقدمة السورة',D.mine.intro]);(D.mine.introExtra||[]).forEach((e,i)=>items.push(['x'+i,e.title,e.t]));if(basm)items.push(['basm','البسملة',x.t])}
     if(items.length){h+=`<div class="introbar">`+items.map(([id,t])=>`<button class="chip${OPEN.has(D.s+id)?' on':''}" data-intro="${id}">${esc(t)}</button>`).join('')+`</div>`;
@@ -1787,13 +1797,13 @@ setTimeout(pvSync,3000);window.addEventListener('online',()=>pvSync());
 const MHS=[['g','الغريب','<path d="M12 3a7.6 7.6 0 0 1 7.6 7.6c0 2.5-1 4.1-2.4 5.6V21H9.6v-3H7.4c-1 0-1.7-.8-1.7-1.7v-2.4l-2.1-.6 2-3.4C6 6 8.4 3 12 3z"/><path d="M10.3 8.4a2 2 0 1 1 3 1.9c-.8.4-1.1.8-1.1 1.6M12.2 14.5h.01"/>'],
  ['m','المعنى الإجمالي','<path d="M5 6h14M10 10.7h9M7 15.3h12M13 20h6"/>'],
  ['t','التفسير','<path d="M12 6C9 4 6 4 3 5v14c3-1 6-1 9 1 3-2 6-2 9-1V5c-3-1-6-1-9 1Zm0 0v14"/>'],
+ ['s','سبب النزول','<path d="M12 4v12M7 11.500l5 5 5-5M5 20.500h14"/>'],
  ['r','الفوائد التربوية','<path d="M12 21v-9M12 12C12 8 9 5.5 4.5 5.5 4.5 9.500 7.500 12 12 12zM12 15c0-3.300 2.600-5.700 7.500-5.700 0 4-3 5.700-7.500 5.700zM8 21h8"/>','تربوية'],
  ['l','الفوائد العلمية','<path d="M9 17c0-3-4-4-4-9a7 7 0 0 1 14 0c0 5-4 6-4 9M9 18h6M10 21h4"/>','علمية'],
  ['b','البلاغة','<path d="M20.500 3.500C12 3.500 7 8.200 6.500 16.200M20.500 3.500c.4 7.200-3.600 12.700-11.700 12.700H6.500L4 20.500M16 8.200l-8 7M15.500 12.500h-4.300"/>','بلاغية'],
  ['i','مشكل الإعراب','<path d="M8 4H5v16h3M16 4h3v16h-3M10 9.700a2.100 2.100 0 1 1 3.100 1.800c-.8.500-1.100.9-1.100 1.700M12 16h.01"/>'],
  ['q','القراءات ذات الأثر','<path d="M4 10v4M8 7v10M12 4v16M16 7v10M20 10v4"/>'],
- ['n','الناسخ والمنسوخ','<path d="M4 8h14l-3.500-3.500M20 16H6l3.500 3.500"/>'],
- ['s','سبب النزول','<path d="M12 4v12M7 11.500l5 5 5-5M5 20.500h14"/>']];
+ ['n','الناسخ والمنسوخ','<path d="M4 8h14l-3.500-3.500M20 16H6l3.500 3.500"/>']];
 const MHN=Object.fromEntries(MHS.map(z=>[z[0],z])),MHR=/\uE000(\d+)\uE001/g;
 const MH={m:'seg',sec:'t',two:false,want:null,pend:null,key:''};
 const mhIc=p=>`<svg viewBox="0 0 24 24" aria-hidden="true">${p}</svg>`;
