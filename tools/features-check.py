@@ -80,6 +80,7 @@ C=[
 # --- v156
 ('تفاسيري الخاصة: الإضافة والمزامنة والبحث والمسح عند الخروج',lambda:all(x in H for x in ['async function pvImport(file)','async function pvSync()','async function pvSearch(q,max)','<h3>تفاسيري الخاصة</h3>','await pvAttach(d)',"store.set('tl.sb.sess',null);pvWipe()"])),
 ('التفاسير الخاصة ليست في المستودع',lambda:not any(b'"fmt":"tibyan-private' in open(os.path.join(r,f),'rb').read(300) for r,_,fs in os.walk('.') if '.git' not in r.split(os.sep) for f in fs)),
+('رقم الحاشية أصغر من النص (٦٠٪) ومرفوع قليلًا (v167)',lambda:'.txt .fnm{position:relative;top:-.5em;font-size:.6em;line-height:0;' in H),
 ('العودة إلى المكان نفسه عند فتح التطبيق: الصفحة أو التفسير بسطره وقسمه (v166)',lambda:all(x in H for x in ['async function atBack()','setTimeout(atBack,60)','function atSave()',"window.addEventListener('pagehide',atSave)",'o.mh=[MH.m,MH.sec]'])),
 ('منع القفل يُطلب من جديد فورًا إن أوقفه الجهاز (v166)',lambda:"x.addEventListener('release'" in H and 'setTimeout(wake,' in H),
 ('الملف الخاص المضاف أثناء عمل آخر ينتظر ولا يُتجاهل (v165)',lambda:'if(pvBusy){toast(' in H and 'while(pvBusy)await' in H),
