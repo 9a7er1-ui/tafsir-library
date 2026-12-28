@@ -741,6 +741,10 @@ body.tilawa .stbar{padding-top:calc(6px + env(safe-area-inset-top))}
 .mhnt{flex:1;min-width:0;font:calc(var(--fs)*.88)/var(--tlh,1.8) var(--tf);color:light-dark(#000,var(--ink));overflow-wrap:anywhere}.mhnt p{margin:0}
 .mhnt .qq{color:light-dark(#800020,#e8a0b2)}.mhnt .hd{color:light-dark(#7a4a06,#dcb46a)}
 .mhall{border:1px solid var(--mh);background:none;color:var(--mh);border-radius:999px;min-height:36px;padding:4px 16px;font-size:13px;font-weight:700;margin:4px 0 12px}
+.mhpre{border:1px solid var(--line);border-radius:10px;overflow:hidden;margin-bottom:6px}.mhpre:has(+.passage){margin-bottom:14px}
+.mhpre>summary{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:46px;padding:10px 14px;background:light-dark(#f3efe4,#232923);color:var(--ink);font:700 15px "TLKufi","Noto Kufi Arabic",sans-serif;list-style:none;cursor:pointer}.mhpre>summary::-webkit-details-marker{display:none}
+.mhpre>summary::after{content:"▾";font-size:13px;color:var(--mute);transition:transform .18s}.mhpre[open]>summary{color:var(--mh);border-bottom:1px solid var(--line)}.mhpre[open]>summary::after{transform:rotate(180deg)}
+.mhprb{padding:10px 14px 4px}
 #fnpop .mhx{display:flex;gap:8px;border-top:1px solid var(--line);margin-top:8px;padding-top:7px}
 #fnpop .mhx button{border:1px solid var(--mh);background:none;color:var(--mh);border-radius:999px;min-height:34px;padding:3px 14px;font-size:13px;font-weight:700;display:inline-flex;align-items:center;gap:5px}#fnpop .mhx svg{width:17px;height:17px}
 :root{--mhh:var(--ph,#cfe8d3)}
@@ -1504,7 +1508,7 @@ function sqRun(pn){sqClear(pn);const box=pn.querySelector('.psrch'),inp=pn.query
     pn._sq={n:hits.length,cur:-1,v:inp.value}}
   bs.forEach(b=>b.disabled=pn._sq.n<2);sqGo(pn,0)}
 function sqRect(pn){const z=pn._sq;if(!z||z.cur<0)return null;if(z.rs)return z.rs[z.cur]?z.rs[z.cur].getBoundingClientRect():null;const m=pn.querySelector(`mark.sq[data-k="${z.cur}"]`);return m?m.getBoundingClientRect():null}
-function sqShow(pn){showRect(pn,()=>sqRect(pn))}
+function sqShow(pn){const z=pn._sq,e=z&&(z.rs?z.rs[z.cur]?.startContainer.parentElement:pn.querySelector(`mark.sq[data-k="${z.cur}"]`)),d=e?.closest('.mhpre:not([open])');if(d)d.open=true;showRect(pn,()=>sqRect(pn))}
 function showRect(pn,get){let r=get();if(!r)return;const P=$('#panes'),sc=scroller(),isW=sc===window,by=d=>{if(isW)window.scrollBy({top:d,behavior:'instant'});else sc.scrollBy({top:d,behavior:'instant'})};
   if(P.classList.contains('two')&&P.classList.contains('fit')){   // التقابل: العمود يتحرك وحده بعد تثبيت الصفحة
     if(!P.classList.contains('dk')&&P._dk!=null){by(P.getBoundingClientRect().top-P._dk);dockLayout();r=get()}
@@ -1796,7 +1800,7 @@ const mhIc=p=>`<svg viewBox="0 0 24 24" aria-hidden="true">${p}</svg>`;
 const mhIs=k=>!!(D&&D.src&&D.src[k]&&D.src[k][0]&&D.src[k][0].p);
 const mhFull=()=>$('#v-read').classList.contains('mhfull');
 const mhPlain=t=>t.replace(MHR,'');
-const mhNorm=x=>norm(x.p?x.p.map(q=>mhPlain(q.t)).concat(x.f||[]).join(' '):x.t);
+const mhNorm=x=>norm(x.p?[...(x.pre||[]),x].flatMap(z=>z.p.map(q=>mhPlain(q.t)).concat(z.f||[])).join(' '):x.t);
 const mhFill=x=>{if(x.p&&x.t==null)x.t=x.p.map(q=>mhPlain(q.t)).join('\n');return x};
 const mhReset=()=>{MH.m='seg';MH.sec='t'};
 /* شكل الشريط (b) ولونه (c): من إعدادات التفسير، ويبقيان حتى يغيّرهما */
@@ -1812,6 +1816,11 @@ const mhSecs=xs=>{const h=new Set();xs.forEach(x=>x.p.forEach(q=>h.add(q.s)));re
 const mhQ=h=>h.replace(/(﴿[^﴾]*﴾)/g,m=>'<span class="qq">'+m.replace(/\s*۝([٠-٩]+)/g,(z,n)=>` <span class="ve" aria-label="${n}">۝${n}</span>`)+'</span>');
 function mhFrame(x){let h='';for(let a=x.from;a<=x.to;a++)h+=`<span class="pa${a===st.a&&x.to>x.from?' cur':''}" data-a="${a}">${esc(Q.text[D.s+':'+a]||'')} <span class="ve">۝${toAr(a)}</span></span> `;return `<div class="passage">${h}</div>`}
 const mhActs=(c,n)=>`<div class="mhact${c}"><button type="button" data-mha="copy" title="نسخ" aria-label="نسخ ${n}">${icon('copy')}</button><button type="button" data-mha="nb" title="إلى دفتري" aria-label="إرسال ${n} إلى دفتري">${mhIc('<path d="M6 3h12v18l-6-4-6 4zM12 7v6M9 10h6"/>')}</button></div>`;
+/* بنرات فوق إطار الآيات في قسم «التفسير»: x.pre=[{h:العنوان,p:[فقرات],f:[حواشٍ]}]، ورمز كل بنر z0 وz1… */
+const mhPreOn=new Set();
+const mhPres=x=>(x.pre||[]).map((r,i)=>{const z='z'+i;MHN[z]=[z,r.h];return{from:x.from,to:x.to,p:r.p.map(q=>({...q,s:z})),f:r.f||[]}});
+const mhPreH=(k,x)=>mhPres(x).map((y,i)=>{const id=`${k}|${D.s}:${x.from}#z${i}`;return `<details class="mhpre" data-z="z${i}" data-id="${id}"${mhPreOn.has(id)?' open':''}><summary>${esc(MHN['z'+i][1])}</summary><div class="mhprb">${mhSec(k,y,'z'+i)}</div></details>`}).join('');
+$('#panes').addEventListener('toggle',e=>{const d=e.target;if(d.matches?.('.mhpre')&&d.isConnected)mhPreOn[d.open?'add':'delete'](d.dataset.id)},true);
 /* قسم من مقطع: النص، ثم فهرس حواشيه المطوي */
 function mhSec(k,x,sec){const us=mhUnits(x,sec),loc=`${k}|${D.s}:${x.from}#${sec}`,ns=[];
   const ps=us.map(u=>mhQ(esc(toAr(mhPlain(u.t)===u.t?u.t:u.t.replace(MHR,(m,n)=>`\uE000${String.fromCharCode(0xE100+ns.push(x.f[n]||'')-1)}\uE001`)))).replace(/\uE000([\s\S])\uE001/g,(m,c)=>{const n=c.charCodeAt(0)-0xE100;return `<span class="fnm" role="button" tabindex="0" data-fn="${n}" aria-label="الحاشية ${toAr(n+1)}">(${toAr(n+1)})</span>`}));
@@ -1825,21 +1834,21 @@ function mhSec(k,x,sec){const us=mhUnits(x,sec),loc=`${k}|${D.s}:${x.from}#${sec
   return `<div class="txt" data-src="${k}" data-loc="${loc}" data-label="${esc(LABEL[k])}" data-mh="${x.from}|${sec}">${h}${fs.length?`<template class="fns">${fs.map((z,i)=>`<div data-fn="${i}"><p>${z}</p></div>`).join('')}</template>`:''}</div>`+
     (fs.length?`<details class="mhfn"><summary>الحواشي (${toAr(fs.length)})</summary>${fs.map((z,i)=>`<div class="mhn" data-n="${i}"><button type="button" data-mhn="${i}" title="إلى موضعها" aria-label="إلى موضع الحاشية ${toAr(i+1)}">(${toAr(i+1)})</button><div class="mhnt"><p>${z}</p></div>${mhActs('','الحاشية')}</div>`).join('')}<button type="button" class="mhall" data-mha="all">نسخ الكل</button></details>`:'')}
 function mhBody(k,x){const two=st.cmp&&innerWidth>=900&&!mhNo2()&&PSOLO==null;if(two!==MH.two){MH.two=two;if(two)mhReset()}
-  if(MH.want&&MH.want.k===k){MH.m='seg';MH.sec=MH.want.sec;MH.pend={...MH.want,a:st.a};MH.want=null}
+  if(MH.want&&MH.want.k===k){MH.m='seg';MH.sec=MH.want.sec;MH.pend={...MH.want,a:st.a};MH.want=null;if(/^z/.test(MH.sec)){mhPreOn.add(`${k}|${D.s}:${x.from}#${MH.sec}`);MH.sec='t'}}
   const arr=[...D.src[k]].sort((a,b)=>a.from-b.from),all=MH.m==='all'&&!two,have=mhSecs(all?arr:[x]),sec=have.includes(MH.sec)?MH.sec:have.includes('t')?'t':have[0],{c,b}=mhOpt(),j=arr.indexOf(x),bk=PVB.find(z=>z.id===k),near=d=>!!arr[j+d]||!!(bk&&bk.m&&bk.m[D.s+d]);
   const ar=d=>mhIc(d<0?'<path d="M9 5l7 7-7 7"/>':'<path d="M15 5l-7 7 7 7"/>');
   return `<div class="mhx" data-k="${k}" data-c="${c}" data-b="${b}">${title(LABEL[k],all?null:x,k,x.t)}`+
    `<div class="mhmode">${two?'':`<div class="mhseg" role="group" aria-label="طريقة العرض"><button type="button" data-mhm="seg" class="${all?'':'on'}" aria-pressed="${!all}">المفصّل</button><button type="button" data-mhm="all" class="${all?'on':''}" aria-pressed="${all}">المتصل</button></div>`}<button type="button" class="mhfind" data-mhf title="البحث في قسم" aria-label="البحث في قسم من التفسير">${mhIc('<circle cx="11" cy="11" r="6.500"/><path d="m16 16 4.500 4.500"/>')}</button></div>`+
    `<div class="mhbar"><div class="mhnav">${all?'':`<button type="button" data-mhg="-1" aria-label="المقطع السابق" title="المقطع السابق"${near(-1)?'':' disabled'}>${ar(-1)}</button>`}<button type="button" class="mhsr" data-mhi aria-label="مقدمات سورة ${esc(D.name)}" title="مقدمات السورة">سورة ${esc(D.name)} ${mhIc('<path d="M6 9l6 6 6-6"/>')}</button>${all?'':`<span class="mhr">${rng(x)}</span><button type="button" data-mhg="1" aria-label="المقطع التالي" title="المقطع التالي"${near(1)?'':' disabled'}>${ar(1)}</button>`}${two?'':`<button type="button" class="mhsw" data-mhm="${all?'seg':'all'}" title="تغيير طريقة العرض">${all?'المفصّل':'المتصل'}</button>`}</div>`+
    `<div class="mhsecs" role="group" aria-label="أقسام التفسير">${have.map(z=>`<button type="button" class="mhs${z===sec?' on':''}" data-mhs="${z}" data-n="${MHN[z][1]}" aria-label="${MHN[z][1]}" aria-pressed="${z===sec}">${mhIc(MHN[z][2])}<span>${MHN[z][1]}</span></button>`).join('')}</div></div>`+
-   (all?arr.filter(z=>z.p.some(q=>q.s===sec)):[x]).map(z=>`<section class="mhp" data-from="${z.from}">${all?`<div class="mhph">${rng(z)}</div>`:''}${mhFrame(z)}${mhSec(k,z,sec)}</section>`).join('')+
+   (all?arr.filter(z=>z.p.some(q=>q.s===sec)):[x]).map(z=>`<section class="mhp" data-from="${z.from}">${all?`<div class="mhph">${rng(z)}</div>`:''}${sec==='t'?mhPreH(k,z):''}${mhFrame(z)}${mhSec(k,z,sec)}</section>`).join('')+
    '</div>'}
 /* ---- المواضع والتمرير ---- */
 const mhTop=()=>{const b=document.body.classList.contains('tilawa')?$('#panes .mhbar'):null;return b?parseFloat(getComputedStyle(b).top)||0:($('header.top')?.offsetHeight||0)};
 const mhBot=pn=>{const b=mhFull()&&pn.querySelector('.mhbar');return b?mhTop()+b.offsetHeight:0};   // أسفل الشريط الثابت
 const mhBy=d=>{const s=scroller();s.scrollBy({top:d,behavior:'instant'})};
 function mhTo(pn,el,gap=8){if(!el)return;if(mhFull())mhBy(el.getBoundingClientRect().top-mhBot(pn)-gap);else showRect(pn,()=>el.getBoundingClientRect())}
-function mhHere(pn){const y=mhBot(pn)+6,ps=[...pn.querySelectorAll('.mhx .txt p[data-i]')],p=ps.find(z=>z.getBoundingClientRect().bottom>y);if(!p)return null;const s=p.closest('.mhp'),f=+s.dataset.from,first=p===s.querySelector('p[data-i]')&&p.getBoundingClientRect().top>y;return{from:f,i:p.dataset.i,a:first?Math.max(f,st.a>=f&&st.a<=(seg(D.src[pn.querySelector('.mhx').dataset.k],f)||{to:f}).to?st.a:f):+p.dataset.v.split('-')[0],first,off:p.getBoundingClientRect().top-y}}
+function mhHere(pn){const y=mhBot(pn)+6,ps=[...pn.querySelectorAll('.mhx .txt p[data-i]:not(.mhpre p)')],p=ps.find(z=>z.getBoundingClientRect().bottom>y);if(!p)return null;const s=p.closest('.mhp'),f=+s.dataset.from,first=p===s.querySelector('p[data-i]:not(.mhpre p)')&&p.getBoundingClientRect().top>y;return{from:f,i:p.dataset.i,a:first?Math.max(f,st.a>=f&&st.a<=(seg(D.src[pn.querySelector('.mhx').dataset.k],f)||{to:f}).to?st.a:f):+p.dataset.v.split('-')[0],first,off:p.getBoundingClientRect().top-y}}
 function mhPaint(pn){fnHide();const k=pn.querySelector('.mhx').dataset.k;pn.querySelector('.pbody').innerHTML=paneBody(k);upgAll(pn);decorateSources();mhTune()}
 async function mhGo(a,s=st.s){fnHide();st.s=s;st.a=a;save();await renderAyah();syncTaf()}
 /* في «المتصل» يتبع رقم الآية ما يُقرأ قبل الانتقال إلى غيره */
@@ -1852,11 +1861,11 @@ function mhTune(){const V=$('#v-read'),ps=$$('#panes .pane'),mx=ps.length===1&&!
   const two=ps.length===2&&ps.some(p=>p.querySelector('.mhx'));
   if(!mx&&!two){MH.key='';if(ps.length)MH.two=false;return}
   if(two){const key=`${st.s}:${st.a}|${st.src.join()}`,mv=MH.key!==key;MH.key=key;const go=[];
-    for(const pn of ps){const box=pn.querySelector('.pbody .txt[data-src]');if(!box)continue;let hit;if(pn.querySelector('.mhx')){hit=[...box.querySelectorAll('p[data-v]')].filter(p=>{const[f,t]=p.dataset.v.split('-').map(Number),x=box.dataset.mh.split('|');return f<=st.a&&st.a<=t&&!(f===+x[0]&&t===(seg(D.src[pn.querySelector('.mhx').dataset.k],f)||{}).to)})}else{const x=seg(D.src[box.dataset.src],st.a);box.dataset.from=x?.from||st.a;box.dataset.to=x?.to||st.a;const p=ayahSpot(box);hit=p?[p]:[]}
+    for(const pn of ps){const box=pn.querySelector('.pbody .txt[data-src]:not(.mhpre .txt)');if(!box)continue;let hit;if(pn.querySelector('.mhx')){hit=[...box.querySelectorAll('p[data-v]')].filter(p=>{const[f,t]=p.dataset.v.split('-').map(Number),x=box.dataset.mh.split('|');return f<=st.a&&st.a<=t&&!(f===+x[0]&&t===(seg(D.src[pn.querySelector('.mhx').dataset.k],f)||{}).to)})}else{const x=seg(D.src[box.dataset.src],st.a);box.dataset.from=x?.from||st.a;box.dataset.to=x?.to||st.a;const p=ayahSpot(box);hit=p?[p]:[]}
       if(hit[0])go.push([pn,hit[0]])}
     if(mv&&!MH.pend)requestAnimationFrame(()=>requestAnimationFrame(()=>go.forEach(([pn,p])=>{if(!p.isConnected)return;const r=p.getBoundingClientRect(),z=pn.getBoundingClientRect();if(r.top<Math.max(0,z.top)||r.top>Math.min(innerHeight,z.bottom)-60)showRect(pn,()=>p.getBoundingClientRect())})))}
   else MH.key='';
-  if(MH.pend){const w=MH.pend;MH.pend=null;requestAnimationFrame(()=>requestAnimationFrame(()=>{const pn=ps.find(p=>p.isConnected&&p.querySelector('.mhx'));if(!pn)return;const p=pn.querySelector(`p[data-i="${w.i}"]`);if(!p)return;const n=w.fn!=null&&pn.querySelector(`.fnm[data-fn="${w.fn}"]`);mhTo(pn,n||p,n?90:8);p.classList.add('aj');setTimeout(()=>p.classList.remove('aj'),2600);if(n)setTimeout(()=>n.isConnected&&fnOpen(n,true),60)}))}}
+  if(MH.pend){const w=MH.pend;MH.pend=null;requestAnimationFrame(()=>requestAnimationFrame(()=>{const pn=ps.find(p=>p.isConnected&&p.querySelector('.mhx'));if(!pn)return;const o=/^z/.test(w.sec||'')?pn.querySelector(`.mhpre[data-z="${w.sec}"]`):null;if(o)o.open=true;const p=o?o.querySelector(`p[data-i="${w.i}"]`):pn.querySelector(`p[data-i="${w.i}"]:not(.mhpre p)`);if(!p)return;const n=w.fn!=null&&(o||p.closest('.txt')).querySelector(`.fnm[data-fn="${w.fn}"]`);mhTo(pn,n||p,n?90:8);p.classList.add('aj');setTimeout(()=>p.classList.remove('aj'),2600);if(n)setTimeout(()=>n.isConnected&&fnOpen(n,true),60)}))}}
 new MutationObserver(()=>mhTune()).observe($('#panes'),{childList:true,subtree:true});window.addEventListener('resize',()=>{if(mhFull())mhTune()});
 {const f=()=>{if(!mhFull())return;const b=$('#panes .mhbar');b&&b.classList.toggle('st',b.getBoundingClientRect().top<=mhTop()+1)};window.addEventListener('scroll',f,{passive:true});$('#v-read').addEventListener('scroll',f,{passive:true})}
 /* ---- الأزرار ---- */
@@ -1872,18 +1881,18 @@ $('#panes').addEventListener('click',e=>{const pn=e.target.closest('.pane');if(!
   if(pa&&noSel()){const X=pn.querySelector('.mhx'),two=MH.two&&$$('#panes .mhx').length;if(!X&&!two)return;const src=st.src[+pn.dataset.p],x=seg(D.src[src],st.a),a=pa.dataset.a?+pa.dataset.a:x?x.from+[...pa.parentNode.children].filter(z=>z.classList.contains('pa')).indexOf(pa):0;if(!a)return;
     if(two)return mhGo(a);
     st.a=a;st.hl=`${st.s}:${a}`;save();MH.stale=true;$('#ddA').textContent=toAr(a);syncTaf();pn.querySelectorAll('.passage .pa').forEach(z=>z.classList.toggle('cur',+z.dataset.a===a&&z.parentNode.querySelectorAll('.pa').length>1));
-    const p=[...pa.closest('.mhp').querySelectorAll('p[data-v]')].find(z=>{const[f,t]=z.dataset.v.split('-').map(Number);return f<=a&&a<=t});return mhTo(pn,p)}
+    const p=[...pa.closest('.mhp').querySelectorAll('p[data-v]:not(.mhpre p)')].find(z=>{const[f,t]=z.dataset.v.split('-').map(Number);return f<=a&&a<=t});return mhTo(pn,p)}
   const X=e.target.closest('.mhx');if(!X)return;const b=e.target.closest('button');if(!b)return;const k=X.dataset.k,d=b.dataset;
   if(d.mhs){const stuck=X.querySelector('.mhbar').classList.contains('st'),h=MH.m==='all'?mhHere(pn):null;MH.sec=d.mhs;mhPaint(pn);
     if(h){const s=pn.querySelector(`.mhp[data-from="${h.from}"]`)||[...pn.querySelectorAll('.mhp')].find(z=>+z.dataset.from>h.from);if(stuck)mhTo(pn,s)}
     else if(MH.two)pn.scrollTop=Math.min(pn.scrollTop,pn.querySelector('.mhp').offsetTop);else if(stuck)mhTo(pn,pn.querySelector('.mhp'));return}
   if(d.mhm){if(d.mhm===MH.m)return;const h=mhHere(pn);MH.m=d.mhm;if(h){st.a=h.a;st.hl=`${st.s}:${h.a}`;save();MH.stale=true;$('#ddA').textContent=toAr(h.a);syncTaf()}mhPaint(pn);if(!h)return;
-    const s=pn.querySelector(`.mhp[data-from="${h.from}"]`);if(h.first){if(d.mhm==='all'&&s!==pn.querySelector('.mhp'))mhTo(pn,s);return}const p=s?.querySelector(`p[data-i="${h.i}"]`);if(p)mhBy(p.getBoundingClientRect().top-mhBot(pn)-6-h.off);return}
+    const s=pn.querySelector(`.mhp[data-from="${h.from}"]`);if(h.first){if(d.mhm==='all'&&s!==pn.querySelector('.mhp'))mhTo(pn,s);return}const p=s?.querySelector(`p[data-i="${h.i}"]:not(.mhpre p)`);if(p)mhBy(p.getBoundingClientRect().top-mhBot(pn)-6-h.off);return}
   if(d.mhg){const arr=[...D.src[k]].sort((a,b)=>a.from-b.from),x=arr[arr.indexOf(seg(arr,st.a))+(+d.mhg)],stuck=X.querySelector('.mhbar').classList.contains('st'),i=pn.dataset.p;
     (x?mhGo(x.from):mhGo(+d.mhg>0?1:Q.counts[st.s-1],st.s+(+d.mhg))).then(()=>{const q=$(`#panes .pane[data-p="${i}"]`);if(stuck&&q&&q.querySelector('.mhp')&&mhFull())mhTo(q,q.querySelector('.mhp'))});return}
   if('mhi'in d)return mhIntro();if('mhf'in d)return mhFind(k);
-  if(d.mhn!=null){const m=b.closest('.mhp').querySelector(`.fnm[data-fn="${d.mhn}"]`);if(m){fnHide();showRect(pn,()=>m.getBoundingClientRect());m.classList.add('on');setTimeout(()=>m.classList.remove('on'),2600)}return}
-  if(d.mha){const box=b.closest('.mhp').querySelector('.txt[data-mh]'),n=b.closest('.mhn');
+  if(d.mhn!=null){const m=b.closest('.mhfn').previousElementSibling.querySelector(`.fnm[data-fn="${d.mhn}"]`);if(m){fnHide();showRect(pn,()=>m.getBoundingClientRect());m.classList.add('on');setTimeout(()=>m.classList.remove('on'),2600)}return}
+  if(d.mha){const box=b.closest('.mhfn')?.previousElementSibling||b.closest('.txt'),n=b.closest('.mhn');
     if(d.mha==='all'){const[f,sec]=box.dataset.mh.split('|'),x=seg(D.src[k],+f);return mhCopy([...box.querySelectorAll('template.fns')].flatMap(t=>[...t.content.children]).map((z,i)=>`(${toAr(i+1)}) ${mhTxt(z)}`).join('\n')+'\n'+mhSrc(k,[x.from,x.to],'حواشي '+MHN[sec][1]))}
     if(n)return mhNoteDo(box,n.dataset.n,d.mha);
     const it=b.closest('.mhi'),p=it.querySelector('p'),v=p.dataset.v.split('-').map(Number),sec=box.dataset.mh.split('|')[1],t=mhTxt(it);
@@ -1896,8 +1905,8 @@ async function mhIntro(){const info=await introOf(D.s);if(!info)return toast('ل
   dialog(`<h2>سورة ${esc(D.name)}</h2><div class="sintro" id="mhIn">${SICATS.filter(([z])=>info[z]).map(([z,l])=>`<div class="sirow"><button class="sibtn" type="button">${esc(l)}<span class="sv">▾</span></button><div class="sibody">${formatIntroSection(info[z],z)}<div class="si-source"><a href="https://dorar.net/tafseer/${Number(D.s)}" target="_blank" rel="noopener noreferrer">الدرر السنية</a></div></div></div>`).join('')}</div><div class="row"><button class="btn" data-close>رجوع</button></div>`);
   $('#mhIn').onclick=e=>{const b=e.target.closest('.sibtn');if(b)b.closest('.sirow').classList.toggle('on')}}
 /* ---- البحث: داخل قسم محدد أو في الأقسام كلها، والنتيجة بقسمها وآيتها ---- */
-function mhHits(id,s,r,nq,sec,max){const out=[];r.d.forEach((x,i)=>{if(!x.p||!r.n[i].includes(nq))return;const cnt={};
-  for(const u of mhUnits(x)){let refs=[];u.t.replace(MHR,(m,n)=>{cnt[u.s]=(cnt[u.s]||0)+1;refs.push([cnt[u.s]-1,x.f[n]||''])});if(sec&&u.s!==sec||out.length>=max)continue;
+function mhHits(id,s,r,nq,sec,max){const out=[];r.d.forEach((X,i)=>{if(!X.p||!r.n[i].includes(nq))return;const cnt={};
+  for(const x of [...mhPres(X),X])for(const u of mhUnits(x)){let refs=[];u.t.replace(MHR,(m,n)=>{cnt[u.s]=(cnt[u.s]||0)+1;refs.push([cnt[u.s]-1,x.f[n]||''])});if(sec&&(u.s[0]==='z'?'t':u.s)!==sec||out.length>=max)continue;
     const base={s,k:id,sec:u.s,i:u.i,x:{from:u.v[0],to:u.v[1]}},t=norm(mhPlain(u.t)),p=t.indexOf(nq);if(p>=0)out.push({...base,n:t,p});
     for(const[fn,ft]of refs){const z=norm(ft),q=z.indexOf(nq);if(q>=0&&out.length<max)out.push({...base,fn,n:z,p:q})}}});return out}
 const mhResH=(r,nq)=>{const sn=r.n.slice(Math.max(0,r.p-70),r.p+nq.length+90);return `<button class="res" data-k="${r.s}:${r.x.from}" data-src="${r.k}" data-mh="${esc(JSON.stringify({sec:r.sec,i:r.i,fn:r.fn}))}"><div class="ref">${esc(sname(r.s))} ${mhRef([r.x.from,r.x.to])} <span class="tag">${MHN[r.sec][1]}${r.fn!=null?' — حاشية':''}</span></div><div class="small">…${esc(sn).replace(esc(nq),'<mark>'+esc(nq)+'</mark>')}…</div></button>`};
@@ -2117,7 +2126,7 @@ function ayahSpot(box){const from=+box.dataset.from,to=+box.dataset.to,a=st.a;if
   for(const p of box.querySelectorAll('p')){const t=sk(p.textContent),i=t.indexOf(me);if(i<0)continue;const all=(pv&&t.includes(pv)?1:0)+(nx&&t.includes(nx)?1:0);
     const sc=(i<14?6:i<60?4:1)-(all===2?3:all);if(sc>bs){bs=sc;best=p}if(sc>=6)break}
   return best}
-function ayahJumps(){for(const pn of $$('#panes .pane')){pn.querySelectorAll('.ajump').forEach(b=>b.remove());if(MH.m==='all'&&pn.querySelector('.mhx'))continue;const box=pn.querySelector('.pbody .txt[data-src]'),t=pn.querySelector('.ptitle');if(!box||!t||box.offsetHeight<innerHeight*1.5)continue;
+function ayahJumps(){for(const pn of $$('#panes .pane')){pn.querySelectorAll('.ajump').forEach(b=>b.remove());if(MH.m==='all'&&pn.querySelector('.mhx'))continue;const box=pn.querySelector('.pbody .txt[data-src]:not(.mhpre .txt)'),t=pn.querySelector('.ptitle');if(!box||!t||box.offsetHeight<innerHeight*1.5)continue;
     const p=ayahSpot(box);if(!p)continue;const b=document.createElement('button');b.type='button';b.className='btn small ajump';b.textContent='موضع الآية '+toAr(st.a);
     b.onclick=()=>{if(!p.isConnected)return ayahJumps();showRect(pn,()=>p.getBoundingClientRect());p.classList.add('aj');setTimeout(()=>p.classList.remove('aj'),2600)};t.append(b)}}
 const selectionMotion={pointers:new Set(),touches:0,scrolling:false,scrollTimer:null};
