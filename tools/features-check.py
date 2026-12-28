@@ -88,6 +88,7 @@ C=[
 ('التفسير الخاص المقسّم: الأقسام بترتيبها، والمفصّل والمتصل، وملء النافذة',lambda:all(x in H for x in ['function mhBody(k,x)','المفصّل</button>','المتصل</button>','#v-read.mhfull','if(x.p)return mhBody(k,x)']) and re.findall(r"^(?:const MHS=\[| )\['(\w)','",H,re.M)==list('mgtrlbiqns')),
 ('التفسير الخاص المقسّم: الحواشي والفوائد إلى دفتري، والبحث في قسم، ومقدمات السورة، والمقارنة لغير الجوال',lambda:all(x in H for x in ['mhPop(d,m)','class="mhfn"','function mhSend(','function mhFind(k)','async function mhIntro()','const mhNo2='])),
 ('التفسير الخاص المقسّم: التظليل للعناوين وحدها، لا للشرح (v161)',lambda:'.mhx .txt p.mhv,.mhx .txt p.sh{background:' in H and 'mhcur' not in H),
+('شريط الأقسام لا يخرج عن شاشة الآيفون (v162)',lambda:'.mhsecs:has(.mhs:nth-child(7)) .mhs{min-width:28px' in H),
 ('شكل شريط الأقسام ولونه في إعدادات التفسير (v161)',lambda:'id="setMhb"' in H and 'id="setMhc"' in H and 'function mhSetOpt(' in H),
 ]
 # ما حُذف عمدًا بطلبه — يجب ألا يعود
