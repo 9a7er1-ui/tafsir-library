@@ -80,6 +80,7 @@ C=[
 # --- v156
 ('تفاسيري الخاصة: الإضافة والمزامنة والبحث والمسح عند الخروج',lambda:all(x in H for x in ['async function pvImport(file)','async function pvSync()','async function pvSearch(q,max)','<h3>تفاسيري الخاصة</h3>','await pvAttach(d)',"store.set('tl.sb.sess',null);pvWipe()"])),
 ('التفاسير الخاصة ليست في المستودع',lambda:not any(b'"fmt":"tibyan-private' in open(os.path.join(r,f),'rb').read(300) for r,_,fs in os.walk('.') if '.git' not in r.split(os.sep) for f in fs)),
+('المائدة ٥٢: «دَآئِرَةٌ» كلمة واحدة، ومعاني كلماتها في مواضعها (v164)',lambda:'رَ ةٌ' not in open('data/quran.json',encoding='utf-8').read() and [x['pos'] for x in json.load(open('data/m/005.json',encoding='utf-8')) if x['a']==52][11:13]==[[12,12],[13,13]]),
 ('عبس ٢٥: «أَنَّا» بالهمزة (v157)',lambda:'"80:25":"\u0623' in open('data/quran.json',encoding='utf-8').read()),
 # --- v158
 ('الحواشي عند أرقامها: السهم على اللابتوب والضغط على اللمس، وفي البحث',lambda:all(x in H for x in ['function fnSplit(raw)','function fnLink(ps,blocks)','function fnLate(prev,next)','function fnOpen(m,pin)',"e.pointerType!=='mouse'||e.buttons",'template class="fns"','const fr=fnHits(pn,q)']) and "fn=loc?fnPrep(raw,source,x):null" in H),
