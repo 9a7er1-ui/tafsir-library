@@ -1753,7 +1753,7 @@ const PVU=SBU+'/rest/v1/tafsir_private';
 function pvPaint(m){if(m!=null)pvMsg=m;const el=$('#pvSt');if(!el)return;el.textContent=pvMsg||(!ovSess?'ادخل بحسابك أولًا.':PVB.length?'':'لا توجد تفاسير خاصة بعد.');
   const l=$('#pvList');if(l)l.innerHTML=PVB.map(b=>`<div class="set-row"><label>${esc(b.label)}</label><span class="small muted">${toAr(Object.keys(b.m||{}).length)} سورة</span></div>`).join('')}
 /* إضافة ملف: يُرفع إلى الحساب أولًا، ولا يُحفظ على الجهاز إلا بعد نجاح الرفع */
-async function pvImport(file){if(pvBusy)return;if(!ovSess){ovAccount();return toast('ادخل بحسابك أولًا')}pvBusy=true;
+async function pvImport(file){if(!ovSess){ovAccount();return toast('ادخل بحسابك أولًا')}if(pvBusy){toast('الملف في الانتظار، وسيُضاف بعد انتهاء العملية الجارية');while(pvBusy)await new Promise(r=>setTimeout(r,250))}pvBusy=true;
   try{pvPaint('جارٍ قراءة الملف…');let j;try{j=JSON.parse(await file.text())}catch(e){throw new Error('الملف غير صالح')}
     if(!j||j.fmt!=='tibyan-private-1'||!Array.isArray(j.books)||!j.books.every(b=>/^pv_\w+$/.test(b.id)&&b.label&&b.surahs))throw new Error('الملف غير صالح');
     try{if(navigator.storage&&navigator.storage.persist)await navigator.storage.persist()}catch(e){}
