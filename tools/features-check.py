@@ -98,6 +98,7 @@ C=[
 # --- v160
 ('التفسير الخاص المقسّم: الأقسام بترتيبها، والمفصّل والمتصل، وملء النافذة',lambda:all(x in H for x in ['function mhBody(k,x)','المفصّل</button>','المتصل</button>','#v-read.mhfull','if(x.p)return mhBody(k,x)']) and re.findall(r"^(?:const MHS=\[| )\['(\w)','",H,re.M)==list('gmtsrlbiqn')),
 ('التفسير الخاص المقسّم: الحواشي والفوائد إلى دفتري، والبحث في قسم، ومقدمات السورة، والمقارنة لغير الجوال',lambda:all(x in H for x in ['mhPop(d,m)','class="mhfn"','function mhSend(','function mhFind(k)','const mhNo2='])),
+('التقابل: يبدأ من إطار الآية المختارة تمامًا، ولا نص فوق أسماء التفاسير (v175)',lambda:'async function mhAim(go)' in H and 'mhAim(go)}' in H and '.phd{position:sticky;top:-4px' in H),
 ('التفسير المقسّم: البحث آخر شريط الأقسام، ومقدمات السورة عند الآية الأولى (v174)',lambda:'class="mhs" data-mhf data-n="البحث"' in H and '#v-read.mhfull>#atext' in H and '#v-read.mhfull>#sintro' not in H),
 ('التفسير الخاص المقسّم: التظليل للعناوين وحدها، لا للشرح (v161)',lambda:'.mhx .txt p.mhv,.mhx .txt p.sh{background:' in H and 'mhcur' not in H),
 ('شريط الأقسام لا يخرج عن شاشة الآيفون (v162)',lambda:'.mhsecs:has(.mhs:nth-child(7)) .mhs{min-width:28px' in H),
