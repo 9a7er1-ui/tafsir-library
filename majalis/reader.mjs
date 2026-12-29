@@ -1,6 +1,6 @@
 // شاشة القراءة: التحضير والإلقاء والمعاينة.
 import {data,save,id,putFile,files,pause,sync,problems} from './db.mjs'
-import {$,$$,ls,esc,n,unN,icon,btn,act,each,main,modal,popup,close,ask,tell,clean,countPages,mins,when,image,pens,prefs,colorSet,setupColors,selected,modes,modeIcon,statusNames,statusOrder,all,getBook,flat,pos,find,notes,local,initMode} from './ui.mjs'
+import {$,$$,ls,esc,n,unN,icon,btn,act,each,main,modal,popup,close,ask,tell,clean,loose,countPages,mins,when,image,pens,prefs,colorSet,setupColors,selected,modes,modeIcon,statusNames,statusOrder,all,getBook,flat,pos,find,notes,local,initMode} from './ui.mjs'
 import {doc,shot,forget,ratio,cropFor,texts,marks} from './render.mjs'
 import {toc,home,noteList,markList,readyCheck} from './library.mjs'
 
@@ -361,7 +361,7 @@ export function searchBook(b=cur,q=''){
  popup('البحث في '+b.title,`<input id="q" type="search" placeholder="كلمة أو عبارة" value="${esc(q)}"><p id="qs">يتجاهل التشكيل واختلاف الهمزات.</p><div id="rows"></div>`)
  let tk=0,tm;const run=async()=>{const w=clean($('#q').value),t=++tk;if(w.length<2){$('#rows').innerHTML='';return}
   let rows=[],empty=0;for(const l of b.lessons){if(!files.has(l.file))continue;$('#qs').textContent='جارٍ البحث في '+l.title+'…';let T;try{T=await texts(l.file,(i,m)=>{if(t===tk&&$('#qs'))$('#qs').textContent=`تجهيز نص ${l.title}: ${n(i)} من ${n(m)}`})}catch{continue}if(t!==tk||!$('#q'))return
-   T=T.slice(l.from||0,(l.from||0)+l.pages);if(!T.some(x=>x.trim()))empty++;T.forEach((x,i)=>{const c=clean(x);let k=c.indexOf(w);if(k>=0)rows.push({l,page:i+1,s:c.slice(Math.max(0,k-35),k)+'‹'+c.slice(k,k+w.length)+'›'+c.slice(k+w.length,k+w.length+45)})})}
+   T=T.slice(l.from||0,(l.from||0)+l.pages);if(!T.some(x=>x.trim()))empty++;T.forEach((x,i)=>{const c=clean(x);let k=loose(x).indexOf(loose(w));if(k>=0)rows.push({l,page:i+1,s:c.slice(Math.max(0,k-35),k)+'‹'+c.slice(k,k+w.length)+'›'+c.slice(k+w.length,k+w.length+45)})})}
   $('#qs').textContent=(rows.length?'وُجدت في '+countPages(rows.length):'لا نتائج')+(empty?'. وفي الكتاب ملفات مصوّرة لا يمكن البحث في نصها':'')
   $('#rows').innerHTML=rows.slice(0,200).map((r,i)=>`<button class="entry" data-r="${i}"><b>${esc(r.l.title)} · ص ${n(r.page)}</b><span>…${esc(r.s).replace('‹','<mark>').replace('›','</mark>')}…</span></button>`).join('')
   each('[data-r]',el=>{const r=rows[+el.dataset.r],p={lesson:r.l.id,page:r.page};if(cur)jumpTo(p,{find:w});else read(r.l.book?getBook(r.l.book):b,'preview',p,{find:w})},modal)}

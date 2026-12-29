@@ -7,6 +7,8 @@ export const icon=(name,w=21)=>`<svg width="${w}" height="${w}" viewBox="0 0 24 
 export const btn=(a,i,label='',title=label,cl='')=>`<button type="button" data-a="${a}" class="${cl} ${label?'':'square'}" title="${esc(title)}" aria-label="${esc(title)}">${i?icon(i):''}${label}</button>`
 export const act=(name,fun,p=document)=>{const el=$('[data-a="'+name+'"]',p);if(el)el.onclick=fun;return el}
 export const each=(sel,cb,p=document)=>$$(sel,p).forEach(el=>el.onclick=e=>cb(el,e))
+// بعض ملفات PDF تعكس حرفي «لا» و«ين» داخل الكلمة؛ نسوّي بين الصورتين عند المقارنة وحدها (الطول ثابت).
+export const loose=t=>clean(t).replace(/ال/g,'لا').replace(/ين/g,'ني')
 export const clean=t=>String(t||'').normalize('NFKC').replace(/[\u0610-\u061a\u064b-\u065f\u0670\u06d6-\u06ed\u0640\u200c-\u200f]/g,'').replace(/[أإآٱ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').replace(/\s+/g,' ').trim().toLowerCase()
 export const countPages=v=>v===1?'صفحة واحدة':v===2?'صفحتان':n(v)+(v<11?' صفحات':' صفحة')
 export const countLessons=v=>v===1?'درس واحد':v===2?'درسان':n(v)+(v>=3&&v<=10?' دروس':' درسًا')

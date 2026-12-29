@@ -1,6 +1,6 @@
 // فتح ملفات PDF ورسم الصفحات، مع تجهيز الصفحات المجاورة مسبقًا.
 import {file,files,getText,putText} from './db.mjs'
-import {clean} from './ui.mjs'
+import {clean,loose} from './ui.mjs'
 const at=p=>new URL(p,import.meta.url).href
 let lib;export async function pdf(){if(!lib){lib=await import('./pdf/pdf.min.mjs');lib.GlobalWorkerOptions.workerSrc=at('pdf/pdf.worker.min.mjs')}return lib}
 export async function openBlob(blob){return (await pdf()).getDocument({data:new Uint8Array(await blob.arrayBuffer()),isEvalSupported:false,standardFontDataUrl:at('pdf/standard_fonts/'),wasmUrl:at('pdf/wasm/')}).promise}
@@ -71,8 +71,8 @@ export async function texts(key,step){
  await putText(key,{v:2,T});return T
 }
 export async function marks(key,fp,q){
- const page=await (await doc(key)).getPage(fp),v=page.getViewport({scale:1}),t=await page.getTextContent(),words=clean(q).split(' ').filter(w=>w.length>1),out=[]
+ const page=await (await doc(key)).getPage(fp),v=page.getViewport({scale:1}),t=await page.getTextContent(),words=loose(q).split(' ').filter(w=>w.length>1),out=[]
  const lines=[];for(const i of t.items){if(!i.str.trim())continue;const [x,y]=v.convertToViewportPoint(i.transform[4],i.transform[5]),h=i.height||12,l=lines.find(l=>Math.abs(l.y-y)<h*.4);if(l){l.s.push(i.str);l.x0=Math.min(l.x0,x);l.x1=Math.max(l.x1,x+i.width)}else lines.push({y,h,x0:x,x1:x+i.width,s:[i.str]})}
- for(const l of lines){const raw=l.s.join(''),z=[raw,logical(raw),turnWord(raw)].map(clean);if(words.some(w=>z.some(q=>q.includes(w))))out.push([l.x0/v.width,(l.y-l.h)/v.height,(l.x1-l.x0)/v.width,l.h*1.35/v.height])}
+ for(const l of lines){const raw=l.s.join(''),z=[raw,logical(raw),turnWord(raw)].map(loose);if(words.some(w=>z.some(q=>q.includes(w))))out.push([l.x0/v.width,(l.y-l.h)/v.height,(l.x1-l.x0)/v.width,l.h*1.35/v.height])}
  return out
 }
