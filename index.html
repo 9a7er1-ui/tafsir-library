@@ -561,8 +561,8 @@ body.hdhid:has(#v-read.on) header.top{transform:translateY(-100%);visibility:hid
 body .stbar.stbar.bare{height:env(safe-area-inset-top,0px);min-height:0;padding:0;background:var(--paper);box-shadow:none;pointer-events:none}
 .panes.two .mhbar{position:relative;top:0}
 /* v173: شريطا العمودين يظهران معًا ولو كان أحدهما في وسط نصه، ونصه باقٍ في موضعه تحت شريطه */
-.panes.two.fit:not(.dk) .phd{position:sticky;top:0;z-index:9;background:var(--paper);margin-top:-4px;padding-top:4px;box-shadow:-14px 0 var(--paper),14px 0 var(--paper)}
-.panes.two.fit:not(.dk) .ptitle{position:sticky;top:var(--phh,0px);z-index:8;background:var(--paper);box-shadow:-14px 0 var(--paper),14px 0 var(--paper)}
+.panes.two.fit:not(.dk) .phd{position:sticky;top:-4px;z-index:9;background:var(--paper);margin-top:-4px;padding-top:4px;box-shadow:-14px 0 var(--paper),14px 0 var(--paper),0 -8px var(--paper)}
+.panes.two.fit:not(.dk) .ptitle{position:sticky;top:calc(var(--phh,0px) - 4px);z-index:8;background:var(--paper);box-shadow:-14px 0 var(--paper),14px 0 var(--paper)}
 @media(hover:hover) and (pointer:fine){.panes.two.fit:not(.dk)>.pane.mid{overflow-y:auto;overscroll-behavior:contain}}
 /* v173: «الإعدادات» في الشريط العنابي؛ ويبقى زر الصف السفلي حين يُفتح التفسير من المصحف إذ لا شريط فيه */
 body:not(.tilawa) #tafSet{display:none!important}
@@ -1597,7 +1597,7 @@ const phOne=()=>Math.min(innerWidth,innerHeight)<600&&matchMedia('(pointer:coars
 let stRaf=0;function updStbar(){cancelAnimationFrame(stRaf);stRaf=requestAnimationFrame(()=>{const bar=$('#stbar'),ch=$('#panes .chips');
   const B=document.body,ph=phOne(),two=$('#panes').classList.contains('two'),til=B.classList.contains('tilawa');
   if(!bar||!ch||!D||!$('#v-read').classList.contains('on')||(mhFull()&&(!ph||til))){bar&&bar.classList.remove('on','bare');B.classList.remove('hdhid');return}
-  const hide=ph||two,out=ch.getBoundingClientRect().bottom<(hide?(two&&!til?38:4):hdH()+4);   // الحد نفسه قبل الاختفاء وبعده فلا يرتجف الصف
+  const hide=ph||two,cb=two?$('#panes').getBoundingClientRect().top+ch.closest('.phd').offsetHeight:ch.getBoundingClientRect().bottom,out=cb<(hide?(two&&!til?38:4):hdH()+4);   // الحد نفسه قبل الاختفاء وبعده فلا يرتجف الصف
   B.classList.toggle('hdhid',hide&&out);bar.classList.toggle('bare',ph);const hh=hdH();
   if(out&&ph){bar.style.top='0px';bar.innerHTML=''}
   else if(out){bar.style.top=hh+'px';const ps=$$('#panes .pane');bar.innerHTML=ps.map(p=>{const i=+p.dataset.p;return `<span>${esc(LABEL[st.src[i]]||'')}${ps.length===1?` <i>· ${esc(D.name)} ${toAr(st.a)}</i>`:''}${st.cmp&&innerWidth>=900?`<button type="button" class="stmax" data-pmax="${i}" aria-label="${PSOLO===i?'الرجوع إلى تقابل التفسيرين':'تكبير هذا التفسير'}">${PMAXI(PSOLO===i)}</button>`:''}</span>`}).join('')}
@@ -1616,7 +1616,7 @@ function dockLayout(){const P=$('#panes');if(!P)return;
   if(isW)below=document.documentElement.scrollHeight-(pr.bottom+scrollY);else{const sr=sc.getBoundingClientRect();below=sc.scrollHeight-(pr.bottom-sr.top+sc.scrollTop)}
   const m=parseFloat(P.style.marginBottom)||0;below=Math.max(0,below-m);const gap=Math.min(below,10);
   const h=Math.max(260,Math.round(vh-dock+H-gap));P.style.marginBottom=(gap-below)+'px';P.style.setProperty('--ph',h+'px');P.classList.add('fit');
-  P._dk=dock-H;const dkOn=P.getBoundingClientRect().top<=dock-H+3;P.classList.toggle('dk',dkOn);if(!dkOn){const ps=$$('#panes .pane');ps.forEach(p=>{p.classList.toggle('mid',p.scrollTop>1);const h=p.querySelector('.phd')?.offsetHeight||0;if(p._h!==h){p._h=h;p.style.setProperty('--phh',h+'px')}});if(ps.every(p=>p.scrollTop<=1))PSEL=null}syncSel()}   // v172: العمود الآخر يبقى في موضعه عند الرجوع إلى أعلى
+  P._dk=dock-H;P._bar=dock;const dkOn=P.getBoundingClientRect().top<=dock-H+3;P.classList.toggle('dk',dkOn);if(!dkOn){const ps=$$('#panes .pane');ps.forEach(p=>{p.classList.toggle('mid',p.scrollTop>1);const h=p.querySelector('.phd')?.offsetHeight||0;if(p._h!==h){p._h=h;p.style.setProperty('--phh',h+'px')}});if(ps.every(p=>p.scrollTop<=1))PSEL=null}syncSel()}   // v172: العمود الآخر يبقى في موضعه عند الرجوع إلى أعلى
 (function(){const P=$('#panes');let ly=0;const two=()=>P.classList.contains('two')&&P.classList.contains('fit'),act=()=>two()&&P.classList.contains('dk'),all=()=>$$('#panes .pane'),atTop=()=>all().every(p=>p.scrollTop<=1);
   // العمود الذي وصل أعلاه: التمرير لأعلى عليه يصعّد الصفحة كلها، ولو كان العمود الآخر في آخر تفسيره.
   // أقرب حاوية فوق الأعمدة تستطيع الصعود (كما يفعل المتصفح)، وبلا تمرير ناعم حتى لا تضيع الحركة.
@@ -2012,6 +2012,15 @@ function mhPaint(pn){fnHide();const k=pn.querySelector('.mhx').dataset.k;pn.quer
 async function mhGo(a,s=st.s){fnHide();st.s=s;st.a=a;save();await renderAyah();syncTaf()}
 /* في «المتصل» يتبع رقم الآية ما يُقرأ قبل الانتقال إلى غيره */
 $('#v-read').addEventListener('click',e=>{if(MH.m!=='all'||!mhFull()||!e.target.closest('#toMushaf,#cmpBtn,#prevA,#nextA,.chip'))return;const pn=$('#panes .pane'),h=mhHere(pn);if(h&&h.a!==st.a){st.a=h.a;st.hl=`${st.s}:${st.a}`;save();MH.stale=true;$('#ddA').textContent=toAr(st.a);if(e.target.closest('#toMushaf'))syncTaf()}},true);
+/* v175: في التقابل: إطار الآية المختارة تحت الشريط مباشرة بفراغ يسير، ولا شيء قبلها. ويُعاد الضبط حتى تستقر الخطوط والنصوص، ويتوقف فور لمس الشاشة */
+let mhAimN=0;async function mhAim(go){const my=++mhAimN;if(!go.length)return;let stop=false;const end=()=>{stop=true},ev=['pointerdown','touchstart','wheel','keydown'],nap=t=>new Promise(r=>setTimeout(r,t));
+  await nap(40);ev.forEach(z=>window.addEventListener(z,end,{passive:true,capture:true}));
+  try{for(let i=0,calm=0;i<14&&calm<4&&!stop&&my===mhAimN;i++){let d=0;const P=$('#panes');if(!P.classList.contains('two')||!go.some(([,p])=>p.isConnected))return;
+      dockLayout();if(!P.classList.contains('dk')&&P._dk!=null){scroller().scrollBy({top:P.getBoundingClientRect().top-P._dk,behavior:'instant'});dockLayout();d=9}
+      if(P.classList.contains('dk'))for(const[pn,p]of go){if(!p.isConnected)continue;const n=Math.round(p.getBoundingClientRect().top-P._bar-17),b=pn.querySelector('.pbody'),y=pn.scrollTop+n,room=pn.scrollHeight-pn.clientHeight;
+        if(Math.abs(n)<=1)continue;if(y>room)b.style.paddingBottom=(parseFloat(b.style.paddingBottom)||0)+y-room+'px';pn.scrollTop=y;d+=Math.abs(n)}
+      if(d>1)calm=0;else calm++;await nap(calm?160:50);if(calm===1&&document.fonts&&document.fonts.status!=='loaded')await Promise.race([document.fonts.ready,nap(2500)])}
+  }finally{ev.forEach(z=>window.removeEventListener(z,end,{capture:true}))}}
 /* بعد كل رسم: ملء النافذة، وانتقال الجهتين إلى الآية عند المقارنة، والوصول إلى الموضع المطلوب */
 function mhTune(){const V=$('#v-read'),ps=$$('#panes .pane'),mx=ps.length===1&&!!ps[0].querySelector('.mhx'),was=mhFull();V.classList.toggle('mhfull',mx);V.classList.toggle('mhfree',mx);
   if(mx)V.style.setProperty('--mhtop',($('header.top')?.offsetHeight||0)+'px');
@@ -2019,10 +2028,10 @@ function mhTune(){const V=$('#v-read'),ps=$$('#panes .pane'),mx=ps.length===1&&!
   if(was&&!mx&&MH.stale){MH.stale=false;renderAyah();return}
   const two=ps.length===2&&ps.some(p=>p.querySelector('.mhx'));
   if(!mx&&!two){MH.key='';if(ps.length)MH.two=false;return}
-  if(two){const key=`${st.s}:${st.a}|${st.src.join()}`,mv=MH.key!==key;MH.key=key;const go=[];
+  if(two){const key=`${st.s}:${st.a}|${st.src.join()}`,mv=MH.key!==key;MH.key=key;const go=[];if(mv)ps.forEach(p=>{const b=p.querySelector('.pbody');if(b)b.style.paddingBottom=''});
     for(const pn of ps){const box=pn.querySelector('.pbody .txt[data-src]:not(.mhpre .txt)');if(!box)continue;let hit;if(pn.querySelector('.mhx')){hit=[...box.querySelectorAll('p[data-v]')].filter(p=>{const[f,t]=p.dataset.v.split('-').map(Number),x=box.dataset.mh.split('|');return f<=st.a&&st.a<=t&&!(f===+x[0]&&t===(seg(D.src[pn.querySelector('.mhx').dataset.k],f)||{}).to)})}else{const x=seg(D.src[box.dataset.src],st.a);box.dataset.from=x?.from||st.a;box.dataset.to=x?.to||st.a;const p=ayahSpot(box);hit=p?[p]:[]}
       if(hit[0])go.push([pn,hit[0]])}
-    if(mv&&!MH.pend)requestAnimationFrame(()=>requestAnimationFrame(()=>go.forEach(([pn,p])=>{if(!p.isConnected)return;const r=p.getBoundingClientRect(),z=pn.getBoundingClientRect();if(r.top<Math.max(0,z.top)||r.top>Math.min(innerHeight,z.bottom)-60)showRect(pn,()=>p.getBoundingClientRect())})))}
+    if(mv&&!MH.pend)mhAim(go)}
   else MH.key='';
   if(MH.pend){const w=MH.pend;MH.pend=null;requestAnimationFrame(()=>requestAnimationFrame(()=>{const pn=ps.find(p=>p.isConnected&&p.querySelector('.mhx'));if(!pn)return;const o=/^z/.test(w.sec||'')?pn.querySelector(`.mhpre[data-z="${w.sec}"]`):null;if(o)o.open=true;const p=o?o.querySelector(`p[data-i="${w.i}"]`):pn.querySelector(`p[data-i="${w.i}"]:not(.mhpre p)`);if(!p)return;const n=w.fn!=null&&(o||p.closest('.txt')).querySelector(`.fnm[data-fn="${w.fn}"]`);mhTo(pn,n||p,n?90:8);p.classList.add('aj');setTimeout(()=>p.classList.remove('aj'),2600);if(n)setTimeout(()=>n.isConnected&&fnOpen(n,true),60)}))}}
 new MutationObserver(()=>mhTune()).observe($('#panes'),{childList:true,subtree:true});window.addEventListener('resize',()=>{if(mhFull())mhTune()});
@@ -2038,7 +2047,7 @@ function mhNoteDo(box,n,act){const o=mhNote(box,n);if(!o.v[1])o.v[1]=o.v[0];if(a
 function mhPop(d,m){const box=m.closest('.txt[data-mh]');if(!box)return;const w=document.createElement('div');w.className='mhx';w.dataset.c=box.closest('.mhx').dataset.c;w.innerHTML=`<button type="button" data-z="copy">${icon('copy')}نسخ</button><button type="button" data-z="nb">${mhIc('<path d="M6 3h12v18l-6-4-6 4zM12 7v6M9 10h6"/>')}إلى دفتري</button>`;w.onclick=e=>{const b=e.target.closest('button');if(b){mhNoteDo(box,m.dataset.fn,b.dataset.z);fnHide()}};d.append(w)}
 $('#panes').addEventListener('click',e=>{const pn=e.target.closest('.pane');if(!pn)return;const pa=e.target.closest('.passage .pa');
   if(pa&&noSel()){const X=pn.querySelector('.mhx'),two=MH.two&&$$('#panes .mhx').length;if(!X&&!two)return;const src=st.src[+pn.dataset.p],x=seg(D.src[src],st.a),a=pa.dataset.a?+pa.dataset.a:x?x.from+[...pa.parentNode.children].filter(z=>z.classList.contains('pa')).indexOf(pa):0;if(!a)return;
-    if(two)return mhGo(a);
+    if(two){MH.key='';return mhGo(a)}
     st.a=a;st.hl=`${st.s}:${a}`;save();MH.stale=true;$('#ddA').textContent=toAr(a);syncTaf();pn.querySelectorAll('.passage .pa').forEach(z=>z.classList.toggle('cur',+z.dataset.a===a&&z.parentNode.querySelectorAll('.pa').length>1));
     const p=[...pa.closest('.mhp').querySelectorAll('p[data-v]:not(.mhpre p)')].find(z=>{const[f,t]=z.dataset.v.split('-').map(Number);return f<=a&&a<=t});return mhTo(pn,p)}
   const X=e.target.closest('.mhx');if(!X)return;const b=e.target.closest('button');if(!b)return;const k=X.dataset.k,d=b.dataset;
@@ -2956,7 +2965,7 @@ function relayout(){applyLay();{const l=lay(),key=(+st.page||1)+'|'+spTab();if((
     setTimeout(()=>{const z=rstage.clientWidth+'x'+rstage.clientHeight+(twoUp()?'2':'1');if(z!==rsSz&&!T.busy){rsSz=z;renderTilawa()}},400)}
   show();
   if($('#v-mushaf').classList.contains('on'))renderPage()},250)}
-window.addEventListener('resize',()=>{relayout();if($('#v-read').classList.contains('on')&&D&&st.cmp)renderPanes()});window.addEventListener('orientationchange',relayout);
+window.addEventListener('resize',()=>{relayout();if($('#v-read').classList.contains('on')&&D&&st.cmp){MH.key='';renderPanes()}});window.addEventListener('orientationchange',relayout);
 if(window.ResizeObserver)new ResizeObserver(relayout).observe(rstage);
 
 /* ---------- ayah actions: sheet ---------- */
@@ -3413,7 +3422,7 @@ function atSave(){clearTimeout(AT.t);AT.t=0;if(!AT.on||!Q||$('#benefitsOverlay')
   const o={v:til?'tilawa':'read',page:st.page};
   if(taf){const ps=$$('#panes .pane');if(!D||!ps.length||ps[0].dataset.ayah!==`${D.s}:${ps[0].dataset.ayah.split(':')[1]}`)return;const sc=scroller();
     o.k=`${st.s}:${st.a}`;o.src=st.src.join();o.solo=PSOLO;o.mh=[MH.m,MH.sec];o.pre=[...mhPreOn];
-    if(ps.length===2){o.two=true;o.dk=$('#panes').classList.contains('dk');o.r={y:atTop(sc)};o.ps=ps.map(p=>atMark(p,p.scrollTop))}else o.r=atMark($('#v-read'),atTop(sc))}
+    if(ps.length===2){o.two=true;o.dk=$('#panes').classList.contains('dk');o.r={y:atTop(sc)};o.ps=ps.map(p=>({...atMark(p,p.scrollTop),pb:p.querySelector('.pbody')?.style.paddingBottom||''}))}else o.r=atMark($('#v-read'),atTop(sc))}
   if(til){const b=$('#spBody'),g=atPage();if(b&&b.clientHeight){o.sp=atMark(b,b.scrollTop);o.tab=spTab()}if(g&&g.scrollHeight>g.clientHeight)o.pg=g.scrollTop/g.scrollHeight}
   store.set('tl.at',o)}
 const atSoon=()=>{if(AT.on&&!AT.t)AT.t=setTimeout(atSave,400)};
@@ -3432,7 +3441,7 @@ async function atBack(){const V=$('#v-read'),k=`${st.s}:${st.a}`,at=store.get('t
       if(same){const ps=$$('#panes .pane');if(!ps.length||ps[0].dataset.ayah!==k||!ps[0].querySelector('.pbody').firstChild)wait=true;
         else{const sc=scroller();
           if(at.two&&ps.length===2){const P=$('#panes');
-            if(at.dk){dockLayout();if(!P.classList.contains('dk')){sc.scrollBy({top:P.getBoundingClientRect().top-P._dk,behavior:'instant'});dockLayout();d+=9}ps.forEach((p,i)=>{d+=atGo(p,p,at.ps[i])})}
+            if(at.dk){dockLayout();if(!P.classList.contains('dk')){sc.scrollBy({top:P.getBoundingClientRect().top-P._dk,behavior:'instant'});dockLayout();d+=9}ps.forEach((p,i)=>{if(at.ps[i]&&at.ps[i].pb)p.querySelector('.pbody').style.paddingBottom=at.ps[i].pb;d+=atGo(p,p,at.ps[i])})}
             else{d+=atGo(sc,V,{y:at.r.y});ps.forEach((p,i)=>{if(at.ps[i]&&at.ps[i].y)d+=atGo(p,p,at.ps[i])})}}
           else if(!at.two&&ps.length===1)d+=atGo(sc,V,at.r)}}
       if(pg0&&at.sp){const b=$('#spBody');if(b&&b.clientHeight&&at.tab===spTab()){if(!SP.done||SP.done!==SP.shown)wait=true;else d+=atGo(b,b,at.sp)}}
