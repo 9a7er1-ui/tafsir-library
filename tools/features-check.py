@@ -80,7 +80,9 @@ C=[
 # --- v156
 ('تفاسيري الخاصة: الإضافة والمزامنة والبحث والمسح عند الخروج',lambda:all(x in H for x in ['async function pvImport(file)','async function pvSync()','async function pvSearch(q,max)','<h3>تفاسيري الخاصة</h3>','await pvAttach(d)',"store.set('tl.sb.sess',null);pvWipe()"])),
 ('التفاسير الخاصة ليست في المستودع',lambda:not any(b'"fmt":"tibyan-private' in open(os.path.join(r,f),'rb').read(300) for r,_,fs in os.walk('.') if '.git' not in r.split(os.sep) for f in fs)),
-('التفسير المقسّم في الآيباد والآيفون: الصفحة كلها للتفسير عند النزول (v169)',lambda:"V.classList.toggle('mhfree',mx&&TSEL)" in H and 'body #v-read.mhfull.mhfree .mhbar{position:relative;top:0}' in H and '#v-read.mhfull>.ayahbar:not(:first-child){display:none}' in H and 'id="pasteBtn"' in H),
+('مساحة القراءة: الصف العلوي يختفي عند النزول في التقابل والآيفون (v172)',lambda:all(x in H for x in ['body.hdhid:has(#v-read.on) header.top{','const phOne=()=>',"B.classList.toggle('hdhid',hide&&out)",'.stbar.stbar.bare{'])),
+('السهم يصعد بالعمود المقروء ويبقى الآخر في موضعه (v172)',lambda:'const cols=()=>{' in H and 'if(!dkOn)PSEL=null;syncSel()}' in H and 'body:has(#v-read.on) #upBtn{display:flex}' in H),
+('التفسير المقسّم في كل الأجهزة والمقابلة: الصفحة كلها للتفسير عند النزول (v169، v172)',lambda:"V.classList.toggle('mhfree',mx)" in H and '.panes.two .mhbar{position:relative;top:0}' in H and 'body #v-read.mhfull.mhfree .mhbar{position:relative;top:0}' in H and '#v-read.mhfull>.ayahbar:not(:first-child){display:none}' in H and 'id="pasteBtn"' in H),
 ('السورة ورقم الآية بين القوسين بحجم رقم الحاشية (v168)',lambda:'.ayr{font-size:.6em;line-height:0}' in H and 'return ayCit(paneRaw(k))' in H),
 ('رقم الحاشية أصغر من النص (٦٠٪) ومرفوع قليلًا (v167)',lambda:'.txt .fnm{position:relative;top:-.5em;font-size:.6em;line-height:0;' in H),
 ('العودة إلى المكان نفسه عند فتح التطبيق: الصفحة أو التفسير بسطره وقسمه (v166)',lambda:all(x in H for x in ['async function atBack()','setTimeout(atBack,60)','function atSave()',"window.addEventListener('pagehide',atSave)",'o.mh=[MH.m,MH.sec]'])),
