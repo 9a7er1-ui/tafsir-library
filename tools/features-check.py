@@ -80,6 +80,7 @@ C=[
 # --- v156
 ('تفاسيري الخاصة: الإضافة والمزامنة والبحث والمسح عند الخروج',lambda:all(x in H for x in ['async function pvImport(file)','async function pvSync()','async function pvSearch(q,max)','<h3>تفاسيري الخاصة</h3>','await pvAttach(d)',"store.set('tl.sb.sess',null);pvWipe()"])),
 ('التفاسير الخاصة ليست في المستودع',lambda:not any(b'"fmt":"tibyan-private' in open(os.path.join(r,f),'rb').read(300) for r,_,fs in os.walk('.') if '.git' not in r.split(os.sep) for f in fs)),
+('التفسير المقسّم في الآيباد والآيفون: الصفحة كلها للتفسير عند النزول (v169)',lambda:"V.classList.toggle('mhfree',mx&&TSEL)" in H and 'body #v-read.mhfull.mhfree .mhbar{position:relative;top:0}' in H and '#v-read.mhfull>.ayahbar:not(:first-child){display:none}' in H and 'id="pasteBtn"' in H),
 ('السورة ورقم الآية بين القوسين بحجم رقم الحاشية (v168)',lambda:'.ayr{font-size:.6em;line-height:0}' in H and 'return ayCit(paneRaw(k))' in H),
 ('رقم الحاشية أصغر من النص (٦٠٪) ومرفوع قليلًا (v167)',lambda:'.txt .fnm{position:relative;top:-.5em;font-size:.6em;line-height:0;' in H),
 ('العودة إلى المكان نفسه عند فتح التطبيق: الصفحة أو التفسير بسطره وقسمه (v166)',lambda:all(x in H for x in ['async function atBack()','setTimeout(atBack,60)','function atSave()',"window.addEventListener('pagehide',atSave)",'o.mh=[MH.m,MH.sec]'])),

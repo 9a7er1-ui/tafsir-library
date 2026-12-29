@@ -753,7 +753,10 @@ body.tilawa .stbar{padding-top:calc(6px + env(safe-area-inset-top))}
 #v-read.mhfull{display:flex;flex-direction:column}#v-read.mhfull>*{flex:none}
 body.tilawa #v-read.mhfull{padding-top:0}body.tilawa #v-read.mhfull>.ayahbar:first-child{padding-top:calc(10px + env(safe-area-inset-top,0px))}body.tilawa #v-read.mhfull .mhbar{top:env(safe-area-inset-top,0px)}
 #v-read.mhfull>#sintro,#v-read.mhfull>#atext,#v-read.mhfull>#ameaning{display:none}
-#v-read.mhfull>.ayahbar:not(:first-child){order:9}
+#v-read.mhfull>.ayahbar:not(:first-child){display:none}#v-read.mhfull .pane{padding-bottom:64px}
+/* v169: في الآيباد والآيفون لا يثبت الشريط، فالصفحة كلها للتفسير؛ ولا يبقى إلا ستر ما تحت الساعة */
+body #v-read.mhfull.mhfree .mhbar{position:relative;top:0}
+body.tilawa #v-read.mhfree::before{content:"";flex:none;position:sticky;top:0;z-index:7;height:env(safe-area-inset-top,0px);margin-bottom:calc(-1*env(safe-area-inset-top,0px));pointer-events:none}body.tilawa #v-read.mhfree.mhup::before{background:var(--paper)}
 #v-read.mhfull .pane{border:0;border-radius:0;padding-inline:14px;margin-inline:calc(-1*clamp(8px,2vw,24px))}
 body:not(.tilawa) #v-read.mhfull .pane{margin-inline:0;border-radius:14px}
 @media(min-width:900px){#v-read.mhfull .pane{padding-inline:max(14px,calc((100vw - 980px)/2))}#v-read.mhfull .mhbar{margin-inline:calc(-1*max(14px,(100vw - 980px)/2))}}
@@ -1855,7 +1858,8 @@ function mhBody(k,x){const two=st.cmp&&innerWidth>=900&&!mhNo2()&&PSOLO==null;if
    '</div>'}
 /* ---- المواضع والتمرير ---- */
 const mhTop=()=>{const b=document.body.classList.contains('tilawa')?$('#panes .mhbar'):null;return b?parseFloat(getComputedStyle(b).top)||0:($('header.top')?.offsetHeight||0)};
-const mhBot=pn=>{const b=mhFull()&&pn.querySelector('.mhbar');return b?mhTop()+b.offsetHeight:0};   // أسفل الشريط الثابت
+const mhFree=()=>$('#v-read').classList.contains('mhfree');
+const mhBot=pn=>{if(mhFree())return document.body.classList.contains('tilawa')?parseFloat(getComputedStyle($('#v-read'),'::before').height)||0:($('header.top')?.offsetHeight||0);const b=mhFull()&&pn.querySelector('.mhbar');return b?mhTop()+b.offsetHeight:0};   // أسفل الشريط الثابت
 const mhBy=d=>{const s=scroller();s.scrollBy({top:d,behavior:'instant'})};
 function mhTo(pn,el,gap=8){if(!el)return;if(mhFull())mhBy(el.getBoundingClientRect().top-mhBot(pn)-gap);else showRect(pn,()=>el.getBoundingClientRect())}
 function mhHere(pn){const y=mhBot(pn)+6,ps=[...pn.querySelectorAll('.mhx .txt p[data-i]:not(.mhpre p)')],p=ps.find(z=>z.getBoundingClientRect().bottom>y);if(!p)return null;const s=p.closest('.mhp'),f=+s.dataset.from,first=p===s.querySelector('p[data-i]:not(.mhpre p)')&&p.getBoundingClientRect().top>y;return{from:f,i:p.dataset.i,a:first?Math.max(f,st.a>=f&&st.a<=(seg(D.src[pn.querySelector('.mhx').dataset.k],f)||{to:f}).to?st.a:f):+p.dataset.v.split('-')[0],first,off:p.getBoundingClientRect().top-y}}
@@ -1864,7 +1868,7 @@ async function mhGo(a,s=st.s){fnHide();st.s=s;st.a=a;save();await renderAyah();s
 /* في «المتصل» يتبع رقم الآية ما يُقرأ قبل الانتقال إلى غيره */
 $('#v-read').addEventListener('click',e=>{if(MH.m!=='all'||!mhFull()||!e.target.closest('#toMushaf,#cmpBtn,#prevA,#nextA,.chip'))return;const pn=$('#panes .pane'),h=mhHere(pn);if(h&&h.a!==st.a){st.a=h.a;st.hl=`${st.s}:${st.a}`;save();MH.stale=true;$('#ddA').textContent=toAr(st.a);if(e.target.closest('#toMushaf'))syncTaf()}},true);
 /* بعد كل رسم: ملء النافذة، وانتقال الجهتين إلى الآية عند المقارنة، والوصول إلى الموضع المطلوب */
-function mhTune(){const V=$('#v-read'),ps=$$('#panes .pane'),mx=ps.length===1&&!!ps[0].querySelector('.mhx'),was=mhFull();V.classList.toggle('mhfull',mx);
+function mhTune(){const V=$('#v-read'),ps=$$('#panes .pane'),mx=ps.length===1&&!!ps[0].querySelector('.mhx'),was=mhFull();V.classList.toggle('mhfull',mx);V.classList.toggle('mhfree',mx&&TSEL);
   if(mx)V.style.setProperty('--mhtop',($('header.top')?.offsetHeight||0)+'px');
   else if(ps.length===2){const H=Math.min(...ps.map(p=>{const t=p.querySelector('.ptitle');return t?t.offsetTop+t.offsetHeight:1e9}));V.style.setProperty('--mhtop',(H<1e9?Math.max(0,H-9):0)+'px')}   // في التقابل: تحت شريط الاسم الثابت
   if(was&&!mx&&MH.stale){MH.stale=false;renderAyah();return}
@@ -1877,7 +1881,7 @@ function mhTune(){const V=$('#v-read'),ps=$$('#panes .pane'),mx=ps.length===1&&!
   else MH.key='';
   if(MH.pend){const w=MH.pend;MH.pend=null;requestAnimationFrame(()=>requestAnimationFrame(()=>{const pn=ps.find(p=>p.isConnected&&p.querySelector('.mhx'));if(!pn)return;const o=/^z/.test(w.sec||'')?pn.querySelector(`.mhpre[data-z="${w.sec}"]`):null;if(o)o.open=true;const p=o?o.querySelector(`p[data-i="${w.i}"]`):pn.querySelector(`p[data-i="${w.i}"]:not(.mhpre p)`);if(!p)return;const n=w.fn!=null&&(o||p.closest('.txt')).querySelector(`.fnm[data-fn="${w.fn}"]`);mhTo(pn,n||p,n?90:8);p.classList.add('aj');setTimeout(()=>p.classList.remove('aj'),2600);if(n)setTimeout(()=>n.isConnected&&fnOpen(n,true),60)}))}}
 new MutationObserver(()=>mhTune()).observe($('#panes'),{childList:true,subtree:true});window.addEventListener('resize',()=>{if(mhFull())mhTune()});
-{const f=()=>{if(!mhFull())return;const b=$('#panes .mhbar');b&&b.classList.toggle('st',b.getBoundingClientRect().top<=mhTop()+1)};window.addEventListener('scroll',f,{passive:true});$('#v-read').addEventListener('scroll',f,{passive:true})}
+{const f=()=>{if(!mhFull())return;const b=$('#panes .mhbar');if(!b)return;const r=b.getBoundingClientRect(),fr=mhFree();b.classList.toggle('st',!fr&&r.top<=mhTop()+1);$('#v-read').classList.toggle('mhup',fr&&r.top<mhBot())};window.addEventListener('scroll',f,{passive:true});$('#v-read').addEventListener('scroll',f,{passive:true})}
 /* ---- الأزرار ---- */
 const mhSrc=(k,v,what)=>`[${LABEL[k]}${what?'، '+what:''}، سورة ${D.name}: ${mhRef(v)}]`;
 async function mhCopy(t){try{await navigator.clipboard.writeText(t);toast('نُسخ')}catch(e){dialog(`<h2>نسخ النص</h2><textarea id="copyFallback" readonly>${esc(t)}</textarea><button class="btn" data-close>إغلاق</button>`);$('#copyFallback').select()}}
