@@ -101,6 +101,7 @@ C=[
 # --- v170
 ('القرّاء: قسم الإدارة والرمز والإيقاف واختيار التفاسير',lambda:all(x in H for x in ['id="rdSec"','function rdForm(r)','function rdShow(name,code)','id="rdNewC"','id="rdDel"'])),
 ('القرّاء: الدخول بالرمز ومخزن مستقل ودفتر مستقل',lambda:all(x in H for x in ["RP=RD?'rd.':''",'function rdGate(msg,stop)','async function rdSync()',"'tibyan-private-r'"]) and os.path.exists('manifest-r.json')),
+('القرّاء: أيقونة الشاشة الرئيسية تفتح نسخة القارئ (v171)',lambda:'function rdAsk()' in H and "g('rd.on')" in H),
 ('القرّاء: المصدر مع كل نسخ، ولا تعديل للنص، والمخفي لا يظهر',lambda:all(x in H for x in ['function rdSrc(o)',"document.addEventListener('copy'",'if(RD)loc=null;','if(RDHID.has(k))return;'])),
 ]
 # ما حُذف عمدًا بطلبه — يجب ألا يعود
