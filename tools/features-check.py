@@ -97,7 +97,8 @@ C=[
 ('رقم الحاشية لا يُخرج الكلمة عن السطر في سفاري (v159)',lambda:'replace(FN_UNIT,' in H and '.txt .fnw{display:inline-block' in H),
 # --- v160
 ('التفسير الخاص المقسّم: الأقسام بترتيبها، والمفصّل والمتصل، وملء النافذة',lambda:all(x in H for x in ['function mhBody(k,x)','المفصّل</button>','المتصل</button>','#v-read.mhfull','if(x.p)return mhBody(k,x)']) and re.findall(r"^(?:const MHS=\[| )\['(\w)','",H,re.M)==list('gmtsrlbiqn')),
-('التفسير الخاص المقسّم: الحواشي والفوائد إلى دفتري، والبحث في قسم، ومقدمات السورة، والمقارنة لغير الجوال',lambda:all(x in H for x in ['mhPop(d,m)','class="mhfn"','function mhSend(','function mhFind(k)','async function mhIntro()','const mhNo2='])),
+('التفسير الخاص المقسّم: الحواشي والفوائد إلى دفتري، والبحث في قسم، ومقدمات السورة، والمقارنة لغير الجوال',lambda:all(x in H for x in ['mhPop(d,m)','class="mhfn"','function mhSend(','function mhFind(k)','const mhNo2='])),
+('التفسير المقسّم: البحث آخر شريط الأقسام، ومقدمات السورة عند الآية الأولى (v174)',lambda:'class="mhs" data-mhf data-n="البحث"' in H and '#v-read.mhfull>#atext' in H and '#v-read.mhfull>#sintro' not in H),
 ('التفسير الخاص المقسّم: التظليل للعناوين وحدها، لا للشرح (v161)',lambda:'.mhx .txt p.mhv,.mhx .txt p.sh{background:' in H and 'mhcur' not in H),
 ('شريط الأقسام لا يخرج عن شاشة الآيفون (v162)',lambda:'.mhsecs:has(.mhs:nth-child(7)) .mhs{min-width:28px' in H),
 ('التفسير الخاص المقسّم: بنرات ما قبل الآيات فوق إطارها (v163)',lambda:all(x in H for x in ['const mhPreH=',"sec==='t'?mhPreH(k,z):''",'.mhpre>summary{'])),
@@ -113,6 +114,7 @@ GONE=[
 ('قراءات الموسوعة القرآنية والنشر',lambda:'D.src.nashr' not in H and 'd.src.nashr' not in H and 'النشر في القراءات العشر' not in H),
 ('قسم الأحاديث في الإعدادات',lambda:'الأحاديث: درجة الحديث وتصحيحاتي' not in H),
 ('الإعراب الآلي Treebank',lambda:'Treebank' not in H),
+('سطر السورة والآيات في التفسير المقسّم (v174)',lambda:'class="mhnav"' not in H and 'data-mhg' not in H),
 ('زر «المزيد» ونافذته',lambda:'id="moreBtn"' not in H),
 ]
 bad=0
