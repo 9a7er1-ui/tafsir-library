@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>تبيان</title>
 <link rel="manifest" href="manifest.json">
+<script>if(/[?&]r\b/.test(location.search))document.querySelector('link[rel=manifest]').href='manifest-r.json'</script>
 <meta name="theme-color" media="(prefers-color-scheme: light)" content="#fffdf6">
 <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#151c18">
 <meta name="theme-color" content="#fffdf6">
@@ -201,6 +202,16 @@ header.top .gear.bkdue{border-color:#ffb74d;box-shadow:0 0 0 2px #ffb74d}header.
 .syncdot{display:inline-block;width:9px;height:9px;border-radius:50%;background:#bbb;margin-inline-end:6px}
 .syncdot.ok{background:#3cb371}.syncdot.err{background:#e5534b}.syncdot.busy{background:#d9b45a}
 .setsec{border-top:1px solid var(--line);padding-top:10px;margin-top:12px}
+/* القرّاء (v170) */
+#rdGate{position:fixed;inset:0;z-index:2000;background:var(--bg,#fffdf6);color:var(--ink,#222);display:flex;align-items:center;justify-content:center;padding:20px;overflow:auto}
+#rdGate form{width:min(420px,100%);text-align:center}
+#rdGate img{width:84px;height:84px;border-radius:18px}
+#rdGate input,.rdcode{direction:ltr;text-align:center;font:600 22px/1.4 ui-monospace,Menlo,Consolas,monospace;letter-spacing:.06em}
+#rdGate input{width:100%;margin:10px 0;padding:12px 8px;text-transform:uppercase}
+.rdcode{display:block;padding:12px;margin:10px 0;border:1px dashed var(--line);border-radius:12px;user-select:all;-webkit-user-select:all}
+.rdrow{display:flex;align-items:center;gap:8px;width:100%;padding:10px 4px;border:0;border-bottom:1px solid var(--line);background:none;color:inherit;font:inherit;text-align:start;cursor:pointer}
+.rdrow b{flex:1}.rdrow i{font-style:normal;font-size:13px;color:#2e7d32}.rdrow i.off{color:#b3261e}
+.rdck{display:flex;align-items:center;gap:10px;padding:7px 2px}.rdck input{min-height:auto;width:22px;height:22px;flex:none}
 .setsec h3{margin:0 0 6px;font:700 17px "TLKufi","Noto Kufi Arabic"}
 .prog{height:8px;background:var(--line);border-radius:6px;overflow:hidden;margin:8px 0}
 .prog i{display:block;height:100%;background:var(--hdr);width:0}
@@ -883,16 +894,20 @@ const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const esc=t=>String(t??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const AR='٠١٢٣٤٥٦٧٨٩', toAr=n=>String(n).replace(/\d/g,d=>AR[d]), fromAr=s=>String(s).replace(/[٠-٩]/g,d=>AR.indexOf(d));
 const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('on'),2200)};
-const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}}};
+/* وضع القارئ (رابط ?r=1): كل محفوظاته في مخزن مستقل، فلا يختلط بحساب صاحب التطبيق ولو على الجهاز نفسه */
+const RD=/[?&]r\b/.test(location.search),RP=RD?'rd.':'';let rdDead=false;
+const store={get(k,d){try{const v=localStorage.getItem(RP+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){if(rdDead)return false;try{localStorage.setItem(RP+k,JSON.stringify(v));return true}catch(e){return false}}};
 
 /* sources */
 const TAFS=[['mine','تفسيري'],['kathir','ابن كثير'],['tabari','الطبري'],['baghawi','البغوي'],['qurtubi','القرطبي'],['saadi','السعدي'],['mukhtasar','المختصر'],['uthaymeen','ابن عثيمين'],['adwa','أضواء البيان'],['nazm','نظم الدرر'],['tahrir','التحرير والتنوير']];
+const RDME=RD?store.get('tl.rd.me',null):null,RDHID=new Set(RDME&&RDME.hide||[]);   // ما أخفاه صاحب التطبيق عن هذا القارئ
+if(RD)for(let i=TAFS.length;i--;)if(RDHID.has(TAFS[i][0])&&TAFS[i][0]!=='mukhtasar')TAFS.splice(i,1);
 /* تفاسيري الخاصة: أسماؤها ونصوصها من حساب المستخدم وجهازه فقط، ولا يوضع منها شيء في هذا المستودع */
 const PVB=store.get('tl.pv',[]).filter(b=>b&&/^pv_\w+$/.test(b.id));for(const b of PVB)TAFS.push([b.id,b.label]);
 const SECS=[['siraj','معاني المفردات'],['qiraat','القراءات'],['mut','المتشابهات'],['asbab','أسباب النزول'],['wirab','إعراب الكلمات'],['wtasrif','التصريف']];
 const IRAB=[['irab_jadwal','الجدول في إعراب القرآن — محمود صافي'],['irab_daas','إعراب القرآن وبيانه — الدعاس وآخرون'],['irab_mujtaba','المجتبى من مشكل إعراب القرآن — الخراط']];
 const LABEL=Object.fromEntries([...TAFS,...SECS,...IRAB,['kathir','ابن كثير']]);
-const EXT=['التفسير المحرر','عون الرحمن (اللاحم)'];
+const EXT=RD?[]:['التفسير المحرر','عون الرحمن (اللاحم)'];
 
 let Q=null; const cache={};
 const st=Object.assign({s:1,a:1,src:['mine','kathir'],cmp:false,page:1,mode:'ref',fs:28,afs:32,lastM:'tilawa',tmode:'tilawa'},store.get('tl.state',{}));
@@ -930,11 +945,11 @@ function mergeIn(r){let ch=false;const rn=(r&&r.nb)||{};for(const k in rn){const
   normalizeQuotes();if(r&&r.prefs)mergePrefs(r.prefs);
   if(r&&Array.isArray(r.ext)){const ex=[...new Set(store.get('tl.ext',EXT).concat(r.ext))];store.set('tl.ext',ex)}
   const remoteSame=JSON.stringify(rn)===JSON.stringify(NB);return{ch,remoteSame}}
-function setCloud(){const el=$('#cloud');if(!el)return;if(!GH.tok){if(!UCOL)el.innerHTML='الدفتر محفوظ في هذا الجهاز فقط — <button class="linkbtn" data-open-set>فعّل المزامنة</button>';return}
+function setCloud(){const el=$('#cloud');if(!el)return;if(RD){el.textContent=rdSt||'دفترك محفوظ في حسابك ويتزامن بين أجهزتك';return}if(!GH.tok){if(!UCOL)el.innerHTML='الدفتر محفوظ في هذا الجهاز فقط — <button class="linkbtn" data-open-set>فعّل المزامنة</button>';return}
   const cls=syncErr?'err':syncing?'busy':'ok';const t=lastSync?toAr(new Date(lastSync).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'})):'';
   el.innerHTML=`<span class="syncdot ${cls}"></span>`+(syncErr?esc(syncErr):syncing?'جارٍ المزامنة مع GitHub…':`متزامن مع حسابك في GitHub${t?' — آخر مزامنة '+t:''}`)}
 document.addEventListener('click',e=>{if(e.target.closest('[data-open-set]'))openSettings()});
-function schedSync(){if(!GH.tok)return;dirty=true;clearTimeout(syncT);syncT=setTimeout(ghSync,2500)}
+function schedSync(){if(RD)return rdSched();if(!GH.tok)return;dirty=true;clearTimeout(syncT);syncT=setTimeout(ghSync,2500)}
 async function ghSync(){if(!GH.tok)return;if(syncing){pending=true;return}
   if(!navigator.onLine){syncErr='لا يوجد اتصال — سيُزامَن الدفتر عند عودة الإنترنت';setCloud();return}
   syncing=true;syncErr='';setCloud();const wasDirty=dirty;dirty=false;
@@ -1373,7 +1388,7 @@ $('#slist').addEventListener('click',e=>{const b=e.target.closest('button');if(b
 function setMode(m){st.mode=m;save();$$('#smode button').forEach(b=>b.classList.toggle('on',b.dataset.m===m));
   const ref=m==='ref';$('#ssurah').style.display=ref?'':'none';$('#sayah').style.display=ref?'':'none';
   $('#sq').placeholder=ref?'مثال: الفلق ١ — أو اختر السورة والآية':m==='word'?'اكتب كلمة أو عبارة من القرآن':m==='saved'?'ابحث في مختاراتك وتعليقاتك':'اكتب كلمة أو عبارة للبحث في نصوص التفاسير';
-  $('#shint').textContent=m==='taf'?'البحث يشمل التفاسير المحمّلة لكل السور (ابن كثير وابن عثيمين وتفسيري)، وقد يطول أول مرة.':'';$('#sres').innerHTML=''}
+  $('#shint').textContent=m==='taf'?RD?'البحث يشمل التفاسير المتاحة لك، وقد يطول أول مرة.':'البحث يشمل التفاسير المحمّلة لكل السور (ابن كثير وابن عثيمين وتفسيري)، وقد يطول أول مرة.':'';$('#sres').innerHTML=''}
 $('#smode').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setMode(b.dataset.m)});
 function parseRef(q){q=fromAr(q).trim().replace(/^سورة\s+/,'');const m=q.match(/^(.+?)\s*[:\s]\s*(\d+)$/)||q.match(/^(\d+)\s*[:\s]\s*(\d+)$/);if(!m)return null;
   let s=null;if(/^\d+$/.test(m[1]))s=+m[1];else{const k=norm(m[1]).replace(/^ال/,'');for(const id in Q.names){if(norm(Q.names[id]).replace(/^ال/,'')===k){s=+id;break}}}
@@ -1402,7 +1417,7 @@ async function searchTafsir(q){const my=++sTok,nq=norm(q);const box=$('#sres');b
   const ws=nq.match(/[ء-ي]+/g)||[];let cand=null;
   for(const w of ws){const ids=new Set(sidxIds(d,w));cand=cand?new Set([...cand].filter(x=>ids.has(x))):ids;if(!cand.size)break}
   if(!cand)cand=new Set(d.segs.map((_,i)=>i));
-  const by={};[...cand].sort((a,b)=>a-b).forEach(id=>{const[s,k,i]=d.segs[id];(by[s]||(by[s]=[])).push([k,i])});
+  const by={};[...cand].sort((a,b)=>a-b).forEach(id=>{const[s,k,i]=d.segs[id];if(RDHID.has(k))return;(by[s]||(by[s]=[])).push([k,i])});
   const res=[],order=Object.keys(by).map(Number).sort((a,b)=>a-b);let done=0;
   for(let n=0;n<order.length&&res.length<=400;n+=4){
     const grp=order.slice(n,n+4);
@@ -1465,12 +1480,12 @@ document.addEventListener('click',e=>{const m=$('#ameaning');if(!m||!$('#atext')
 let PSOLO=null;const PMAXI=on=>on?'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg>':'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>';
 function renderPanes(keep){fixSrc();$('#cmpBtn').classList.toggle('pri',st.cmp);const two=st.cmp&&innerWidth>=900&&!mhNo2();if(!two)PSOLO=null;const n=two&&PSOLO==null?2:1;$('#cmpBtn').title=innerWidth<900?'التبديل بين آخر تفسيرين':'مقارنة تفسيرين';$('#cmpBtn').setAttribute('aria-label',$('#cmpBtn').title);$('#panes').className='panes'+(n===2?' two':'');
   $('#panes').innerHTML=(PSOLO!=null?[PSOLO]:[...Array(n)].map((_,i)=>i)).map(i=>`<div class="pane" data-p="${i}" data-ayah="${st.s}:${st.a}"><div class="phd"><div class="chips">${chipRow(i)}</div>${two?`<button type="button" class="pmax" data-pmax="${i}" aria-pressed="${PSOLO===i}" aria-label="${PSOLO===i?'الرجوع إلى تقابل التفسيرين':'تكبير هذا التفسير'}" title="${PSOLO===i?'الرجوع إلى تقابل التفسيرين':'تكبير هذا التفسير'}">${PMAXI(PSOLO===i)}</button>`:''}</div><div class="pbody">${paneBody(st.src[i]||tafSeq().vis[0])}</div></div>`).join('');$$('#panes .chip.on').forEach(c=>{try{c.scrollIntoView({block:'nearest',inline:'center'})}catch(e){}});upgAll($('#panes'));decorateSources();if(keep!==true)window.scrollTo(0,0);updStbar()}
-function has(k){const a=st.a;if(k==='wirab'||k==='wtasrif'){const ws=D.w&&D.w[a];return !!(ws&&ws.some(w=>k==='wirab'?(Array.isArray(w[1])&&w[1].length):w[2]))}if(k==='mine')return !!(D.mine&&(seg(D.mine.segs,a)||(a===1&&D.mine.intro)));if(k==='siraj')return D.siraj.some(x=>x.a===a);if(k==='irab')return IRAB.some(b=>!!seg(D.src[b[0]],a));
+function has(k){const a=st.a;if(RD&&rdLazy(k,D.s))return true;if(k==='wirab'||k==='wtasrif'){const ws=D.w&&D.w[a];return !!(ws&&ws.some(w=>k==='wirab'?(Array.isArray(w[1])&&w[1].length):w[2]))}if(k==='mine')return !!(D.mine&&(seg(D.mine.segs,a)||(a===1&&D.mine.intro)));if(k==='siraj')return D.siraj.some(x=>x.a===a);if(k==='irab')return IRAB.some(b=>!!seg(D.src[b[0]],a));
   if(k==='mut')return !!D.mut[a];if(k==='asbab')return !!(seg(D.asbab.muqbil,a)||seg(D.asbab.wahidi,a));if(k==='qiraat')return !!(D.q&&D.q[a]&&Object.keys(D.q[a]).length);return !!seg(D.src[k],a)}
 /* «المختصر» ينتقل من قائمة التفاسير إلى بطاقة الكلمة (تبويب أول) */
 const TAFHID=['mukhtasar'];
-function tafSeq(){const ord=(U.set.tord||[]).filter(k=>TAFS.some(t=>t[0]===k)&&!TAFHID.includes(k));const all=[...new Set([...ord,...TAFS.map(t=>t[0]).filter(k=>!TAFHID.includes(k))])];const hid=new Set(U.set.thid||[]);let vis=all.filter(k=>!hid.has(k));if(!vis.length)vis=[all[0]];return{all,vis}}
-function fixSrc(){const{vis}=tafSeq();let ch=false;st.src=st.src.map(k=>{if(TAFS.some(t=>t[0]===k)&&!vis.includes(k)){ch=true;return vis[0]}return k});if(ch)save()}
+function tafSeq(){const ord=(U.set.tord||[]).filter(k=>TAFS.some(t=>t[0]===k)&&!TAFHID.includes(k));const all=[...new Set([...ord,...TAFS.map(t=>t[0]).filter(k=>!TAFHID.includes(k))])];const hid=new Set(U.set.thid||[]);let vis=all.filter(k=>!hid.has(k));if(!vis.length)vis=[all[0]||'mukhtasar'];return{all,vis}}
+function fixSrc(){const{vis}=tafSeq();let ch=false;st.src=st.src.map(k=>{if((RD?!SECS.some(t=>t[0]===k):TAFS.some(t=>t[0]===k))&&!vis.includes(k)){ch=true;return vis[0]}return k});if(ch)save()}
 function chipRow(i){const cur=st.src[i];return tafSeq().vis.map(k=>`<button class="chip${k==='mine'?' mine':''}${cur===k?' on':''}${has(k)?'':' dim'}" data-k="${k}">${LABEL[k]}</button>`).join('')+SECS.map(([k,l])=>`<button class="chip sec${cur===k?' on':''}${has(k)?'':' dim'}" data-k="${k}">${l}</button>`).join('')}
 $('#panes').addEventListener('click',e=>{const ib=e.target.closest('[data-intro]');if(ib){const key=D.s+ib.dataset.intro;if(OPEN.has(key))OPEN.delete(key);else OPEN.add(key);const pn=ib.closest('.pane');pn.querySelector('.pbody').innerHTML=paneBody(st.src[+pn.dataset.p]||'kathir');return}
   const c=e.target.closest('.chip');if(c){const i=+c.closest('.pane').dataset.p;st.src[i]=c.dataset.k;if(mhIs(c.dataset.k))mhReset();save();const p=c.closest('.pane');p.querySelector('.chips').innerHTML=chipRow(i);p.querySelector('.pbody').innerHTML=paneBody(c.dataset.k);upgAll(p);decorateSources();if(p.getBoundingClientRect().top<-4)try{p.scrollIntoView({block:'start'})}catch(e){}const on=p.querySelector('.chip.on');try{on.scrollIntoView({block:'nearest',inline:'nearest'})}catch(e){}return}
@@ -1646,6 +1661,7 @@ function paneRaw(k){const a=st.a;const L=LABEL[k];const none=`<div class="empty"
       return `<div class="mut"><div class="small"><b>${esc(sname(s2))} ${toAr(a2)}</b> ${r.c==='high'?'<span class="tag">قوي</span>':'<span class="tag gold">متوسط</span>'} <button class="linkbtn" data-act="goto" data-k="${r.to}">افتح</button></div>
       <div class="q qup" data-k="${r.to}" data-c='${JSON.stringify(markTok(r.so,r.do))}'>${marks(r.t,r.so,r.do)}</div><div class="small muted">الآية الحالية:</div><div class="q qup" data-k="${st.s}:${a}" data-c='${JSON.stringify(markTok(r.sm,r.dm))}'>${marks(D.ayahs[a-1],r.sm,r.dm)}</div></div>`}).join('')}
 function markTok(sh,df){const c={};(sh||[]).forEach(([p,q])=>{for(let i=p;i<=q;i++)c[i]='s'});(df||[]).forEach(([p,q])=>{for(let i=p;i<=q;i++)c[i]='d'});return c}
+  if(RD&&!D.src[k]&&rdLazy(k,D.s))return rdWait(k);
   if(!D.src[k]||!D.src[k].length)return title(L)+`<div class="empty">${k==='uthaymeen'?'لا يوجد في التطبيق تفسير لابن عثيمين لهذه السورة.':'لا يوجد «'+esc(L)+'» لهذه السورة.'}</div>`;
   const x=seg(D.src[k],a);if(!x)return title(L)+none;if(x.p)return mhBody(k,x);return title(L,x,k,x.t)+passageHTML(D.s,x,a,TAFK.has(k))+`<div class="txt" data-src="${k}" data-loc="${k}|${D.s}:${x.from}" data-label="${esc(L)}">${fmt(k==='uthaymeen'?x.t.replace(/^\ufd3f[^\n]*\ufd3e\s*\n\n/,''):x.t,x,k,k+'|'+D.s+':'+x.from,TAFK.has(k)&&k!=='mukhtasar'?D.s:0)}</div>`+(k==='tahrir'?`<p class="small muted">التحرير والتنوير — محمد الطاهر ابن عاشور. النص من الموسوعة القرآنية (quranpedia.net)، نسخة ${toAr('2026-08-10')}.</p>`:'')+(k==='nazm'?`<p class="small muted">نظم الدرر في تناسب الآيات والسور — برهان الدين البقاعي. النص من الموسوعة القرآنية (quranpedia.net)، نسخة ${toAr('2026-08-10')}.</p>`:'')}
 function marks(text,sh,df){const w=text.split(' ');const c=new Array(w.length).fill('');(sh||[]).forEach(([p,q])=>{for(let i=p;i<=q;i++)if(i>=1&&i<=w.length)c[i-1]='s'});(df||[]).forEach(([p,q])=>{for(let i=p;i<=q;i++)if(i>=1&&i<=w.length)c[i-1]='d'});
@@ -1711,7 +1727,7 @@ function ovBadges(paras,gs){const{refs,C}=ovIndex(paras,true),best=new Map();
   for(const[key,g]of best){const[p,ii]=key.split(':').map(Number),t=g.label+(g.who?' · '+g.who:'');paras[p][ii].b=` <span class="gbadge ${g.grade}b" data-gk="${esc(g.gkey)}" data-t="${esc(t)}" role="note" aria-label="${esc(t)}"></span>`}}
 function ovMv(e){try{return JSON.parse(e.repl)}catch(x){return null}}
 function ovMovesIn(loc){const r=[];for(const e of OV.edits)if(!e.deleted&&e.cls==='mv'){const m=ovMv(e);if(m&&m.d===loc)r.push({p:m.p,t:m.t,ts:e.ts})}return r.sort((a,b)=>a.ts-b.ts)}
-function ovApply(arr,loc){
+function ovApply(arr,loc){if(RD)loc=null;
   const eds=loc?OV.edits.filter(e=>!e.deleted&&e.loc===loc).sort((a,b)=>a.ts-b.ts):[],gs=OV.grades.filter(g=>!g.deleted);
   if(!eds.length&&!gs.length)return arr;
   if(!eds.length){const plain=nzls(arr.join(' ').replace(/<[^>]*>/g,'').replace(/&#?\w+;/g,''));if(!gs.some(g=>g.gkey&&plain.includes(g.gkey)))return arr}
@@ -1724,11 +1740,11 @@ async function ovAuth(email,password,signup){const r=await fetch(SBU+'/auth/v1/'
   if(!r.ok)throw new Error(j.msg||j.error_description||j.message||'تعذّر الدخول');if(!j.access_token)throw new Error('أُرسل إلى بريدك رابط تأكيد، افتحه ثم ادخل');ovSetSess(j,email)}
 async function ovTok(){if(!ovSess)return null;if(Date.now()<ovSess.exp)return ovSess.at;
   const r=await fetch(SBU+'/auth/v1/token?grant_type=refresh_token',{method:'POST',headers:ovH(),body:JSON.stringify({refresh_token:ovSess.rt})});const j=await r.json().catch(()=>({}));
-  if(!r.ok){if(r.status<500){ovSess=null;store.set('tl.sb.sess',null)}throw new Error('انتهت الجلسة، ادخل من جديد')}ovSetSess(j);return ovSess.at}
+  if(!r.ok){if(r.status<500){ovSess=null;store.set('tl.sb.sess',null);if(RD)rdLost()}throw new Error('انتهت الجلسة، ادخل من جديد')}ovSetSess(j);return ovSess.at}
 const OVCOLS={tafsir_edits:['id','loc','kind','orig','ctx_b','ctx_a','repl','cls','deleted','ts'],tafsir_grades:['id','gkey','grade','label','who','source','num','txt','deleted','ts']};
 async function ovSync(){if(ovBusy||!ovSess||!navigator.onLine)return;ovBusy=true;ovErr='';let changed=false;
   try{const tok=await ovTok(),H=ovH(tok);
-    for(const[tb,arr,lk]of[['tafsir_edits',OV.edits,'le'],['tafsir_grades',OV.grades,'lg']]){
+    for(const[tb,arr,lk]of[['tafsir_edits',OV.edits,'le'],['tafsir_grades',OV.grades,'lg']]){if(RD&&tb==='tafsir_edits')continue;
       const dirty=arr.filter(x=>x.dirty);
       if(dirty.length){const body=dirty.map(x=>{const o={};for(const c of OVCOLS[tb])o[c]=x[c]??(c==='deleted'?false:null);return o});
         const r=await fetch(`${SBU}/rest/v1/${tb}?on_conflict=id`,{method:'POST',headers:{...H,Prefer:'resolution=merge-duplicates,return=minimal'},body:JSON.stringify(body)});if(!r.ok)throw new Error('تعذّر الإرسال');dirty.forEach(x=>{if(x.ts===body.find(b=>b.id===x.id)?.ts)delete x.dirty})}
@@ -1747,13 +1763,13 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 /* ---------- تفاسيري الخاصة (الحساب + الجهاز) ----------
    النص يُرفع إلى جدول tafsir_private المحمي (لا يقرؤه إلا صاحبه) وتُحفظ نسخة على الجهاز (IndexedDB) فتعمل دون إنترنت، وفهرس بحثها على الجهاز وحده. */
 let PVD=null,pvBusy=false,pvMsg='';
-const pvDb=()=>PVD||(PVD=new Promise((ok,no)=>{const q=indexedDB.open('tibyan-private',1);q.onupgradeneeded=()=>q.result.createObjectStore('b');q.onsuccess=()=>ok(q.result);q.onerror=()=>{PVD=null;no(q.error)}}));
+const pvDb=()=>PVD||(PVD=new Promise((ok,no)=>{const q=indexedDB.open(RD?'tibyan-private-r':'tibyan-private',1);q.onupgradeneeded=()=>q.result.createObjectStore('b');q.onsuccess=()=>ok(q.result);q.onerror=()=>{PVD=null;no(q.error)}}));
 const pvTx=async(mode,fn)=>{const db=await pvDb();return new Promise((ok,no)=>{const t=db.transaction('b',mode),r=fn(t.objectStore('b'));t.oncomplete=()=>ok(r&&r.result);t.onerror=t.onabort=()=>no(t.error)})};
 const pvGet=(b,s)=>pvTx('readonly',o=>o.get(b+'|'+s));
 const pvPut=(b,s,v,d)=>pvTx('readwrite',o=>o.put({v,d,n:d.map(mhNorm)},b+'|'+s));
 const pvKeys=()=>pvTx('readonly',o=>o.getAllKeys());
-const pvSave=()=>store.set('tl.pv',PVB.map(b=>({id:b.id,label:b.label,m:b.m||{}})));
-async function pvAttach(d){for(const b of PVB){const r=await pvGet(b.id,d.s);if(r&&r.d)d.src[b.id]=r.d.map(mhFill);else delete d.src[b.id]}}
+const pvSave=()=>store.set('tl.pv',PVB.map(b=>(RD?{id:b.id,label:b.label,m:b.m||{},r:b.r||{}}:{id:b.id,label:b.label,m:b.m||{}})));
+async function pvAttach(d){for(const b of PVB){const r=await pvGet(b.id,d.s);if(r&&r.d)d.src[b.id]=r.d.map(mhFill);else{delete d.src[b.id];if(RD&&st.src.includes(b.id)&&rdLazy(b.id,d.s))try{d.src[b.id]=await rdPull(b.id,d.s)}catch(e){}}}}
 function pvAdd(id,label){let b=PVB.find(x=>x.id===id);if(!b){b={id,label,m:{}};PVB.push(b);TAFS.push([id,label]);TAFK.add(id)}b.label=label;const t=TAFS.find(x=>x[0]===id);if(t)t[1]=label;LABEL[id]=label;return b}
 function pvDrop(id){const i=PVB.findIndex(b=>b.id===id);if(i>=0)PVB.splice(i,1);const j=TAFS.findIndex(t=>t[0]===id);if(j>=0)TAFS.splice(j,1);TAFK.delete(id);for(const s in cache)if(cache[s].src)delete cache[s].src[id];
   st.src=st.src.map((k,n)=>k===id?(n?'tabari':'kathir'):k);save()}
@@ -1780,20 +1796,129 @@ async function pvImport(file){if(!ovSess){ovAccount();return toast('ادخل ب�
   catch(e){pvPaint(e.message||'تعذّرت الإضافة')}finally{pvBusy=false}}
 async function pvRemote(){const r=await fetch(PVU+'?select=book,s,ver&order=book,s&limit=1000',{headers:ovH(await ovTok())});if(!r.ok)throw new Error('تعذّر الاتصال بحسابك');const o={};for(const x of await r.json())(o[x.book]||(o[x.book]={}))[x.s]=x.ver;return o}
 /* تنزيل ما تغيّر من الحساب إلى هذا الجهاز */
-async function pvSync(){if(pvBusy||!ovSess||!navigator.onLine||!window.indexedDB)return;pvBusy=true;let ch=false;
+async function pvSync(){if(RD&&!rdOn)return;if(pvBusy||!ovSess||!navigator.onLine||!window.indexedDB)return;pvBusy=true;let ch=false;
   try{const R=await pvRemote(),keys=new Set(await pvKeys());
     for(const b of PVB.slice())if(!(R[b.id]&&R[b.id][0])){pvDrop(b.id);await pvTx('readwrite',o=>o.delete(IDBKeyRange.bound(b.id+'|',b.id+'|\uffff')));ch=true}
     for(const id of Object.keys(R)){if(!R[id][0]||!/^pv_\w+$/.test(id))continue;const old=PVB.find(b=>b.id===id);if(!old||old.label!==R[id][0])ch=true;const b=pvAdd(id,R[id][0]);b.m=b.m||{};
-      const need=Object.keys(R[id]).filter(s=>s!=='0'&&(b.m[s]!==R[id][s]||!keys.has(id+'|'+s)));let i=0,n=0;
+      if(RD)b.r=R[id];const need=Object.keys(R[id]).filter(s=>s!=='0'&&(b.m[s]!==R[id][s]||!keys.has(id+'|'+s))&&(!RD||rdDl()[id]||keys.has(id+'|'+s)));if(RD)for(const s of Object.keys(b.m))if(!keys.has(id+'|'+s))delete b.m[s];let i=0,n=0;
       const w=async()=>{while(i<need.length){const s=need[i++],r=await fetch(`${PVU}?select=data&book=eq.${id}&s=eq.${s}`,{headers:ovH(await ovTok())});if(!r.ok)throw new Error('تعذّر التنزيل من حسابك');const[row]=await r.json();if(!row)continue;await pvPut(id,+s,R[id][s],await pvUnzip(row.data));b.m[s]=R[id][s];ch=true;n++;pvPaint(`جارٍ التنزيل إلى هذا الجهاز… ${toAr(n)} من ${toAr(need.length)}`)}};
       try{await Promise.all([w(),w(),w()])}finally{pvSave()}}
     pvSave();pvPaint('')}
   catch(e){pvPaint(e.message||'')}finally{pvBusy=false;if(ch)await pvRefresh();pvPaint()}}
 /* البحث فيها على الجهاز وحده */
-async function pvSearch(q,max){const nq=norm(q),out=[];if(!nq||!PVB.length)return out;
+async function pvSearch(q,max){const nq=norm(q),out=[];if(!nq||!PVB.length)return out;rdPart(PVB);
   for(const b of PVB)for(let s=1;s<=114&&out.length<max;s++){if(!b.m||!b.m[s])continue;const r=await pvGet(b.id,s);if(!r)continue;if(r.d[0]?.p){out.push(...mhHits(b.id,s,r,nq,'',max-out.length));continue}r.n.forEach((t,i)=>{const p=t.indexOf(nq);if(p>=0)out.push({s,k:b.id,x:r.d[i],n:t,p})})}
   return out.sort((a,b)=>a.s-b.s)}
 setTimeout(pvSync,3000);window.addEventListener('online',()=>pvSync());
+/* ---------- القرّاء (v170) ----------
+   صاحب التطبيق: قسم «القرّاء» في الإعدادات. القارئ: يفتح الرابط ?r=1 ويدخل برمزه.
+   المنع من الخادم (سياسات tafsir_private وtibyan_*)، وما هنا للعرض. ولا يوضع رمز ولا اسم كتاب خاص في هذا المستودع. */
+const RDF=SBU+'/functions/v1/tibyan-readers',RDL=()=>location.origin+location.pathname.replace(/index\.html$/,'')+'?r=1';
+let rdOn=false,rdSt='',rdT=0,rdBusy=false,rdDirty=false,rdSent='',rdAt='';const rdP={};
+async function rdCall(act,p={},tok){let r;try{r=await fetch(RDF,{method:'POST',headers:ovH(tok),body:JSON.stringify({act,...p})})}catch(e){throw new Error('لا يوجد اتصال بالإنترنت')}
+  const j=await r.json().catch(()=>({}));if(!r.ok){const e=new Error({bad:'الرمز غير صحيح، تأكد من كتابته كاملًا',stopped:'هذا الحساب موقوف، راجع من أعطاك الرمز',wait:'محاولات كثيرة، انتظر ربع ساعة ثم أعد',name:'اكتب اسم القارئ',gone:'لم يعد هذا القارئ موجودًا'}[j.err]||'تعذّر الاتصال، أعد المحاولة');e.err=j.err;throw e}return j}
+/* --- النص الذي لم يُحمَّل بعد: يُجلب عند فتحه ويبقى محفوظًا --- */
+const rdDl=()=>store.get('tl.rd.dl',{});
+const rdLazy=(k,s)=>{const b=RD&&PVB.find(x=>x.id===k);return !!(b&&b.r&&b.r[s]&&!(b.m&&b.m[s]))};
+function rdPull(k,s){const key=k+'|'+s;return rdP[key]||(rdP[key]=(async()=>{const b=PVB.find(x=>x.id===k),v=b.r[s],r=await fetch(`${PVU}?select=data&book=eq.${k}&s=eq.${s}`,{headers:ovH(await ovTok())});if(!r.ok)throw new Error('http');const[row]=await r.json();if(!row)throw new Error('none');const d=await pvUnzip(row.data);
+  try{await pvPut(k,+s,v,d);b.m=b.m||{};b.m[s]=v;pvSave()}catch(e){}return d.map(mhFill)})().finally(()=>{delete rdP[key]}))}
+function rdWait(k){const d=D,s=D.s;if(navigator.onLine)rdPull(k,s).then(x=>{d.src[k]=x;if(D===d&&st.src.includes(k)&&$('#v-read').classList.contains('on'))renderPanes(true)}).catch(()=>{const e=$('#rdw-'+k);if(e)e.textContent='تعذّر التحميل، تحقق من الإنترنت ثم افتح التفسير من جديد.'});
+  return title(LABEL[k])+`<div class="empty" id="rdw-${k}">${navigator.onLine?'جارٍ التحميل…':'هذه السورة غير محمّلة في جهازك، وتحتاج إلى الإنترنت.'}</div>`}
+function rdPart(bs){if(!RD)return;const p=bs.filter(b=>b.r&&Object.keys(b.r).some(s=>s!=='0'&&!(b.m&&b.m[s])));if(p.length)toast('البحث يشمل السور المحمّلة فقط من: '+p.map(b=>b.label).join('، '))}
+/* --- المصدر مع كل نسخ --- */
+const rdCite=k=>{const c=RD&&RDME&&(RDME.books||[]).find(b=>b.id===k);return c&&c.cite?'، '+c.cite:''};
+function rdSrc(o){const k=(o.targets||[])[0]||`${st.s}:${st.a}`,[s,a]=k.split(':');return `[${o.label||LABEL[o.src]||'تبيان'}${rdCite(o.src)}، سورة ${sname(s)}: ${toAr(a)}]`}
+if(RD)document.addEventListener('copy',e=>{const s=getSelection(),n=s&&s.anchorNode,el=n&&(n.nodeType===1?n:n.parentElement);if(!el||s.isCollapsed||!e.clipboardData||el.closest('input,textarea,.rdcode'))return;
+  const q=el.closest('[data-id]'),f=q&&findQuote(q.dataset.id),box=el.closest('.txt[data-src]');let o=null;
+  if(f)o={src:f.src,label:f.label,targets:f.targets};
+  else if(box){const lc=/\|(\d+):(\d+)/.exec(box.dataset.loc||'');o={src:box.dataset.src,label:box.dataset.label,targets:box.closest('#panes')?[selAyahKey(box,s.getRangeAt(0))]:lc?[lc[1]+':'+lc[2]]:null}}
+  else if(el.closest('#panes'))o={src:st.src[+(el.closest('.pane')?.dataset.p||0)]};
+  else if(el.closest('#fnpop'))o={src:st.src[0]};if(!o)return;
+  e.clipboardData.setData('text/plain',toAr(s.toString().trim())+'\n'+rdSrc(o));e.preventDefault()});
+/* --- دخول القارئ وحاله --- */
+function rdGate(msg,stop){let g=$('#rdGate');if(!g){g=document.createElement('div');g.id='rdGate';document.body.append(g)}
+  g.innerHTML=`<form><img src="icon-192.png" alt=""><h2>تبيان</h2>${stop?`<p>${esc(msg)}</p><button class="btn pri" type="button" id="rdAgain">إعادة المحاولة</button>`:`<p>${esc(msg||'اكتب رمز الدخول أو الصقه')}</p><input id="rdCode" autocomplete="off" autocorrect="off" spellcheck="false" autocapitalize="characters" placeholder="XXXX-XXXX-XXXX" aria-label="رمز الدخول"><button class="btn pri" id="rdGo">دخول</button>`}<p class="small" id="rdErr" role="alert" style="color:#b3261e;min-height:1.6em"></p></form>`;
+  const er=t=>{const e=$('#rdErr');if(e)e.textContent=t};
+  if(stop)$('#rdAgain').onclick=async()=>{er('');await rdCheck();if($('#rdAgain'))er(navigator.onLine?'ما زال الحساب موقوفًا.':'لا يوجد اتصال بالإنترنت.')};
+  g.querySelector('form').onsubmit=async e=>{e.preventDefault();if(stop)return;const c=$('#rdCode').value.toUpperCase().replace(/[^A-Z]/g,'');if(c.length!==12)return er('الرمز اثنا عشر حرفًا إنجليزيًّا');
+    const b=$('#rdGo');b.disabled=true;er('جارٍ الدخول…');try{const j=await rdCall('login',{code:c});ovSetSess(j,'');const me=await rdMe();if(!me||!me.active)throw new Error('تعذّر الدخول، أعد المحاولة');
+      const old=store.get('tl.rd.id','');if(old&&old!==me.id){const s=ovSess;await rdClear(true);ovSess=s;store.set('tl.sb.sess',s)}
+      store.set('tl.rd.id',me.id);rdKeep(me);for(const x of me.books){const q=pvAdd(x.id,x.label);q.m=q.m||{}}
+      const R=await pvRemote();for(const q of PVB)q.r=R[q.id]||{};pvSave();location.reload()}
+    catch(e){ovSess=null;store.set('tl.sb.sess',null);er(e.message);b.disabled=false}}}
+async function rdMe(){const r=await fetch(SBU+'/rest/v1/rpc/tibyan_me',{method:'POST',headers:ovH(await ovTok()),body:'{}'});if(!r.ok)throw new Error('http');return r.json()}
+const rdKeep=me=>store.set('tl.rd.me',{id:me.id,name:me.name,hide:me.hide||[],books:me.books||[]});
+/* مسح ما في الجهاز لهذا القارئ */
+async function rdClear(keep){for(const k of Object.keys(localStorage))if(k.startsWith('rd.'))localStorage.removeItem(k);if(!keep)rdDead=true;for(const id of PVB.map(b=>b.id))pvDrop(id);try{await pvTx('readwrite',o=>o.clear())}catch(e){}}
+/* تغيّر الرمز أو انتهت الجلسة: تُمسح التفاسير، وتبقى فوائده في الجهاز حتى يدخل برمزه الجديد */
+function rdLost(m){ovSess=null;store.set('tl.sb.sess',null);store.set('tl.rd.dl',{});rdOn=false;pvWipe();closeDlg();rdGate(m||'انتهى الدخول في هذا الجهاز، اكتب رمزك الحالي')}
+async function rdCheck(){if(!RD||!ovSess||!navigator.onLine)return;let me;try{me=await rdMe()}catch(e){return}
+  if(me===null){await rdClear(true);ovSess=null;rdOn=false;closeDlg();return rdGate('هذا الحساب لم يعد موجودًا.',false)}
+  if(me.out)return rdLost();
+  if(!me.active){store.set('tl.rd.stop',1);store.set('tl.rd.dl',{});rdOn=false;await pvWipe();closeDlg();return rdGate('هذا الحساب موقوف حاليًّا. فوائدك محفوظة وتعود عند تفعيله.',true)}
+  const was=store.get('tl.rd.stop',0),old=RDME||{},sig=x=>JSON.stringify([[...(x.hide||[])].sort(),(x.books||[]).map(b=>[b.id,b.label,b.cite]).sort()]);rdKeep(me);store.set('tl.rd.stop',0);rdOn=true;
+  if(was||sig(old)!==sig(me)){try{pvBusy=true;const R=await pvRemote();for(const b of PVB.slice())if(!R[b.id]){pvDrop(b.id);await pvTx('readwrite',o=>o.delete(IDBKeyRange.bound(b.id+'|',b.id+'|\uffff')))}for(const x of me.books){const q=pvAdd(x.id,x.label);q.m=q.m||{};q.r=R[x.id]||{}}pvSave()}catch(e){}finally{pvBusy=false}location.reload();return}
+  pvSync();rdSync()}
+function rdStart(){if(!ovSess){pvWipe();rdGate('');return}if(store.get('tl.rd.stop',0))rdGate('هذا الحساب موقوف حاليًّا. فوائدك محفوظة وتعود عند تفعيله.',true);setCloud();rdCheck();
+  setInterval(()=>{if(document.visibilityState==='visible')rdCheck()},180000);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')rdCheck()});window.addEventListener('online',rdCheck)}
+/* --- دفتر القارئ في حسابه --- */
+function rdSched(){rdDirty=true;clearTimeout(rdT);rdT=setTimeout(rdSync,2500)}
+async function rdSync(){if(!RD||!rdOn||!ovSess||rdBusy||!navigator.onLine)return;rdBusy=true;rdDirty=false;
+  try{const U0=SBU+'/rest/v1/tibyan_notes',H=ovH(await ovTok()),mk=()=>JSON.stringify({nb:NB,ext:store.get('tl.ext',EXT),prefs:backupPrefs()});
+    const t=await fetch(U0+'?select=updated_at&limit=1',{headers:H});if(!t.ok)throw 0;const[h]=await t.json();let res={ch:false};
+    if(h&&h.updated_at!==rdAt){const r=await fetch(U0+'?select=data&limit=1',{headers:H});if(!r.ok)throw 0;const[row]=await r.json();if(row&&row.data&&row.data.nb)res=mergeIn(row.data)}
+    const body=mk();if(body!==rdSent){const w=await fetch(U0+'?on_conflict=uid&select=updated_at',{method:'POST',headers:{...H,Prefer:'resolution=merge-duplicates,return=representation'},body:JSON.stringify({data:JSON.parse(body),updated_at:new Date().toISOString()})});if(!w.ok)throw 0;const[z]=await w.json();rdAt=z?z.updated_at:'';rdSent=body}else if(h)rdAt=h.updated_at;
+    store.set('tl.nb',NB);rdSt='';
+    if(res.ch){if(($('#benefitsOverlay')||$('#v-nb').classList.contains('on'))&&!/^(INPUT|TEXTAREA)$/.test(document.activeElement?.tagName||''))renderNB();if($('#v-read').classList.contains('on'))updNbCount()}}
+  catch(e){rdDirty=true;rdSt='دفترك محفوظ في الجهاز، وسيتزامن عند توفر الاتصال'}
+  finally{rdBusy=false;setCloud();if(rdDirty){clearTimeout(rdT);rdT=setTimeout(rdSync,15000)}}}
+/* --- إعدادات القارئ: «حسابي» والتحميل --- */
+const rdMB=n=>toAr(Math.max(1,Math.round(n/1048576)));
+function rdSetHTML(F,row){const sz=g=>F?F[g].reduce((a,x)=>a+x[1],0):0,bs=(store.get('tl.rd.me',{})||{}).books||[],pv=bs.reduce((a,b)=>a+(b.size||0)*.75,0);
+  return `<div class="setsec"><h3>حسابي</h3>${row('الاسم',`<b>${esc((RDME||{}).name||'')}</b>`)}
+   <h4 style="margin:12px 0 4px">التحميل للتصفح بلا إنترنت</h4>
+   <p class="small muted">حمّل الكل بضغطة واحدة، أو ما تريد فقط، ويبقى الباقي متاحًا عبر الإنترنت.</p>
+   <div class="row"><button class="btn pri" id="rdAll">تحميل الكل (${rdMB(sz('data')+sz('mushaf')+sz('fonts')+pv)} م.ب)</button></div>
+   <div class="row"><button class="btn" id="dlMushaf">المصحف (${rdMB(sz('mushaf')+sz('fonts'))} م.ب)</button><button class="btn" id="dlData">التفاسير الأساسية (${rdMB(sz('data'))} م.ب)</button></div>
+   <div class="prog"><i id="dlbar"></i></div><div class="small muted" id="dllbl"></div>
+   <div id="rdDls"></div><div id="pvSt" class="small muted" role="status"></div>
+   ${PVB.length?row('شريط الأقسام',`<div class="seg" id="setMhb">${[[1,'أيقونات'],[2,'أيقونات وأسماء']].map(([v,l])=>`<button data-v="${v}" class="${mhOpt().b===v?'on':''}">${l}</button>`).join('')}</div>`)+row('لون الشريط',`<div class="seg" id="setMhc">${[[1,'زيتوني'],[2,'أزرق رمادي']].map(([v,l])=>`<button data-v="${v}" class="${mhOpt().c===v?'on':''}">${l}</button>`).join('')}</div>`):''}
+   <div class="row" style="margin-top:10px"><button class="btn" id="rdOut">تسجيل الخروج</button></div></div>`}
+function rdDls(){const el=$('#rdDls');if(!el)return;const me=store.get('tl.rd.me',{})||{},dl=rdDl();
+  el.innerHTML=PVB.map(b=>{const all=Object.keys(b.r||{}).filter(s=>s!=='0').length,n=Object.keys(b.m||{}).length,x=(me.books||[]).find(z=>z.id===b.id)||{},full=dl[b.id]&&n>=all;
+    return `<div class="set-row"><label>${esc(b.label)}${full?' ✓':''}</label><button type="button" class="btn" data-rdl="${b.id}"${pvBusy?' disabled':''}>${full?'حذف من الجهاز':dl[b.id]?'إكمال التحميل':`تحميل (${rdMB((x.size||0)*.75)} م.ب)`}</button></div>`}).join('')}
+async function rdLoad(ids){try{await navigator.storage?.persist?.()}catch(e){}const dl=rdDl();ids.forEach(i=>dl[i]=1);store.set('tl.rd.dl',dl);if(!navigator.onLine)return toast('التحميل يحتاج إلى الإنترنت');if(!rdOn)await rdCheck();while(pvBusy)await new Promise(r=>setTimeout(r,250));const p=pvSync();rdDls();await p;rdDls()}
+function rdSetWire(){if(!pvBusy)pvMsg='';pvPaint();rdDls();
+  $('#rdDls').onclick=async e=>{const b=e.target.closest('[data-rdl]');if(!b)return;const id=b.dataset.rdl,q=PVB.find(x=>x.id===id),dl=rdDl();if(b.textContent!=='حذف من الجهاز')return rdLoad([id]);
+    delete dl[id];store.set('tl.rd.dl',dl);q.m={};pvSave();await pvTx('readwrite',o=>o.delete(IDBKeyRange.bound(id+'|',id+'|\uffff')));rdDls();toast('حُذف من الجهاز، ويبقى متاحًا عبر الإنترنت')};
+  $('#rdOut').onclick=()=>{dialog('<h2>تسجيل الخروج؟</h2><p>تُمسح التفاسير المحمّلة من هذا الجهاز، وتبقى فوائدك في حسابك وتعود عند الدخول برمزك.</p><div class="row"><button class="btn pri" id="rdOutY">خروج</button><button class="btn" data-close>إلغاء</button></div>');
+    $('#rdOutY').onclick=async()=>{await rdSync();if(rdDirty){return toast('لم تُحفظ آخر فوائدك في حسابك بعد، اتصل بالإنترنت ثم أعد')}try{await fetch(SBU+'/auth/v1/logout?scope=local',{method:'POST',headers:ovH(await ovTok())})}catch(e){}await rdClear();location.reload()}}}
+/* --- صاحب التطبيق: قسم «القرّاء» --- */
+let RDR=null;
+const rdPub=()=>TAFS.filter(t=>!/^pv_/.test(t[0])&&t[0]!=='mukhtasar');
+async function rdAdmin(){const sec=$('#rdSec');if(!sec||!ovSess)return;try{RDR=(await rdCall('list',{},await ovTok())).rows;store.set('tl.rdadm',1);sec.hidden=false}catch(e){if(e.err==='no'){store.set('tl.rdadm',0);sec.hidden=true}else if($('#rdBox'))$('#rdBox').textContent=e.message;return}rdList()}
+function rdList(){const el=$('#rdBox');if(!el)return;el.className='';el.innerHTML=`<div class="row"><button class="btn pri" type="button" id="rdNew">إضافة قارئ</button></div>`+(RDR.length?RDR.map(r=>`<button type="button" class="rdrow" data-rd="${r.id}"><b>${esc(r.name)}</b><i class="${r.active?'':'off'}">${r.active?'نشط':'موقوف'}</i></button>`).join(''):'<p class="small muted">لا قرّاء بعد.</p>');
+  $('#rdNew').onclick=()=>rdForm(null);el.querySelectorAll('[data-rd]').forEach(b=>b.onclick=()=>rdForm(RDR.find(r=>r.id===b.dataset.rd)))}
+const rdBack=async()=>{await tafSettings();$('#rdSec')?.classList.add('open')};
+function rdForm(r){const ck=(v,l,on)=>`<label class="rdck"><input type="checkbox" value="${v}"${on?' checked':''}>${esc(l)}</label>`;
+  dialog(`<h2>${r?esc(r.name):'إضافة قارئ'}</h2><label class="field">الاسم<input id="rdName" maxlength="60" value="${r?esc(r.name):''}" placeholder="مثل: أبو محمد"></label>
+   <h3 style="margin:12px 0 2px">التفاسير الخاصة</h3><div id="rdPv">${PVB.map(b=>ck(b.id,b.label,r&&r.books.includes(b.id))).join('')||'<p class="small muted">لا تفاسير خاصة.</p>'}</div>
+   <h3 style="margin:12px 0 2px">التفاسير العامة</h3><div id="rdPu">${rdPub().map(t=>ck(t[0],t[1],!r||!r.hide.includes(t[0]))).join('')}</div>
+   <p class="small muted">ما لا تحدده لا يظهر له اسمه ولا أثره.</p><div id="rdMsg" class="small" role="status"></div>
+   <div class="row"><button class="btn pri" id="rdSave">${r?'حفظ':'إضافة وإظهار الرمز'}</button>${r?`<button class="btn" id="rdNewC">رمز جديد</button><button class="btn" id="rdAct">${r.active?'إيقاف الحساب':'تفعيل الحساب'}</button><button class="btn" id="rdDel" style="color:#b3261e">حذف القارئ</button>`:''}<button class="btn" id="rdBk">رجوع</button></div>`);
+  const msg=t=>{const m=$('#rdMsg');if(m)m.textContent=t},run=async(act,p)=>{$$('#dlgbox button').forEach(b=>b.disabled=true);msg('جارٍ التنفيذ…');try{return await rdCall(act,p,await ovTok())}catch(e){msg(e.message);return null}finally{$$('#dlgbox button').forEach(b=>b.disabled=false)}};
+  const val=()=>({name:$('#rdName').value.trim(),books:$$('#rdPv input:checked').map(x=>x.value),hide:$$('#rdPu input:not(:checked)').map(x=>x.value)});
+  $('#rdBk').onclick=rdBack;
+  $('#rdSave').onclick=async()=>{const v=val();if(!v.name)return msg('اكتب اسم القارئ');if(!v.books.length&&!$$('#rdPu input:checked').length)return msg('اختر تفسيرًا واحدًا على الأقل');
+    const j=await run(r?'set':'add',r?{id:r.id,...v}:v);if(!j)return;if(r){toast('حُفظ');rdBack()}else rdShow(v.name,j.code)};
+  if(!r)return;
+  const sure=(t,y,fn)=>{dialog(`<h2>${esc(r.name)}</h2><p>${t}</p><div id="rdMsg" class="small" role="status"></div><div class="row"><button class="btn pri" id="rdY">${y}</button><button class="btn" id="rdN">إلغاء</button></div>`);$('#rdN').onclick=()=>rdForm(r);$('#rdY').onclick=fn};
+  $('#rdNewC').onclick=()=>sure('سيتوقف رمزه القديم، ويخرج من أجهزته حتى يدخل بالرمز الجديد. وتبقى فوائده كما هي.','رمز جديد',async()=>{const j=await run('code',{id:r.id});if(j)rdShow(r.name,j.code)});
+  $('#rdAct').onclick=async()=>{const v=val();if(!v.name)return msg('اكتب اسم القارئ');if(!r.active&&!v.books.length&&!$$('#rdPu input:checked').length)return msg('اختر تفسيرًا واحدًا على الأقل');const j=await run('set',{id:r.id,active:!r.active,...val()});if(j){toast(r.active?'أُوقف الحساب':'فُعّل الحساب');rdBack()}};
+  $('#rdDel').onclick=()=>sure('حذف نهائي: يُحذف حسابه وفوائده ودفتره، ولا يمكن التراجع.','حذف نهائي',async()=>{const j=await run('del',{id:r.id});if(j){toast('حُذف القارئ');rdBack()}})}
+function rdShow(name,code){const t=`تطبيق «تبيان»\n${RDL()}\n\nرمز الدخول: ${code}\n\nافتح الرابط، ثم أضفه إلى الشاشة الرئيسية، وافتحه منها واكتب الرمز.`;
+  dialog(`<h2>رمز ${esc(name)}</h2><b class="rdcode">${esc(code)}</b><p class="small">يظهر الرمز هذه المرة فقط، فأرسله الآن. وإن ضاع فاضغط «رمز جديد».</p><div class="row"><button class="btn pri" id="rdSend">إرسال</button><button class="btn" id="rdCp">نسخ</button><button class="btn" id="rdBk">تم</button></div>`);
+  $('#rdBk').onclick=rdBack;$('#rdCp').onclick=()=>mhCopy(t);$('#rdSend').onclick=async()=>{if(!navigator.share)return mhCopy(t);try{await navigator.share({text:t})}catch(e){if(e&&e.name!=='AbortError')mhCopy(t)}}}
 /* ---------- تفسير خاص مقسّم إلى مقاطع وأقسام ----------
    يعمل لكل تفسير خاص تأتي سوره بفقرات موسومة: x.p=[{s:رمز القسم,t:النص,k:'v' آية|'h' عنوان,u:1 فائدة|2 نقطة تحتها,j:1 تتمة ما قبلها,v:الآية أو [من،إلى]}] وx.f=[نصوص الحواشي].
    موضع الحاشية في النص: \uE000رقمها\uE001. النص لا يتغيّر، ووصل الفقرة المقطوعة للعرض وحده. */
@@ -1883,7 +2008,7 @@ function mhTune(){const V=$('#v-read'),ps=$$('#panes .pane'),mx=ps.length===1&&!
 new MutationObserver(()=>mhTune()).observe($('#panes'),{childList:true,subtree:true});window.addEventListener('resize',()=>{if(mhFull())mhTune()});
 {const f=()=>{if(!mhFull())return;const b=$('#panes .mhbar');if(!b)return;const r=b.getBoundingClientRect(),fr=mhFree();b.classList.toggle('st',!fr&&r.top<=mhTop()+1);$('#v-read').classList.toggle('mhup',fr&&r.top<mhBot())};window.addEventListener('scroll',f,{passive:true});$('#v-read').addEventListener('scroll',f,{passive:true})}
 /* ---- الأزرار ---- */
-const mhSrc=(k,v,what)=>`[${LABEL[k]}${what?'، '+what:''}، سورة ${D.name}: ${mhRef(v)}]`;
+const mhSrc=(k,v,what)=>`[${LABEL[k]}${rdCite(k)}${what?'، '+what:''}، سورة ${D.name}: ${mhRef(v)}]`;
 async function mhCopy(t){try{await navigator.clipboard.writeText(t);toast('نُسخ')}catch(e){dialog(`<h2>نسخ النص</h2><textarea id="copyFallback" readonly>${esc(t)}</textarea><button class="btn" data-close>إغلاق</button>`);$('#copyFallback').select()}}
 const mhTxt=el=>{const c=el.cloneNode(true);c.querySelectorAll('.fnm,.mhact').forEach(z=>z.remove());return toAr((c.matches('p')?[c]:[...c.querySelectorAll('p')]).map(p=>p.textContent.replace(/\s+/g,' ').trim()).join('\n'))};
 function mhNote(box,n){const m=box.querySelector(`.fnm[data-fn="${n}"]`),src=box.querySelector('template.fns')?.content.querySelector(`[data-fn="${n}"]`);return{m,k:box.dataset.src,sec:box.dataset.mh.split('|')[1],v:(m?.closest('[data-v]')?.dataset.v||box.dataset.mh.split('|')[0]).split('-').map(Number).map((z,i,a)=>a.length>1?z:a[0]).concat([]),t:src?mhTxt(src):'',i:m?.closest('[data-i]')?.dataset.i}}
@@ -1928,7 +2053,7 @@ const mhWant=b=>{if(b.dataset.mh)MH.want={k:b.dataset.src,...JSON.parse(b.datase
 let mhFq={q:'',sec:null},mhTok=0;
 function mhFind(k){if(mhFq.sec==null)mhFq.sec=MH.sec;const bk=PVB.find(b=>b.id===k);
   dialog(`<h2>البحث في ${esc(LABEL[k])}</h2><form class="mhq" id="mhF"><input id="mhQ" type="search" autocomplete="off" placeholder="كلمة أو عبارة" aria-label="كلمة البحث"><button class="btn pri" type="submit">بحث</button></form><div class="mhqs" id="mhSs" role="group" aria-label="القسم">${[['','كل الأقسام'],...MHS].map(z=>`<button type="button" data-s="${z[0]}" class="${mhFq.sec===z[0]?'on':''}">${z[1]}</button>`).join('')}</div><div id="mhR" class="mhres"></div><div class="row"><button class="btn" data-close>إغلاق</button></div>`);
-  const inp=$('#mhQ'),box=$('#mhR');inp.value=mhFq.q;
+  rdPart(bk?[bk]:[]);const inp=$('#mhQ'),box=$('#mhR');inp.value=mhFq.q;
   const run=async()=>{const my=++mhTok,nq=norm(mhFq.q=inp.value.trim());if(nq.length<2){box.innerHTML='';return}const out=[];box.innerHTML='<p class="muted">جارٍ البحث…</p>';
     for(const s of Object.keys(bk?.m||{}).map(Number).sort((a,b)=>a-b)){if(out.length>=300)break;const r=await pvGet(k,s);if(my!==mhTok)return;if(r&&r.d&&r.d[0]?.p)out.push(...mhHits(k,s,r,nq,mhFq.sec,300-out.length))}
     if(my===mhTok&&box.isConnected)box.innerHTML=`<p class="small muted">${toAr(out.length)} نتيجة${mhFq.sec?' في '+MHN[mhFq.sec][1]:''}</p>`+out.map(r=>mhResH(r,nq)).join('')};
@@ -2227,7 +2352,7 @@ function selAyahKey(box,rg){{const z=mhSelKey(box,rg);if(z)return z}const k0=box
       if(i>=0){cur=i;any=true;if(m.index<=off)at=i}}
     return any?`${st.s}:${from+Math.max(at,0)}`:k0}catch(e){return k0}}
 function hideSelection(){selInfo=null;tsClear();pauseSelection()}
-function renderSelection(){if(selectionBusy())return pauseSelection();const bar=$('#selbar');if(selInfo?.copyOnly)bar.innerHTML=`<div class="pick-row"><button type="button" data-act="copy" data-tip="نسخ" title="نسخ" aria-label="نسخ">${icon('copy')}</button></div><div id="selectionHint">نسخ</div>`;else bar.innerHTML=`<div class="pick-row" role="group" aria-label="نوع النص">${KINDS.map(([k,l])=>`<button type="button" data-kind="${k}" data-tip="${l}" title="${l}" aria-label="${l}" aria-pressed="${selectionKind===k}">${icon(k)}</button>`).join('')}<button type="button" data-act="copy" data-tip="نسخ" title="نسخ" aria-label="نسخ">${icon('copy')}</button><button type="button" data-act="edit" data-tip="تعديل" title="تعديل" aria-label="تعديل">${icon('edit')}</button><button type="button" data-act="grade" data-tip="درجة الحديث" title="درجة الحديث" aria-label="درجة الحديث">${icon('grade')}</button>${D&&D.src&&D.src[selInfo.src]&&!mhIs(selInfo.src)?`<button type="button" data-act="mvprev" data-tip="نقل إلى الآية السابقة" title="نقل إلى الآية السابقة" aria-label="نقل إلى الآية السابقة">${icon('mvprev')}</button><button type="button" data-act="mvnext" data-tip="نقل إلى الآية اللاحقة" title="نقل إلى الآية اللاحقة" aria-label="نقل إلى الآية اللاحقة">${icon('mvnext')}</button>${D.s>1?`<button type="button" data-act="mvsprev" data-tip="نقل إلى السورة السابقة" title="نقل إلى السورة السابقة" aria-label="نقل إلى السورة السابقة">${icon('mvsprev')}</button>`:''}${D.s<114?`<button type="button" data-act="mvsnext" data-tip="نقل إلى السورة التالية" title="نقل إلى السورة التالية" aria-label="نقل إلى السورة التالية">${icon('mvsnext')}</button>`:''}`:''}</div><div class="pick-row" role="group" aria-label="وجهة الحفظ">${[['author','للمؤلف'],['collection','للمجموع'],['both','لكليهما']].map(([k,l])=>`<button type="button" data-dest="${k}" data-tip="${l}" title="${l}" aria-label="${l}">${icon(k)}</button>`).join('')}</div><div id="selectionHint">${KINDS.find(x=>x[0]===selectionKind)[1]}</div>${lastQuoteId&&findQuote(lastQuoteId)?.src===selInfo?.src&&findQuote(lastQuoteId)?.origin?.key===selInfo?.origin?.key&&qAlive(findQuote(lastQuoteId))?'<button class="append-previous" data-append title="إلحاق النص بالمقتطف السابق" aria-label="إلحاق بالسابق">إلحاق بالسابق</button>':''}`;bar.classList.add('on');
+function renderSelection(){if(selectionBusy())return pauseSelection();const bar=$('#selbar');if(selInfo?.copyOnly)bar.innerHTML=`<div class="pick-row"><button type="button" data-act="copy" data-tip="نسخ" title="نسخ" aria-label="نسخ">${icon('copy')}</button></div><div id="selectionHint">نسخ</div>`;else bar.innerHTML=`<div class="pick-row" role="group" aria-label="نوع النص">${KINDS.map(([k,l])=>`<button type="button" data-kind="${k}" data-tip="${l}" title="${l}" aria-label="${l}" aria-pressed="${selectionKind===k}">${icon(k)}</button>`).join('')}<button type="button" data-act="copy" data-tip="نسخ" title="نسخ" aria-label="نسخ">${icon('copy')}</button>${RD?'':`<button type="button" data-act="edit" data-tip="تعديل" title="تعديل" aria-label="تعديل">${icon('edit')}</button>`}<button type="button" data-act="grade" data-tip="درجة الحديث" title="درجة الحديث" aria-label="درجة الحديث">${icon('grade')}</button>${!RD&&D&&D.src&&D.src[selInfo.src]&&!mhIs(selInfo.src)?`<button type="button" data-act="mvprev" data-tip="نقل إلى الآية السابقة" title="نقل إلى الآية السابقة" aria-label="نقل إلى الآية السابقة">${icon('mvprev')}</button><button type="button" data-act="mvnext" data-tip="نقل إلى الآية اللاحقة" title="نقل إلى الآية اللاحقة" aria-label="نقل إلى الآية اللاحقة">${icon('mvnext')}</button>${D.s>1?`<button type="button" data-act="mvsprev" data-tip="نقل إلى السورة السابقة" title="نقل إلى السورة السابقة" aria-label="نقل إلى السورة السابقة">${icon('mvsprev')}</button>`:''}${D.s<114?`<button type="button" data-act="mvsnext" data-tip="نقل إلى السورة التالية" title="نقل إلى السورة التالية" aria-label="نقل إلى السورة التالية">${icon('mvsnext')}</button>`:''}`:''}</div><div class="pick-row" role="group" aria-label="وجهة الحفظ">${[['author','للمؤلف'],['collection','للمجموع'],['both','لكليهما']].map(([k,l])=>`<button type="button" data-dest="${k}" data-tip="${l}" title="${l}" aria-label="${l}">${icon(k)}</button>`).join('')}</div><div id="selectionHint">${KINDS.find(x=>x[0]===selectionKind)[1]}</div>${lastQuoteId&&findQuote(lastQuoteId)?.src===selInfo?.src&&findQuote(lastQuoteId)?.origin?.key===selInfo?.origin?.key&&qAlive(findQuote(lastQuoteId))?'<button class="append-previous" data-append title="إلحاق النص بالمقتطف السابق" aria-label="إلحاق بالسابق">إلحاق بالسابق</button>':''}`;bar.classList.add('on');
   if(LAP&&selInfo?.range){const r=selInfo.range.getBoundingClientRect(),h=bar.offsetHeight,w=bar.offsetWidth;bar.style.left=Math.max(w/2+8,Math.min(innerWidth-w/2-8,r.left+r.width/2))+'px';bar.style.bottom='auto';bar.style.top=Math.max(8,Math.min(innerHeight-h-8,r.bottom+10))+'px'}else{bar.style.left='50%';bar.style.top='auto';bar.style.bottom='max(22px,env(safe-area-inset-bottom))'}}
 const onSelectionToolbar=e=>!!e.target?.closest?.('#selbar');
 document.addEventListener('pointerdown',e=>{if(onSelectionToolbar(e))return;if(e.isPrimary)selectionMotion.pointers.clear();if(e.pointerType!=='touch')selectionMotion.pointers.add(e.pointerId);if(selInfo&&!selInfo.range)selInfo=null;pauseSelection()},true);
@@ -2286,7 +2411,7 @@ function saveSelection(info,kind,dest){normalizeQuotes();const targets=(info.tar
   for(const k of targets)entry(k).q.push(structuredClone(q));const saved=saveNB(targets);lastQuoteId=q.id;updNbCount();
   quoteNotice(`${saved?'تم الحفظ':'تعذّر الحفظ على الجهاز؛ خذ نسخة احتياطية'} — ${targets.length>1?targets.map(refText).join('، '):refText(targets[0])}`,[['تغيير الآية',()=>targetDialog(q.id)],['تراجع',()=>{changeQuote(q.id,{removed:true});toast('تم التراجع')}]]);
   requestPersistentStorage()}
-async function copySelection(){const t=toAr(selInfo.t);ovEndSel();try{await navigator.clipboard.writeText(t);toast('نُسخ')}catch(e){dialog(`<h2>نسخ النص</h2><textarea id="copyFallback" readonly>${esc(t)}</textarea><button class="btn" data-close>إغلاق</button>`);$('#copyFallback').select()}}
+async function copySelection(){const t=toAr(selInfo.t)+(RD?'\n'+rdSrc(selInfo):'');ovEndSel();try{await navigator.clipboard.writeText(t);toast('نُسخ')}catch(e){dialog(`<h2>نسخ النص</h2><textarea id="copyFallback" readonly>${esc(t)}</textarea><button class="btn" data-close>إغلاق</button>`);$('#copyFallback').select()}}
 function appendSelection(){const q=findQuote(lastQuoteId),info=selInfo;if(!q||!info)return;const t=q.t+'\n'+info.t;hideSelection();getSelection()?.removeAllRanges();dialog(`<h2>إلحاق بالمقتطف السابق</h2><p class="small muted">${esc(q.label)} — ${esc(q.targets.map(refText).join('، '))}</p><div class="txt" style="white-space:pre-wrap">${esc(t)}</div><button class="btn pri" id="appendConfirm">تأكيد الإلحاق</button><button class="btn" data-close>إلغاء</button>`);$('#appendConfirm').onclick=()=>{const fragments=[...(q.fragments||[q.originalText||q.t]),info.t];changeQuote(q.id,{t,fragments});closeDlg();toast('أُلحقت التكملة بالمقتطف')}}
 function addQuote(src,label,t,extra={}){saveSelection({src,label,t,targets:extra.keys||[`${st.s}:${st.a}`],origin:{key:`${st.s}:${st.a}`,src,label}},({'تفسير':'tafsir','فائدة':'benefit'}[extra.typ])||'tafsir','both')}
 async function requestPersistentStorage(){try{await navigator.storage?.persist?.()}catch(e){}}
@@ -2316,7 +2441,7 @@ $('#nbSearch').oninput=runSavedSearch;
 document.addEventListener('click',e=>{const b=e.target.closest('[data-saved]');if(!b)return;const q=findQuote(b.dataset.quote);if(q){nbGroup=groupOf(q)==='tafsir'?'t':'f';if(!matchesScope(q))benefitScope=q.dest==='author'?scopeName(q):'collection';nbAuthor=benefitScope!=='collection'}if(q&&!visibleQuotes(b.dataset.saved).some(x=>x.id===q.id)){for(const id of ['#benefitKind','#benefitTag'])$(id).value='';$('#unresolvedOnly').checked=false}closeDlg();openBenefits(b.dataset.saved);if(q)setTimeout(()=>$$('#nbbody [data-id]').find(x=>x.dataset.id===q.id)?.scrollIntoView({block:'center'}),50)});
 let readerSearchToken=0;
 async function readerTafSearch(term,box){const token=++readerSearchToken;box.innerHTML='<p class="muted">جارٍ البحث…</p>';try{const d=await loadSidx(),ws=norm(term).match(/[ء-ي]+/g)||[];let cand=null;
-  for(const w of ws){const ids=new Set(sidxIds(d,w));cand=cand?new Set([...cand].filter(i=>ids.has(i))):ids}if(!cand)cand=new Set();const by={};[...cand].sort((a,b)=>a-b).forEach(i=>{const[s,k,n]=d.segs[i];(by[s]||(by[s]=[])).push([k,n])});const res=[];
+  for(const w of ws){const ids=new Set(sidxIds(d,w));cand=cand?new Set([...cand].filter(i=>ids.has(i))):ids}if(!cand)cand=new Set();const by={};[...cand].sort((a,b)=>a-b).forEach(i=>{const[s,k,n]=d.segs[i];if(RDHID.has(k))return;(by[s]||(by[s]=[])).push([k,n])});const res=[];
   for(const s of Object.keys(by)){if(token!==readerSearchToken||!box.isConnected)return;const data=cache[s]||await getJSON(`data/s${pad(s)}.json`);for(const[k,n]of by[s]){const x=k==='mine'?data.mine?.segs[n]:data.src?.[k]?.[n];if(x&&norm(x.t).includes(norm(term)))res.push({s,k,x})}if(res.length>=100)break}
   try{res.push(...await pvSearch(term,100));res.sort((a,b)=>a.s-b.s)}catch(e){}
   if(token!==readerSearchToken||!box.isConnected)return;box.innerHTML=`<p class="small muted">${toAr(res.length)} نتيجة${res.length>=100?' — أول مئة نتيجة':''}</p>`+res.slice(0,100).map(({s,k,x})=>`<button class="res" data-src="${k}" data-k="${s}:${x.from}"><div class="ref">${esc(LABEL[k])} — ${esc(sname(s))} ${toAr(x.from)}</div><div class="small">${hl(x.t.slice(Math.max(0,x.t.indexOf(term)-50),Math.max(0,x.t.indexOf(term)-50)+180),term)}</div></button>`).join('')
@@ -2348,7 +2473,7 @@ function mergePrefs(p){if(p&&typeof p==='object')khMerge(p);if(!p||typeof p!=='o
 function bkData(){return JSON.stringify({app:'tafsir-library',v:4,date:new Date().toISOString(),nb:NB,ext:store.get('tl.ext',EXT),prefs:backupPrefs(),ov:{edits:OV.edits.map(x=>{const y={...x};delete y.dirty;return y}),grades:OV.grades.map(x=>{const y={...x};delete y.dirty;return y})}})}
 function bkInfo(){const n=Object.keys(NB).length,e=OV.edits.filter(x=>!x.deleted).length,g=OV.grades.filter(x=>!x.deleted).length,last=store.get('tl.bk.last',0);return{n,e,g,last}}
 function bkDue(){const i=bkInfo();return(i.n+i.e+i.g>0)&&(!i.last||Date.now()-i.last>7*864e5)}
-function bkMark(){$('#gear')&&$('#gear').classList.toggle('bkdue',bkDue())}
+function bkMark(){if(RD)return;$('#gear')&&$('#gear').classList.toggle('bkdue',bkDue())}
 async function doBackup(){const d=new Date(),name='نسخة-مكتبة-التفسير-'+d.toISOString().slice(0,10)+'.json',blob=new Blob([bkData()],{type:'application/json'});
   let done=false;
   try{const f=new File([blob],name,{type:'application/json'});if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:'نسخة مكتبة التفسير'});done=true}}catch(e){if(e&&e.name==='AbortError')return false}
@@ -3123,15 +3248,16 @@ async function tafSettings(){let F=null;try{F=await getJSON('files.json')}catch(
    <div class="mlist" id="mlist">${all.map(k=>`<div class="mrow" data-k="${k}"><span class="mh" aria-label="اسحب للترتيب">☰</span><span class="mn">${esc(LABEL[k])}</span><button type="button" class="btn" data-mv="-1" aria-label="أعلى">▲</button><button type="button" class="btn" data-mv="1" aria-label="أسفل">▼</button><input type="checkbox" aria-label="إظهار ${esc(LABEL[k])}" ${hid.has(k)?'':'checked'}></div>`).join('')}</div>
    <div class="row"><button class="btn" id="mReset">الترتيب الافتراضي</button></div>
   </div>
-  <div class="setsec"><h3>تفاسيري الخاصة</h3>
+  ${RD?rdSetHTML(F,row):`<div class="setsec"><h3>تفاسيري الخاصة</h3>
    <p class="small muted" style="margin:0 0 6px">تُحفظ في حسابك وعلى أجهزتك فقط، ولا يراها غيرك.</p>
    <div id="pvList"></div>
    <div class="row"><button class="btn" id="pvAcc" type="button">الحساب</button><label class="btn pri" style="cursor:pointer">إضافة ملف<input id="pvFile" type="file" accept=".json,application/json" hidden></label></div>
    <div id="pvSt" class="small muted" style="margin-top:6px" role="status"></div>
    ${PVB.length?row('شريط الأقسام',`<div class="seg" id="setMhb">${[[1,'أيقونات'],[2,'أيقونات وأسماء']].map(([v,l])=>`<button data-v="${v}" class="${mhOpt().b===v?'on':''}">${l}</button>`).join('')}</div>`)+row('لون الشريط',`<div class="seg" id="setMhc">${[[1,'زيتوني'],[2,'أزرق رمادي']].map(([v,l])=>`<button data-v="${v}" class="${mhOpt().c===v?'on':''}">${l}</button>`).join('')}</div>`):''}
   </div>
+  <div class="setsec" id="rdSec"${ovSess&&store.get('tl.rdadm',0)?'':' hidden'}><h3>القرّاء</h3><div id="rdBox" class="small muted">جارٍ التحميل…</div></div>`}
   <div class="row" style="margin-top:12px"><button class="btn" id="tafReset">الافتراضي</button><button class="btn" data-close>إغلاق</button></div>`);
-  $('#pvAcc').onclick=ovAccount;$('#pvFile').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)pvImport(f)};if(!pvBusy)pvMsg='';pvPaint();
+  if(RD)rdSetWire();else{$('#pvAcc').onclick=ovAccount;$('#pvFile').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)pvImport(f)};if(!pvBusy)pvMsg='';pvPaint();rdAdmin()}
   const segOn=(id,fn)=>$(id).addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;$$(id+' button').forEach(x=>x.classList.toggle('on',x===b));fn(b.dataset.v)});
   const swOn=(id,key)=>$(id).addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;$$(id+' button').forEach(x=>x.classList.toggle('on',x===b));U.set[key]=b.dataset.v;saveU('set');applyTheme()});
   if($('#setMhb')){segOn('#setMhb',v=>mhSetOpt('b',v));segOn('#setMhc',v=>mhSetOpt('c',v))}
@@ -3161,7 +3287,7 @@ function genHTML(F){
   return `  <div class="setsec" style="border:0;margin:0 0 6px;padding:0"><h3>حفظ دفتري ونسخة احتياطية</h3><div class="small" id="bkstat"></div><div class="row"><button class="btn pri" id="bkNow">حفظ نسخة احتياطية الآن</button><label class="btn" style="cursor:pointer">استعادة من نسخة<input type="file" id="bkRestore" accept=".json,application/json" hidden></label></div><p class="small muted">النسخة تشمل: مختاراتي وفوائدك وتدبّرك وروابطك، وتعديلاتك على التفاسير وأحكامك على الأحاديث، وإعداداتك. تُحفظ ملفًّا في «الملفات» أو iCloud؛ احتفظ بها في مكان آخر غير الجهاز.</p></div>
   <div class="setsec"><h3>تحديث التطبيق</h3><div class="small" id="verstat"></div><div class="row"><button class="btn pri" id="updNow">تحديث التطبيق الآن</button></div><p class="small muted">يجلب آخر نسخة من الصفحة ومن التفاسير التي حمّلتها، ولا يحذف شيئًا مما نزّلته.</p></div>
   <div class="setsec"><h3>التراخيص والمصادر</h3><details><summary class="small">التصريف في بطاقة الكلمة</summary><p class="small muted" style="line-height:1.9">بيانات التصريف مأخوذة من مدونة القرآن العربي (Quranic Arabic Corpus)، برخصة GNU GPL الإصدار ٣، وقد عُدّلت وحُوّلت إلى صيغة هذا التطبيق (١٢ ديسمبر ٢٠٢٦).</p><p class="small muted" dir="ltr" style="text-align:left">Copyright © Kais Dukes, 2009-2017. Maintained by the quran.com team.<br>https://corpus.quran.com</p></details><details><summary class="small">الإعراب في بطاقة الكلمة</summary><p class="small muted" style="line-height:1.9">إعراب الكلمات من «إعراب القرآن الكريم (على مستوى الكلمة)»، إعداد الفريق العلمي بمركز تفسير للدراسات القرآنية (tafsir.net)، برخصة CC BY 4.0، وقد ربطناه بكلمات المصحف دون تغيير نصوصه. لا يعني هذا أن المركز يزكّي التطبيق.</p><p class="small"><a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">رخصة CC BY 4.0</a></p></details><details><summary class="small">النص الكامل للرخصة والإشعار</summary><p class="small"><a href="licenses/GPL-3.0.txt" target="_blank" rel="noopener">نص الرخصة (GPL v3)</a> · <a href="NOTICE.md" target="_blank" rel="noopener">الإشعار الكامل</a></p></details></div>
-  <div class="setsec"><h3>ملء الشاشة</h3><button class="btn" id="fullScreenBtn">إخفاء واجهة الجهاز عند دعم ملء الشاشة</button><p class="small muted">يُفعَّل تلقائيًا عند فتح التطبيق من الشاشة الرئيسية. على الآيفون والآيباد قد يُبقي النظام الساعة والبطارية ظاهرتين رغم ذلك — قيد من النظام نفسه؛ لون المساحة المحيطة يطابق المصحف.</p></div><div class="setsec"><h3>مزامنة «دفتري» عبر GitHub</h3>
+  <div class="setsec"><h3>ملء الشاشة</h3><button class="btn" id="fullScreenBtn">إخفاء واجهة الجهاز عند دعم ملء الشاشة</button><p class="small muted">يُفعَّل تلقائيًا عند فتح التطبيق من الشاشة الرئيسية. على الآيفون والآيباد قد يُبقي النظام الساعة والبطارية ظاهرتين رغم ذلك — قيد من النظام نفسه؛ لون المساحة المحيطة يطابق المصحف.</p></div>${RD?'':`<div class="setsec"><h3>مزامنة «دفتري» عبر GitHub</h3>
    <div class="small" id="setstat"></div>
    ${GH.tok?`<div class="row"><button class="btn pri" id="syncnow">زامن الآن</button><button class="btn" id="ghoff">إيقاف المزامنة في هذا الجهاز</button></div>`:`
    <ol class="steps small"><li>اضغط الزر التالي فتفتح صفحة GitHub (وأنت مسجّل الدخول).<br><a class="btn gold" style="display:inline-flex;align-items:center;margin-top:4px;text-decoration:none" href="https://github.com/settings/tokens/new?scopes=gist&description=%D9%85%D9%83%D8%AA%D8%A8%D8%A9%20%D8%A7%D9%84%D8%AA%D9%81%D8%B3%D9%8A%D8%B1" target="_blank" rel="noopener">افتح صفحة إنشاء المفتاح</a></li>
@@ -3174,7 +3300,7 @@ function genHTML(F){
    <p class="small muted">ما تفتحه يُحفظ تلقائيًّا. ولتحميل كل شيء مرة واحدة:</p>
    <div class="row"><button class="btn pri" id="dlData">تنزيل التفاسير والبيانات (${MB(sz('data'))} م.ب)</button></div>
    <div class="row"><button class="btn" id="dlMushaf">تنزيل المصحف كاملًا بخط المجمّع (${MB(sz('mushaf')+sz('fonts'))} م.ب)</button></div>
-   <div class="prog"><i id="dlbar"></i></div><div class="small muted" id="dllbl"></div></div>`}
+   <div class="prog"><i id="dlbar"></i></div><div class="small muted" id="dllbl"></div></div>`}`}
 function genWire(F){
   const segOn=(id,fn)=>$(id).addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;$$(id+' button').forEach(x=>x.classList.toggle('on',x===b));fn(b.dataset.v)});
   (async()=>{try{const ks=await caches.keys(),v=ks.map(k=>/^tafsir-shell-v(\d+)/.exec(k)).filter(Boolean).map(x=>+x[1]).sort((a,b)=>b-a)[0];if(v&&$('#verstat'))$('#verstat').textContent='رقم الإصدار على جهازك: '+toAr(v)}catch(e){}})();
@@ -3198,7 +3324,7 @@ function genWire(F){
     const cnt=async()=>{const out=[];for(const g of groups){let n=0;for(const x of F[g]){if(await caches.match(x[0]))n++}out.push((g==='mushaf'?'المصحف: ':g==='fonts'?'الخطوط: ':'التفاسير والبيانات: ')+toAr(n)+' من '+toAr(F[g].length)+(g==='mushaf'?' صفحة':' ملف'))}return out.join(' — ')};
     try{await cacheGroup(groups.flatMap(g=>F[g]),$('#dlbar'),$('#dllbl'));$('#dllbl').textContent='اكتمل التنزيل ✓ '+await cnt()}catch(e){$('#dllbl').textContent='توقّف التنزيل (تحقق من الاتصال وأبقِ الشاشة مضاءة) — '+await cnt()+' — أعد الضغط لإكماله'}
     try{if(lock)await lock.release()}catch(e){}$$('#dlData,#dlMushaf').forEach(b=>b.disabled=false)};
-  $('#dlData').onclick=()=>run(['data']);$('#dlMushaf').onclick=()=>run(['mushaf','fonts'])}
+  $('#dlData').onclick=()=>run(['data']);$('#dlMushaf').onclick=()=>run(['mushaf','fonts']);if($('#rdAll'))$('#rdAll').onclick=async()=>{const b=$('#rdAll');b.disabled=true;try{await rdLoad(PVB.map(x=>x.id));if(navigator.onLine)await run(['mushaf','fonts','data'])}finally{b.disabled=false}}}
 function openSettings(){return tafSettings()}
 
 /* ---------- إعدادات المصحف ---------- */
@@ -3300,9 +3426,9 @@ async function atBack(){const V=$('#v-read'),k=`${st.s}:${st.a}`,at=store.get('t
 /* ---------- start ---------- */
 (async()=>{try{Q=await getJSON('data/quran.json',n=>{$('#lp').textContent=toAr((n/1048576).toFixed(1))+' م.ب'});}catch(e){$('#loading').textContent='تعذّر تحميل البيانات.';return}
   if(!store.get('tl.mig.sheh',0)){store.set('tl.mig.sheh',1);if(!st.tf&&(st.fs||19)===19){st.fs=28;save()}}
-  $('#loading').remove();bkMark();if(bkDue()&&store.get('tl.bk.nag',0)<Date.now()-864e5){store.set('tl.bk.nag',Date.now());setTimeout(()=>toast('مضى أسبوع بلا نسخة احتياطية — افتح ⚙ واحفظ نسخة'),2500)}applyTheme();wake();fillSurahSelects();setMode(st.mode||'ref');$('#ssurah').value=st.s;
+  $('#loading').remove();bkMark();if(!RD&&bkDue()&&store.get('tl.bk.nag',0)<Date.now()-864e5){store.set('tl.bk.nag',Date.now());setTimeout(()=>toast('مضى أسبوع بلا نسخة احتياطية — افتح ⚙ واحفظ نسخة'),2500)}applyTheme();wake();fillSurahSelects();setMode(st.mode||'ref');$('#ssurah').value=st.s;
   cloudInit();setCloud();ghSync();const v=(location.hash||'').slice(1);normalizeQuotes();T.mode='tilawa';st.tmode='tilawa';show('tilawa');updateChromeColor();
-  setTimeout(atBack,60);
+  setTimeout(atBack,60);if(RD)rdStart();
   if('serviceWorker' in navigator&&location.protocol==='https:'&&!/claude/.test(location.hostname)){try{navigator.serviceWorker.register('sw.js')}catch(e){}}qg()})();
 }
 </script>

@@ -98,6 +98,10 @@ C=[
 ('شريط الأقسام لا يخرج عن شاشة الآيفون (v162)',lambda:'.mhsecs:has(.mhs:nth-child(7)) .mhs{min-width:28px' in H),
 ('التفسير الخاص المقسّم: بنرات ما قبل الآيات فوق إطارها (v163)',lambda:all(x in H for x in ['const mhPreH=',"sec==='t'?mhPreH(k,z):''",'.mhpre>summary{'])),
 ('شكل شريط الأقسام ولونه في إعدادات التفسير (v161)',lambda:'id="setMhb"' in H and 'id="setMhc"' in H and 'function mhSetOpt(' in H),
+# --- v170
+('القرّاء: قسم الإدارة والرمز والإيقاف واختيار التفاسير',lambda:all(x in H for x in ['id="rdSec"','function rdForm(r)','function rdShow(name,code)','id="rdNewC"','id="rdDel"'])),
+('القرّاء: الدخول بالرمز ومخزن مستقل ودفتر مستقل',lambda:all(x in H for x in ["RP=RD?'rd.':''",'function rdGate(msg,stop)','async function rdSync()',"'tibyan-private-r'"]) and os.path.exists('manifest-r.json')),
+('القرّاء: المصدر مع كل نسخ، ولا تعديل للنص، والمخفي لا يظهر',lambda:all(x in H for x in ['function rdSrc(o)',"document.addEventListener('copy'",'if(RD)loc=null;','if(RDHID.has(k))return;'])),
 ]
 # ما حُذف عمدًا بطلبه — يجب ألا يعود
 GONE=[
