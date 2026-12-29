@@ -12,6 +12,6 @@ try{
 // التحديث لا يُركَّب إلا بإذنك، ولا يظهر أثناء القراءة أو الإلقاء.
 if('serviceWorker' in navigator){
  let mine=false;const had=!!navigator.serviceWorker.controller,flag=()=>{if(had){ls.update='1';if(!cur)home()}}
- navigator.serviceWorker.register('sw.js').then(r=>{if(r.waiting)flag();r.onupdatefound=()=>{const w=r.installing;w.onstatechange=()=>w.state==='installed'&&flag()};addEventListener('applyupdate',()=>{mine=true;r.waiting?.postMessage('go')})}).catch(()=>{})
+ navigator.serviceWorker.register('sw.js').then(r=>{if(had)navigator.serviceWorker.controller.postMessage('heal');if(r.waiting)flag();r.onupdatefound=()=>{const w=r.installing;w.onstatechange=()=>w.state==='installed'&&flag()};addEventListener('applyupdate',()=>{mine=true;r.waiting?.postMessage('go')})}).catch(()=>{})
  navigator.serviceWorker.addEventListener('controllerchange',()=>{if(mine)location.reload()})
 }

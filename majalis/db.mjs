@@ -1,4 +1,5 @@
 // التخزين على الجهاز، ودمج التعديلات، والمزامنة.
+import {ls} from './keep.mjs'
 import {remote} from './cloud.mjs'
 let db,task=null,again=false,timer,paused=false
 export const data=new Map(),files=new Set(),id=()=>crypto.randomUUID()
@@ -98,7 +99,7 @@ async function run(){
     else await remote.putFile(f,await file(f))
    }catch(e){problems.set(f,e.message||'تعذّر النقل')}
   }
-  localStorage.lastsync=Date.now()
+  ls.lastsync=Date.now()
   say(paused?'pending':problems.size?'partial':'ok')
  }catch(e){console.warn('sync',e);say(navigator.onLine?'error':'offline',e.code==='code'?'رمز الربط غير صحيح':'')}
  if(changed)dispatchEvent(new Event('newdata'))

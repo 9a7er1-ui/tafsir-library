@@ -162,7 +162,7 @@ export async function readyCheck(b){
  const broken=[],p=pos(b,'talk');for(const f of new Set(b.lessons.map(l=>l.file))){const l=b.lessons.find(l=>l.file===f);if(!box.isConnected)return;try{const d=await doc(f),pg=await d.getPage(Math.min(d.numPages,(l.from||0)+l.pages));await pg.getTextContent()}catch{broken.push(l.title)}}
  if(!box.isConnected)return
  row(!broken.length,broken.length?'ملفات لا تفتح: '+broken.map(esc).join('، '):b.lessons.length===1?'الملف محفوظ على الجهاز ويفتح':'كل الدروس محفوظة على الجهاز وتفتح ('+n(b.lessons.length)+')',broken.length?'أعد المزامنة أو أضفها من جديد.':'')
- const off=!!navigator.serviceWorker?.controller&&!!(await caches.match('index.html').catch(()=>null));row(off,off?'يعمل دون إنترنت':'لم يكتمل تنزيل التطبيق للعمل دون إنترنت',off?'':'أغلقه وافتحه مرة وأنت متصل، ثم أعد الفحص.')
+ const off=await new Promise(r=>{const w=navigator.serviceWorker?.controller;if(!w)return r(false);const c=new MessageChannel();c.port1.onmessage=e=>r(e.data===true);setTimeout(()=>r(false),15000);w.postMessage('heal',[c.port2])});row(off,off?'يعمل دون إنترنت':'لم يكتمل تنزيل التطبيق للعمل دون إنترنت',off?'':'أغلقه وافتحه مرة وأنت متصل، ثم أعد الفحص.')
  const w=await testAwake();row(w,w?'الشاشة ستبقى مضيئة':'تعذّر إبقاء الشاشة مضيئة',w?'':'اجعل القفل التلقائي في إعدادات الجهاز على «أبدًا» قبل الدرس.')
  const per=await navigator.storage?.persisted?.().catch(()=>false);row(per?true:null,per?'المكتبة محمية من الحذف التلقائي':'المكتبة محفوظة، والجهاز لم يؤكّد حمايتها من الحذف التلقائي',per?'':'احتفظ بنسخة احتياطية.')
  if(ls.update==='1')row(null,'نسخة أحدث تنتظر','لن تُركَّب أثناء الإلقاء.')

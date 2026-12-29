@@ -1,6 +1,7 @@
 // الاتصال بمساحة المزامنة. لا يعمل حتى يُملأ config.mjs ويُدخل رمز الربط.
 import {URL_BASE,KEY} from './config.mjs'
-const ls=localStorage,PART=1<<20
+import {ls} from './keep.mjs'
+const PART=1<<20
 export const normal=c=>c.toUpperCase().replace(/[^A-Z2-9]/g,'')
 async function call(fn,args,tries=3){
  let last

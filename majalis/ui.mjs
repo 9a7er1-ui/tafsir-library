@@ -1,6 +1,8 @@
 import I from './icons.mjs'
 import {data,save,files,file} from './db.mjs'
-export const $=(s,p=document)=>p.querySelector(s),$$=(s,p=document)=>[...p.querySelectorAll(s)],ls=localStorage
+import {ls} from './keep.mjs'
+export {ls}
+export const $=(s,p=document)=>p.querySelector(s),$$=(s,p=document)=>[...p.querySelectorAll(s)]
 export const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))
 export const n=x=>String(x).replace(/\d/g,i=>'٠١٢٣٤٥٦٧٨٩'[i]),unN=x=>String(x).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d))
 export const icon=(name,w=21)=>`<svg width="${w}" height="${w}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${I[name]||''}</svg>`
