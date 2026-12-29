@@ -16,7 +16,7 @@ begin if length(p_code)<20 then raise exception 'bad_code'; end if;
  return exists(select 1 from majalis_space where code=majalis_hash(p_code)); end$$;
 create or replace function majalis_rotate(p_code text,p_new text) returns boolean language plpgsql security definer set search_path=public as $$
 begin perform majalis_auth(p_code); if length(p_new)<20 then raise exception 'bad_code'; end if;
- update majalis_space set code=majalis_hash(p_new); return true; end$$;
+ update majalis_space set code=majalis_hash(p_new) where one; return true; end$$;
 create or replace function majalis_list(p_code text) returns jsonb language plpgsql security definer set search_path=public as $$
 begin perform majalis_auth(p_code); return (select coalesce(jsonb_agg(jsonb_build_array(key,rev)),'[]') from majalis_records); end$$;
 create or replace function majalis_get(p_code text,p_key text) returns jsonb language plpgsql security definer set search_path=public as $$
