@@ -1,0 +1,11 @@
+const {chromium}=require('playwright');const D=__dirname,U='http://localhost:8799/app/';let bad=0;
+exports.D=D;exports.U=U;exports.ok=(n,c,x='')=>{if(!c)bad++;console.log((c?'✓ ':'✗ ')+n,x)};
+exports.run=async(name,fn)=>{const b=await chromium.launch();try{await fn(b)}catch(e){bad++;console.log('✗ '+name+' توقف:',e.message.slice(0,350),e.stack.split('\n').find(l=>/t_\w+\.js/.test(l)))}await b.close();process.exit(bad?1:0)};
+exports.ipad={viewport:{width:820,height:1180},hasTouch:true,isMobile:true};
+exports.open=async(b,o={},url=U)=>{const c=await b.newContext({...exports.ipad,acceptDownloads:true,permissions:['screen-wake-lock','clipboard-write','clipboard-read'],...o}),p=await c.newPage();p.setDefaultTimeout(8000);p.on('pageerror',e=>{bad++;console.log('✗ خطأ صفحة:',e.message.slice(0,200))});p.on('console',m=>m.type()==='warning'&&/Error/.test(m.text())&&console.log('  تحذير',m.text().slice(0,160)));await p.goto(url);await p.waitForSelector('.library');return p};
+exports.add=async(p,t,f,single)=>{await p.locator('.toolbar [data-a=new]').click();if(single)await p.locator('dialog [data-a=single]').click();await p.fill('#name',t);await p.setInputFiles('#pick',f.map(x=>D+'/'+x));await p.locator('dialog [data-a=save]').click();await p.waitForFunction(()=>!document.querySelector('dialog #err')&&!document.querySelector('dialog .wait'));await p.waitForTimeout(150)};
+exports.num=p=>p.evaluate(()=>document.querySelector('#num')?.textContent||'HOME');
+exports.first=async p=>{await p.locator('#grid [data-book]').first().click();await p.waitForSelector('.sheet canvas')};
+exports.js=(p,a)=>p.evaluate(a=>document.querySelector(`[data-a="${a}"]`).click(),a);
+exports.recs=p=>p.evaluate(async()=>[...(await import('/app/db.mjs')).data.values()]);
+exports.touch=async(p,pts,{hold=0,steps=5}={})=>{const c=p.__c??=await p.context().newCDPSession(p);const a=pts[0],z=pts.at(-1);await c.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[a]});if(hold)await p.waitForTimeout(hold);if(z!==a)for(let i=1;i<=steps;i++)await c.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:a.x+(z.x-a.x)*i/steps,y:a.y+(z.y-a.y)*i/steps}]});await c.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});await p.waitForTimeout(420)};

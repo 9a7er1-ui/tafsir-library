@@ -1,0 +1,7 @@
+const {chromium}=require('playwright');const D=__dirname;const U='https://majalis-kitab-7m4.modestfir35.chatgpt.site';
+exports.D=D;exports.U=U;exports.go=async fn=>{const b=await chromium.launch({proxy:{server:process.env.HTTPS_PROXY}});try{await fn(b)}catch(e){console.log('FAIL',e.message.slice(0,500))}await b.close()};
+exports.ipad={viewport:{width:820,height:1180},hasTouch:true,isMobile:true};
+exports.num=p=>p.evaluate(()=>document.querySelector('#num')?.textContent||'HOME');
+exports.recs=p=>p.evaluate(()=>new Promise(r=>{const o=indexedDB.open('majalis1',1);o.onsuccess=()=>{const q=o.result.transaction('records').objectStore('records').getAll();q.onsuccess=()=>{o.result.close();r(q.result)}}}));
+exports.add=async(p,title,files,single)=>{await p.locator('.toolbar [data-a=new]').click();if(single)await p.locator('[data-a=single]').click();await p.fill('#name',title);await p.setInputFiles('#pick',files.map(f=>D+'/'+f));await p.locator('dialog [data-a=save]').click();await p.waitForFunction(()=>!document.querySelector('dialog .wait')&&document.querySelector('#grid'));await p.waitForTimeout(700);await p.evaluate(()=>{const d=document.querySelector('dialog');d.open&&d.close()})};
+exports.press=async(p,x,y,ms)=>{const c=await p.context().newCDPSession(p);await c.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x,y}]});await p.waitForTimeout(ms);await c.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});await p.waitForTimeout(350)};
