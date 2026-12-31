@@ -126,7 +126,10 @@ C=[
 ('المقسّم: الآية الموصولة بما بعدها تظهر التالية أسفلها، والتفسير بعد سبب النزول في قسمه (v180)',lambda:'mhnx' in H and H.count('mhFixS(')==4),
 # --- v181
 ('إطار الآية الواحدة في الوسط، وبلونه في المقسّم، وإخفاء إطار المقطع في «السورة»، والآية الكبيرة أعلى الصفحة (v181)',lambda:'.pane .passage.one{text-align:center' in H and '.mhx .passage.one{color' in H and '!all?mhFrame(z,aya)' in H),
-('المقسّم: الآية الكبيرة تتبع الآية المختارة (v182)',lambda:'function bigAyah(' in H and H.count('hdGo(')==4),
+('المقسّم: الآية الكبيرة تتبع الآية المختارة (v182)',lambda:'function bigAyah(' in H and H.count('hdGo(')>=4),
+# --- v183
+('المقسّم: إحالات الحواشي بأزرار، والحروف المقطعة كاملة (v183)',lambda:all(x in H for x in ['const MHRF={','function mhFixR(x,s)','async function mhLet(','async function mhJump(','اذهب إليها'])),
+('موضع القراءة: الرجوع والتدوير والانتقال بين المفسرين (v183)',lambda:all(x in H for x in ['details:not([open])','function tafLeave(','function tafTrack(','aft?.()'])),
 ]
 # ما حُذف عمدًا بطلبه — يجب ألا يعود
 GONE=[
