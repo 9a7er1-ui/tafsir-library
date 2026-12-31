@@ -122,6 +122,8 @@ C=[
 ('المقسّم: الآية بعد المناسبة لا تُحذف، والآية المفسَّرة مظللة، والمناسبة مع آيتها (v179)',lambda:'function mhFixA(x,us,s)' in H and 'mhcut' not in H and 'return mhFixA(x,mhFixV(x,out,s),s)' in H),
 ('المقسّم: ترقيم «الآية» مستقل يبدأ من ١ (v179)',lambda:'toAr(++nr)' in H and '.mhno::before' in H),
 ('السحب بلا حركة للنص، وفتح القسم بلا رجفة (v179)',lambda:'function mhY(pn,p)' in H and 'function swIn(' not in H and 'if(ax===2)ok=false' in H),
+# --- v180
+('المقسّم: الآية الموصولة بما بعدها تظهر التالية أسفلها، والتفسير بعد سبب النزول في قسمه (v180)',lambda:'mhnx' in H and H.count('mhFixS(')==4),
 ]
 # ما حُذف عمدًا بطلبه — يجب ألا يعود
 GONE=[
