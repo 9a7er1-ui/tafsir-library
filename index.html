@@ -1481,15 +1481,21 @@ async function renderSintro(s,a){const el=$('#sintro');if(!el)return;if(a!==1){e
 $('#sintro').addEventListener('click',e=>{const b=e.target.closest('.sibtn');if(!b)return;const row=b.closest('.sirow');const kk=row.dataset.k;
   if(siOpen.has(kk)){siOpen.delete(kk);row.classList.remove('on')}else{siOpen.add(kk);row.classList.add('on')}});
 const hdAyah=a=>{$('#ddA').textContent=toAr(a);$('#aref').textContent=`سورة ${D.name} — الآية ${toAr(a)} من ${toAr(D.n)}`};
-let ayahRender=0;async function renderAyah(){const token=++ayahRender,s=st.s,a=st.a;if(MH.at!==`${s}:${a}`){MH.at=`${s}:${a}`;MH.rd=null;if(!MH.want)MH.sec='t'}const d=await surah(s);if(!d.siraj)d.siraj=await sirajOf(s);if(!d.w)d.w=await wordsOf(s);if(!d.q)d.q=await qiraatOf(s);if(token!==ayahRender||st.s!==s||st.a!==a)return;D=d;
-  renderSintro(st.s,a);
-  $('#ddS').textContent=D.name;hdAyah(a);
+/* الآية الكبيرة أعلى الصفحة؛ وفي التنقل داخل المقسّم (v182) تُبدَّل وحدها ويبقى موضع القراءة ثابتًا */
+async function bigAyah(a,ok){const el=$('#atext');
   const words=D.ayahs[a-1].split(' ');const sir=D.siraj.filter(x=>x.a===a&&x.pos);const map={};sir.forEach((x,i)=>{for(let k=x.pos[0];k<=x.pos[1];k++)map[k]=i});
   const tm0=tokMap(`${st.s}:${a}`);const plain=words.map((w,i)=>{const n=LETTER.test(w)?tm0[i]:null;const mi=n!=null?map[n]:null;return `<span class="w${mi!=null?' has':''}" data-i="${mi??''}">${esc(w)}</span>`}).join(' ')+` <span class="num">﴿${toAr(a)}﴾</span>`;
   const k0=`${st.s}:${a}`;const tm=tokMap(k0);const wm={};tm.forEach(wi=>{if(map[wi]!=null&&wm[wi]==null)wm[wi]=map[wi]});
-  const qh=await qHTML(k0,i=>wm[i]!=null?['w has',`data-i="${wm[i]}"`]:['w','']);if(token!==ayahRender||st.a!==a||`${st.s}`!==`${D.s}`)return;
+  const qh=await qHTML(k0,i=>wm[i]!=null?['w has',`data-i="${wm[i]}"`]:['w','']);if(!ok()||st.a!==a||`${st.s}`!==`${D.s}`)return false;
+  const y=()=>$('#panes').getBoundingClientRect().top,y0=y(),up=ok.keep&&el.getBoundingClientRect().bottom<=0;
   $('#atext').innerHTML=qh||plain;$('#atext').classList.toggle('qpc',!!qh);
   $('#atext')._sir=sir;$('#ameaning').classList.remove('on');
+  if(up){const d=y()-y0;if(Math.abs(d)>.5)scroller().scrollBy({top:d,behavior:'instant'})}return true}
+const hdGo=a=>{hdAyah(a);const s=st.s,ok=()=>st.s===s&&st.a===a;ok.keep=true;bigAyah(a,ok)};
+let ayahRender=0;async function renderAyah(){const token=++ayahRender,s=st.s,a=st.a;if(MH.at!==`${s}:${a}`){MH.at=`${s}:${a}`;MH.rd=null;if(!MH.want)MH.sec='t'}const d=await surah(s);if(!d.siraj)d.siraj=await sirajOf(s);if(!d.w)d.w=await wordsOf(s);if(!d.q)d.q=await qiraatOf(s);if(token!==ayahRender||st.s!==s||st.a!==a)return;D=d;
+  renderSintro(st.s,a);
+  $('#ddS').textContent=D.name;hdAyah(a);
+  if(!await bigAyah(a,()=>token===ayahRender))return;
   updNbCount();
   renderPanes();if(!restoreRead())mhLand()}
 function updNbCount(){const n=quotesAt(`${st.s}:${st.a}`,false).length;$('#nbcount').textContent=n?`${toAr(n)} مقتطفات محفوظة`:'';$('#nbcount button')?.addEventListener('click',()=>openBenefits(`${st.s}:${st.a}`));$('#ayahSavedBadge')?.remove();if(n){const b=document.createElement('button');b.id='ayahSavedBadge';b.className='saved-dot';b.textContent='●';b.title='محفوظات الآية';b.setAttribute('aria-label','محفوظات الآية');b.onclick=()=>openBenefits(`${st.s}:${st.a}`);$('#aref').append(b)}}
@@ -2125,7 +2131,7 @@ async function mhHold(pn,p){if(!p)return;const my=++mhHoldN;let at=mhY(pn,p);scr
 function mhPaint(pn){fnHide();const k=pn.querySelector('.mhx').dataset.k;pn.querySelector('.pbody').innerHTML=paneBody(k);upgAll(pn);decorateSources();mhTune()}
 async function mhGo(a,s=st.s){fnHide();st.s=s;st.a=a;save();await renderAyah();syncTaf()}
 /* في «السورة» يتبع رقم الآية ما يُقرأ قبل الانتقال إلى غيره */
-$('#v-read').addEventListener('click',e=>{if(MH.e!=='all'||!mhFull()||!e.target.closest('#toMushaf,#cmpBtn,#prevA,#nextA,.chip'))return;const pn=$('#panes .pane'),a=mhNow(pn);if(a!==st.a){st.a=a;st.hl=`${st.s}:${st.a}`;save();MH.stale=true;hdAyah(st.a);if(e.target.closest('#toMushaf'))syncTaf()}},true);
+$('#v-read').addEventListener('click',e=>{if(MH.e!=='all'||!mhFull()||!e.target.closest('#toMushaf,#cmpBtn,#prevA,#nextA,.chip'))return;const pn=$('#panes .pane'),a=mhNow(pn);if(a!==st.a){st.a=a;st.hl=`${st.s}:${st.a}`;save();MH.stale=true;hdGo(st.a);if(e.target.closest('#toMushaf'))syncTaf()}},true);
 /* v175: في التقابل: إطار الآية المختارة تحت الشريط مباشرة بفراغ يسير، ولا شيء قبلها. ويُعاد الضبط حتى تستقر الخطوط والنصوص، ويتوقف فور لمس الشاشة */
 let mhAimN=0;async function mhAim(go){const my=++mhAimN;if(!go.length)return;let stop=false;const end=()=>{stop=true},ev=['pointerdown','touchstart','wheel','keydown'],nap=t=>new Promise(r=>setTimeout(r,t));
   await nap(40);ev.forEach(z=>window.addEventListener(z,end,{passive:true,capture:true}));
@@ -2166,7 +2172,7 @@ function mhBooks(t,a){const z=ovPlain(t).replace(/\s+/g,' '),vis=tafSeq().vis,nm
 const mhFnA=m=>{const[f,t]=(m.closest('[data-v]')?.dataset.v||String(st.a)).split('-').map(Number);return f<=st.a&&st.a<=(t||f)?st.a:f};
 let RB=null;function rbUpd(){const b=$('#mhBk');if(!b)return;if(RB&&(!$('#v-read').classList.contains('on')||st.src[RB.i]!==RB.bk))RB=null;b.classList.toggle('on',!!RB);if(RB&&b.dataset.k!==RB.k){b.dataset.k=RB.k;b.innerHTML=`${mhIc('<path d="M4 19v-4a6 6 0 0 1 6-6h10M15 4l5 5-5 5"/>')}<span>رجوع إلى ${esc(LABEL[RB.k])}</span>`}}
 function mhOpen(box,m,bk){const pn=box.closest('.pane'),i=+pn.dataset.p,k=box.dataset.src,a=mhFnA(m),o=MH.two?$$('#panes .pane').find(p=>p!==pn):null;
-  if(o){const j=+o.dataset.p;st.src[j]=bk;st.a=a;st.hl=MH.at=`${st.s}:${a}`;save();hdAyah(a);$$('#panes .pane').forEach(p=>{p.dataset.ayah=MH.at});pn.querySelectorAll('.passage .pa').forEach(z=>z.classList.toggle('cur',+z.dataset.a===a&&z.parentNode.querySelectorAll('.pa').length>1));
+  if(o){const j=+o.dataset.p;st.src[j]=bk;st.a=a;st.hl=MH.at=`${st.s}:${a}`;save();hdGo(a);$$('#panes .pane').forEach(p=>{p.dataset.ayah=MH.at});pn.querySelectorAll('.passage .pa').forEach(z=>z.classList.toggle('cur',+z.dataset.a===a&&z.parentNode.querySelectorAll('.pa').length>1));
     MH.key=`${st.s}:${a}|${st.src.join()}`;o.scrollTop=0;o.querySelector('.chips').innerHTML=chipRow(j);o.querySelector('.pbody').innerHTML=paneBody(bk);upgAll(o);decorateSources();const b=o.querySelector('.pbody .txt[data-src]'),p=b&&ayahSpot(b);if(p)mhAim([[o,p]]);syncTaf();return}
   const sc=scroller();RB={i,k,bk,s:st.s,a:st.a,m:MH.m,sec:MH.sec,at:atMark($('#v-read'),atTop(sc))};st.src[i]=bk;st.a=a;save();MH.stale=false;const r=renderAyah();sc.scrollTo({top:0,behavior:'instant'});syncTaf();rbUpd();return r}
 async function mhReturn(){const r=RB;if(!r)return;RB=null;rbUpd();st.s=r.s;st.a=r.a;st.src[r.i]=r.k;save();readPositions.delete(`${st.s}:${st.a}:${st.src.join(',')}`);MH.back=true;const w=renderAyah();MH.m=r.m;MH.sec=r.sec;syncTaf();
@@ -2178,11 +2184,11 @@ function mhPop(d,m){const box=m.closest('.txt[data-mh]');if(!box)return;const w=
 $('#panes').addEventListener('click',e=>{const pn=e.target.closest('.pane');if(!pn)return;const pa=e.target.closest('.passage .pa');
   if(pa&&noSel()){const X=pn.querySelector('.mhx'),two=MH.two&&$$('#panes .mhx').length;if(!X&&!two)return;const src=st.src[+pn.dataset.p],x=seg(D.src[src],st.a),a=pa.dataset.a?+pa.dataset.a:x?x.from+[...pa.parentNode.children].filter(z=>z.classList.contains('pa')).indexOf(pa):0;if(!a)return;
     if(two){MH.key='';return mhGo(a)}
-    if(MH.e==='aya')return;st.a=a;MH.rd=a;st.hl=`${st.s}:${a}`;save();MH.stale=true;hdAyah(a);syncTaf();pn.querySelectorAll('.passage .pa').forEach(z=>z.classList.toggle('cur',+z.dataset.a===a&&z.parentNode.querySelectorAll('.pa').length>1));
+    if(MH.e==='aya')return;st.a=a;MH.rd=a;st.hl=`${st.s}:${a}`;save();MH.stale=true;hdGo(a);syncTaf();pn.querySelectorAll('.passage .pa').forEach(z=>z.classList.toggle('cur',+z.dataset.a===a&&z.parentNode.querySelectorAll('.pa').length>1));
     const p=[...pa.closest('.mhp').querySelectorAll('p[data-v]:not(.mhpre p)')].find(z=>{const[f,t]=z.dataset.v.split('-').map(Number);return f<=a&&a<=t});return mhTo(pn,p)}
   const X=e.target.closest('.mhx');if(!X)return;const b=e.target.closest('button');if(!b)return;const k=X.dataset.k,d=b.dataset;
   if(d.mhs)return mhSwitch(pn,d.mhs);
-  if(d.mhm){if(d.mhm===MH.e)return;const h=MH.e==='aya'?null:mhHere(pn),up=mhBarOn(pn),a=mhNow(pn),was=MH.e;MH.m=d.mhm;store.set('tl.mhm',d.mhm);if(a!==st.a){st.a=a;MH.at=`${st.s}:${a}`;st.hl=MH.at;save();MH.stale=true;hdAyah(a);syncTaf()}mhPaint(pn);
+  if(d.mhm){if(d.mhm===MH.e)return;const h=MH.e==='aya'?null:mhHere(pn),up=mhBarOn(pn),a=mhNow(pn),was=MH.e;MH.m=d.mhm;store.set('tl.mhm',d.mhm);if(a!==st.a){st.a=a;MH.at=`${st.s}:${a}`;st.hl=MH.at;save();MH.stale=true;hdGo(a);syncTaf()}mhPaint(pn);
     if(MH.e==='aya')return up?undefined:mhBy(pn.querySelector('.mhbar').getBoundingClientRect().top-mhTop());
     if(was!=='aya'&&!up&&h&&!h.first){const p=pn.querySelector(`.mhp[data-from="${h.from}"] p[data-i="${h.i}"]:not(.mhpre p)`);if(p)return mhBy(p.getBoundingClientRect().top-mhBot(pn)-6-h.off)}
     const p=a===+pn.querySelector('.mhp').dataset.from?null:mhSpot(pn,a);if(p)mhHold(pn,p);return}
