@@ -99,14 +99,20 @@ C=[
 ('الحواشي عند أرقامها: السهم على اللابتوب والضغط على اللمس، وفي البحث',lambda:all(x in H for x in ['function fnSplit(raw)','function fnLink(ps,blocks)','function fnLate(prev,next)','function fnOpen(m,pin)',"e.pointerType!=='mouse'||e.buttons",'template class="fns"','const fr=fnHits(pn,q)']) and "fn=loc?fnPrep(raw,source,x):null" in H),
 ('رقم الحاشية لا يُخرج الكلمة عن السطر في سفاري (v159)',lambda:'replace(FN_UNIT,' in H and '.txt .fnw{display:inline-block' in H),
 # --- v160
-('التفسير الخاص المقسّم: الأقسام بترتيبها، والمفصّل والمتصل، وملء النافذة',lambda:all(x in H for x in ['function mhBody(k,x)','المفصّل</button>','المتصل</button>','#v-read.mhfull','if(x.p)return mhBody(k,x)']) and re.findall(r"^(?:const MHS=\[| )\['(\w)','",H,re.M)==list('gmtsrlbiqn')),
+('التفسير الخاص المقسّم: الأقسام بترتيبها، وملء النافذة',lambda:all(x in H for x in ['function mhBody(k,x)','#v-read.mhfull','if(x.p)return mhBody(k,x)']) and re.findall(r"^(?:const MHS=\[| )\['(\w)','",H,re.M)==list('gmtsrlbiqn')),
 ('التفسير الخاص المقسّم: الحواشي والفوائد إلى دفتري، والبحث في قسم، ومقدمات السورة، والمقارنة لغير الجوال',lambda:all(x in H for x in ['mhPop(d,m)','class="mhfn"','function mhSend(','function mhFind(k)','const mhNo2='])),
 ('التقابل: يبدأ من إطار الآية المختارة تمامًا، ولا نص فوق أسماء التفاسير (v175)',lambda:'async function mhAim(go)' in H and 'mhAim(go)}' in H and '.phd{position:sticky;top:-4px' in H),
 ('التفسير المقسّم: البحث آخر شريط الأقسام، ومقدمات السورة عند الآية الأولى (v174)',lambda:'class="mhs" data-mhf data-n="البحث"' in H and '#v-read.mhfull>#atext' in H and '#v-read.mhfull>#sintro' not in H),
 ('التفسير الخاص المقسّم: التظليل للعناوين وحدها، لا للشرح (v161)',lambda:'.mhx .txt p.mhv,.mhx .txt p.sh{background:' in H and 'mhcur' not in H),
 ('شريط الأقسام لا يخرج عن شاشة الآيفون (v162)',lambda:'.mhsecs:has(.mhs:nth-child(7)) .mhs{min-width:28px' in H),
-('التفسير الخاص المقسّم: بنرات ما قبل الآيات فوق إطارها (v163)',lambda:all(x in H for x in ['const mhPreH=',"sec==='t'?mhPreH(k,z):''",'.mhpre>summary{'])),
+('التفسير الخاص المقسّم: بنرات ما قبل الآيات فوق إطارها (v163)',lambda:all(x in H for x in ['const mhPreH=',"sec==='t'&&(!aya||aya===z.from)?mhPreH(k,z):''",'.mhpre>summary{'])),
 ('شكل شريط الأقسام ولونه في إعدادات التفسير (v161)',lambda:'id="setMhb"' in H and 'id="setMhc"' in H and 'function mhSetOpt(' in H),
+# --- v178
+('التفسير المقسّم: «الآية | المقطع | السورة» وآخر خيار استعمله القارئ (v178)',lambda:all(x in H for x in ["[['aya','الآية'],['seg','المقطع'],['all','السورة']]","store.set('tl.mhm',d.mhm)",'function mhPick(x,us,sec,a)','للمقطع كله']) and 'المفصّل</button>' not in H),
+('التفسير المقسّم: الانتقال إلى آية أخرى يفتح قسم التفسير (v178)',lambda:"if(!MH.want)MH.sec='t'}" in H),
+('السحب: بين أقسام المقسّم، وبين الآيات في غيره (v178)',lambda:'swGo(d,pn)' in H and 'function mhSwitch(pn,sec)' in H),
+('الحاشية تفتح التفسير المحال إليه ثم ترجع إلى السطر نفسه (v178)',lambda:all(x in H for x in ['const MHBK=','data-bk="${k}"','async function mhReturn()','id="mhBk"'])),
+('التفسير المقسّم أول القائمة بعلامته، ونص كل آية معها (v178)',lambda:'.chip.mhk' in H and 'function mhFixV(x,us,s)' in H),
 # --- v170
 ('القرّاء: قسم الإدارة والرمز والإيقاف واختيار التفاسير',lambda:all(x in H for x in ['id="rdSec"','function rdForm(r)','function rdShow(name,code)','id="rdNewC"','id="rdDel"'])),
 ('القرّاء: الدخول بالرمز ومخزن مستقل ودفتر مستقل',lambda:all(x in H for x in ["RP=RD?'rd.':''",'function rdGate(msg,stop)','async function rdSync()',"'tibyan-private-r'"]) and os.path.exists('manifest-r.json')),
