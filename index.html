@@ -745,18 +745,17 @@ body.tilawa .stbar{padding-top:calc(6px + env(safe-area-inset-top))}
 .mhx .txt p.sh{font:700 1.1em/1.7 var(--tf);color:light-dark(#5e1f14,#e3a892);width:fit-content;max-width:100%}
 .mhx .txt p.mhv,.mhx .txt p.sh{background:color-mix(in srgb,var(--mhh) 55%,var(--paper));border-radius:10px;padding:2px 14px}
 .mhx .txt p.mhv{padding:0 4px 10px}
+.mhx .txt .mhno{font-weight:inherit}.mhx .txt .mhno::before{content:attr(data-no) "- "}
 .mhx .pa{cursor:pointer}
 .mhx .mhi{border-bottom:1px solid var(--line);padding:4px 0 6px;margin-bottom:10px}.mhx .mhi p{margin-bottom:.35em}
 .mhact{display:flex;justify-content:flex-end;gap:2px;user-select:none;-webkit-user-select:none}
 .mhact button{border:0;background:none;color:var(--mh);opacity:.75;width:38px;height:34px;min-height:34px;padding:0;display:inline-grid;place-items:center;border-radius:9px}
 .mhact button:hover{opacity:1;background:var(--mh2)}.mhact svg{width:19px;height:19px}
 .mhs.no{opacity:.32}.mhs.no.on{opacity:.6}
-.mhx .txt p.mhcut{border-top:1px solid var(--line);padding-top:.6em;margin-top:.9em}
 .mhx .txt p[data-rg]::before{content:attr(data-rg);display:block;width:fit-content;color:var(--mh);font:700 12.5px/1.6 "TLKufi","Noto Kufi Arabic",sans-serif;margin-bottom:.35em}
 .mhwh{color:var(--mh);font:700 13px/1.6 "TLKufi","Noto Kufi Arabic",sans-serif;text-align:center;margin:0 0 .8em;user-select:none;-webkit-user-select:none}
 .chip.mhk{--k:light-dark(#6b6a1e,#cbc77d);border-color:var(--k);color:var(--k);font-weight:700;display:inline-flex;align-items:center;gap:6px}.chip.mhk[data-c="2"]{--k:light-dark(#45607a,#a6c0d8)}
 .chip.mhk.on{background:var(--k);color:light-dark(#fff,#15170d)}.chip.mhk svg{width:13px;height:13px;fill:currentColor;flex:none}
-.pane.sw{overflow-x:clip}.panes.two .pane.sw{overflow-x:hidden}
 #mhBk{position:fixed;bottom:calc(20px + env(safe-area-inset-bottom));inset-inline-start:12px;z-index:60;display:none;align-items:center;gap:7px;max-width:calc(50vw - 44px);min-height:42px;padding:6px 14px;border:1px solid light-dark(#6b6a1e,#cbc77d);border-radius:999px;background:var(--paper);color:light-dark(#6b6a1e,#cbc77d);font:700 13px/1.35 "TLKufi","Noto Kufi Arabic",sans-serif;box-shadow:0 2px 10px rgba(0,0,0,.18);cursor:pointer}#mhBk.on{display:inline-flex}#mhBk svg{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .mhp+.mhp{margin-top:26px}
 .mhph{display:flex;align-items:center;gap:10px;font:700 15px "TLKufi","Noto Kufi Arabic",sans-serif;color:var(--mh);margin:12px 0 4px}.mhph::before,.mhph::after{content:"";flex:1;height:1px;background:var(--mh);opacity:.45}
@@ -1657,16 +1656,13 @@ function switchSrc(d,i=0){const pn=$(`#panes .pane[data-p="${i}"]`);if(!pn||!D)r
   const bar=$('#stbar');if(bar.classList.contains('on')){const top=pn.querySelector('.pbody').getBoundingClientRect().top-bar.offsetHeight-(parseInt(bar.style.top)||0)-6;if(top<0)scroller().scrollBy(0,top)}
   updStbar()}
 /* v178: السحب يمينًا ويسارًا: الآية التالية والسابقة في كل التفاسير، وبين الأقسام في التفسير المقسّم. واختيار المفسّر من القائمة العليا */
-const swCalm=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
-function swIn(els,d){if(!swCalm())els.forEach(b=>{try{b.animate([{transform:`translateX(${-d*30}px)`,opacity:.3},{transform:'none',opacity:1}],{duration:200,easing:'ease-out'})}catch(e){}})}
-function swGo(d,pn){fnHide();if(pn.querySelector('.mhx')){const L=[...pn.querySelectorAll('.mhs[data-mhs]')],i=L.findIndex(b=>b.classList.contains('on'));let j=i+d;while(L[j]&&L[j].classList.contains('no'))j+=d;if(!L[j])return;mhSwitch(pn,L[j].dataset.mhs);return swIn([pn.querySelector('.pbody')],d)}
-  const k=`${st.s}:${st.a}`,r=step(d);if(k===`${st.s}:${st.a}`)return;scroller().scrollTo({top:0,behavior:'instant'});Promise.resolve(r).then(()=>swIn($$('#panes .pbody'),d))}
-(()=>{let x0=0,y0=0,t0=0,ok=false,pn=null,mv=false;const P=$('#panes');
-  const rest=()=>{if(!mv||!pn)return;mv=false;const b=pn.querySelector('.pbody'),p=pn;if(b){b.style.transition='transform .16s ease-out';b.style.transform='';setTimeout(()=>{b.style.transition='';p.classList.remove('sw')},200)}};
-  P.addEventListener('touchstart',e=>{rest();ok=e.touches.length===1&&!e.target.closest('.chips,input,textarea,select');if(!ok)return;x0=e.touches[0].clientX;y0=e.touches[0].clientY;t0=Date.now();pn=e.target.closest('.pane')},{passive:true});
-  P.addEventListener('touchmove',e=>{if(!ok||!pn||swCalm())return;const t=e.touches[0],dx=t.clientX-x0,dy=t.clientY-y0;if(!noSel()||Date.now()-t0>900||Math.abs(dy)*1.8>Math.abs(dx))return rest();if(!mv&&Math.abs(dx)<16)return;mv=true;pn.classList.add('sw');const b=pn.querySelector('.pbody');if(b)b.style.transform=`translateX(${Math.max(-34,Math.min(34,dx*.22))}px)`},{passive:true});
-  P.addEventListener('touchend',e=>{const go=ok&&pn;rest();if(!go)return;ok=false;const t=e.changedTouches[0],dx=t.clientX-x0,dy=t.clientY-y0;if(!noSel())return;if(Math.abs(dx)>70&&Math.abs(dx)>Math.abs(dy)*1.8&&Date.now()-t0<900)swGo(dx>0?1:-1,pn)},{passive:true});
-  P.addEventListener('touchcancel',()=>{ok=false;rest()},{passive:true})})();
+function swGo(d,pn){fnHide();if(pn.querySelector('.mhx')){const L=[...pn.querySelectorAll('.mhs[data-mhs]')],i=L.findIndex(b=>b.classList.contains('on'));let j=i+d;while(L[j]&&L[j].classList.contains('no'))j+=d;if(!L[j])return;return mhSwitch(pn,L[j].dataset.mhs)}
+  const k=`${st.s}:${st.a}`;step(d);if(k!==`${st.s}:${st.a}`)scroller().scrollTo({top:0,behavior:'instant'})}
+(()=>{let x0=0,y0=0,t0=0,ok=false,ax=0,pn=null;const P=$('#panes');   // v179: لا يتحرك النص مع الإصبع، وما بدأ صعودًا أو نزولًا لا يُحسب سحبًا
+  P.addEventListener('touchstart',e=>{ok=e.touches.length===1&&!e.target.closest('.chips,input,textarea,select');ax=0;if(!ok)return;x0=e.touches[0].clientX;y0=e.touches[0].clientY;t0=Date.now();pn=e.target.closest('.pane')},{passive:true});
+  P.addEventListener('touchmove',e=>{if(!ok||ax)return;const t=e.touches[0],dx=Math.abs(t.clientX-x0),dy=Math.abs(t.clientY-y0);if(Math.max(dx,dy)<10)return;ax=dx>dy*1.8?1:2;if(ax===2)ok=false},{passive:true});
+  P.addEventListener('touchend',e=>{if(!ok||!pn)return;ok=false;const t=e.changedTouches[0],dx=t.clientX-x0,dy=t.clientY-y0;if(!noSel())return;if(Math.abs(dx)>70&&Math.abs(dx)>Math.abs(dy)*1.8&&Date.now()-t0<900)swGo(dx>0?1:-1,pn)},{passive:true});
+  P.addEventListener('touchcancel',()=>{ok=false},{passive:true})})();
 function refreshChips(){if(!D||!$('#v-read').classList.contains('on'))return;const before=st.src.slice();fixSrc();$$('#panes .pane').forEach((p,i)=>{p.querySelector('.chips').innerHTML=chipRow(i);if(st.src[i]!==before[i]){p.querySelector('.pbody').innerHTML=paneBody(st.src[i]);upgAll(p);decorateSources()}});updStbar()}
 function title(lbl,x,src,text){return `<div class="ptitle"><b>${esc(lbl)}</b><div class="psrch"><input class="sq-in" type="search" inputmode="search" enterkeyhint="search" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="بحث في النص" aria-label="بحث في نص التفسير"><span class="sq-n" aria-live="polite"></span><button type="button" class="sq-b" data-sq="-1" aria-label="النتيجة السابقة">↑</button><button type="button" class="sq-b" data-sq="1" aria-label="النتيجة التالية">↓</button></div>${x?`<span class="rng">${rng(x)}</span>`:''}${text?`<button class="btn small" data-act="addall" data-src="${src}" data-label="${esc(lbl)}" data-t="${encodeURIComponent(text)}">حفظ النص كاملًا</button>`:''}</div>`}
 const TAFK=new Set(TAFS.map(t=>t[0]));   // كتب التفسير وحدها (لا المعاني والقراءات وغيرها)
@@ -1993,7 +1989,44 @@ const mhV=(v,x)=>v==null?[x.from,x.to]:Array.isArray(v)?v:[v,v];
 const mhRng=v=>v[0]===v[1]?'الآية '+toAr(v[0]):(v[1]-v[0]===1?'الآيتان ':'الآيات ')+toAr(v[0])+'–'+toAr(v[1]);
 const mhRef=v=>v[0]===v[1]?toAr(v[0]):toAr(v[0])+'–'+toAr(v[1]);
 /* فقرات المقطع بعد وصل المقطوع منها: i ترتيب أول فقرة */
-function mhUnits(x,sec,s=D.s){const out=[];x.p.forEach((q,i)=>{if(sec&&q.s!==sec)return;const l=out[out.length-1];if(q.j&&l&&l.s===q.s)l.t+=' '+q.t;else out.push({s:q.s,k:q.k,u:q.u,v:mhV(q.v,x),t:q.t,i})});return mhFixV(x,out,s)}
+function mhUnits(x,sec,s=D.s){const out=[];x.p.forEach((q,i)=>{if(sec&&q.s!==sec)return;const l=out[out.length-1];if(q.j&&l&&l.s===q.s)l.t+=' '+q.t;else out.push({s:q.s,k:q.k,u:q.u,v:mhV(q.v,x),t:q.t,i})});return mhFixA(x,mhFixV(x,out,s),s)}
+/* v179: للعرض وحده، ولا يتغيّر النص المحفوظ: الآية المفسَّرة تُظلَّل في سطر مستقل، ومناسبة الآية مع آيتها، والكلمة والفائدة والإعراب مع الآية التي تخصها */
+const MHWC=new Map(),mhW=t=>' '+mhPlain(t).split(/[\s*]+/).map(w=>nzls(w).replace(/[0-9]/g,'')).filter(Boolean).join(' ')+' ',
+  mhWA=(s,a)=>{const k=s+':'+a;if(!MHWC.has(k))MHWC.set(k,mhW(Q.text[k]||''));return MHWC.get(k)},mhB=t=>mhPlain(t).replace(DIAC,'').replace(/\s+/g,' ').trim();
+/* آيات المقطع التي فيها هذا النص [من،إلى]؛ وإن تكرر فبرقم الآية في آخره، ثم أول موضع لا يسبق ما قبله */
+function mhSpan(x,s,q,after){q=q.replace(/^[\s.…]+|[\s.…]+$/g,'');const w=mhW(q);if(w.length<4||/\.\.|…/.test(q))return null;let all=' ';const at=[];for(let a=x.from;a<=x.to;a++){at.push([all.length-1,a]);all+=mhWA(s,a).slice(1)}
+  const A=i=>{let r=x.from;for(const[p,a]of at)if(p<=i)r=a;return r},L=[];for(let i=all.indexOf(w);i>=0;i=all.indexOf(w,i+1))L.push([A(i),A(i+w.length-2)]);
+  const n=/([٠-٩0-9]+)\s*$/.exec(q),m=n?L.filter(z=>z[1]===+fromAr(n[1])):[];if(m.length)return m[0];if(L.every(z=>z[0]===L[0][0]&&z[1]===L[0][1]))return L[0]||null;return after!=null?L.find(z=>z[0]>=after)||null:null}
+const mhSame=(p,q)=>p[0]===q[0]&&p[1]===q[1],mhQL=t=>(/^\s*﴿([^﴾]*)﴾/.exec(mhPlain(t))||[])[1];
+/* فوائد مرقمة وقعت تحت آية غير آيتها (رُوجعت بالعين): سورة:الآية المسجّلة:القسم ورقم الفائدة */
+const MHVX={'2:4:l6':3,'2:257:l3':254,'3:69:b2':71,'4:11:b9':12,'11:106:l6':107,'12:24:l19':26,'26:106:b4':108,'55:26:l13':28,'55:27:l14':28,'55:35:l7':36,'84:1:l2':2,'2:258:b5':260,'5:91:b1':[90,91],'5:117:l5':116,'9:83:b2':85};
+function mhFixA(x,us,s){const sec=new Set(us.map(u=>u.s)),out=[];
+  if(!sec.has('t'))out.push(...us);
+  else{let all=' ';for(let a=x.from;a<=x.to;a++)all+=mhWA(s,a).slice(1);
+    const inP=q=>{const w=mhW(q);return w.length>3&&(all.includes(w)||(w.length>40&&all.includes(w.slice(0,18))&&all.includes(w.slice(-18))))},full=q=>{const w=mhW(q);for(let a=x.from;a<=x.to;a++)if(w===mhWA(s,a))return true;return false};
+    for(const u of us){if(u.s!=='t'||u.k){out.push(u);continue}
+      let t=u.t,n=0;for(let m;(m=/^\s*(﴿([^﴾]*)﴾(?:\uE000\d+\uE001)*\s?[.،؛]?)\s*([\s\S]*)$/.exec(t));){const r=mhB(m[3]);if(!inP(m[2])||!(!r||/^أي(?![ء-ي])/.test(r)||/^مناسب/.test(r)||full(m[2])))break;out.push({...u,k:'v',t:m[1]});n++;t=m[3];if(!r)break}
+      if(n){const c=t.indexOf(':');if(c>0&&c<70&&/^مناسب(?:ة الآي\S*|تها) لما قبل\S*$/.test(mhB(t.slice(0,c)))){out.push({...u,k:'h',t:t.slice(0,c+1)});t=t.slice(c+1).trim()}if(t.trim())out.push({...u,t})}else out.push(u)}
+    if(x.to>x.from){const T=()=>out.filter(u=>u.s==='t');let ts=T(),cur=x.from;
+      ts.forEach((u,i)=>{if(u.k!=='v')return;const q=mhQL(u.t),o=u.v,sp=q&&mhSpan(x,s,q,o[1]>o[0]?Math.max(cur,o[0]):null);
+        if(sp&&!mhSame(sp,o)&&(o[1]<sp[0]||o[0]>sp[1]||(o[0]<=sp[0]&&sp[1]<=o[1]))){u.v=sp;for(let j=i+1;j<ts.length&&!ts[j].k&&mhSame(ts[j].v,o);j++)ts[j].v=sp}cur=u.v[0]});
+      ts.forEach((h,j)=>{if(h.k!=='h'||!/^مناسب/.test(mhB(h.t)))return;let n=j+1;while(n<ts.length&&!ts[n].k)n++;if(n===j+1)return;const o=h.v,l=ts[j-1]?.k==='v'?ts[j-1]:null,q=l&&mhQL(l.t),z=l&&(q&&mhSpan(x,s,q)||l.v),nx=ts[n]?.k==='v'?ts[n].v:null;
+        /* المناسبة لما بعدها إن خُتمت بنقطتين أو كانت الآية قبلها هي التي بعدها، وإلا فللآية التي قبل العنوان */
+        const V=nx&&(!l||z[0]===nx[0]||/:$/.test(mhB(ts[n-1].t)))?nx:l&&l.v;if(!V||mhSame(o,V)||o[0]>V[0])return;for(let i=j;i<n;i++)ts[i].v=V;if(l&&nx===V&&z[0]===V[0])l.v=V});
+      ts.forEach((u,n)=>{if(u.k!=='v')return;const V=u.v;
+        const e=ts[n-1];if(!e||e.k||e.v[1]>=V[0]||!/:$/.test(mhB(e.t)))return;const b=mhB(e.t);
+        if(/^(?:ثم|ولما|وذكر|فقال الله|قال الله)(?![ء-ي])/.test(b)){e.v=V;return}
+        let c=-1;for(const m of e.t.matchAll(/\s(?=ث[\u064B-\u0652]*م[\u064B-\u0652]*\s)/g))c=m.index;if(c>0&&mhB(e.t.slice(c)).length<170){out.splice(out.indexOf(e)+1,0,{...e,v:V,t:e.t.slice(c).trim()});e.t=e.t.slice(0,c)}})}}
+  if(x.to===x.from)return out;
+  const has=(a,q)=>mhWA(s,a).includes(mhW(q)),sub=(a,q)=>{const z=nzls(q).replace(/[0-9]/g,'');return z.length>2&&nzls(Q.text[s+':'+a]).includes(z)},ay=(q,f)=>{const r=[];for(let a=x.from;a<=x.to;a++)if(f(a,q))r.push(a);return r};
+  if(sec.has('g')){let p=null;for(const u of out){if(u.s!=='g')continue;const q=mhQL(u.t);if(!q){if(p)u.v=p.v;p=p||u;continue}
+      let h=ay(q,has);if(!h.length)h=ay(q,sub);const i=h.filter(a=>u.v[0]<=a&&a<=u.v[1]);if(i.length===1)u.v=[i[0],i[0]];else if(!i.length&&h.length===1&&!ay(q,sub).some(a=>u.v[0]<=a&&a<=u.v[1]))u.v=[h[0],h[0]];p=u}}
+  if(sec.has('i')){let c=null;for(const u of out){if(u.s!=='i')continue;if(!(u.v[0]===x.from&&u.v[1]===x.to)){c=null;continue}
+      const m=/^\s*([٠-٩0-9]+\s*[-–.)]\s*)?((?:و?في )?قول\S*(?: تعالى)?\s*:?\s*)?(?:﴿([^﴾]*)﴾)?/.exec(mhB(u.t))||[],q=mhPlain(u.t).match(/﴿([^﴾]*)﴾/),hd=u.k==='v'||(m[1]&&m[3]!=null)||(m[2]&&m[3]!=null);
+      if(m[3]!=null||u.k==='v'){const z=q[1].replace(/\s*(?:\.\.+|…)[\s\S]*$/,''),sp=mhSpan(x,s,z);if(hd)c=sp;else if(!c&&sp)c=sp}
+      if(c)u.v=c}}
+  for(const z of['r','l','b'])if(sec.has(z)){let o=null,n=null;for(const u of out){if(u.s!==z)continue;if(u.u===1||u.k){n=null;const m=!u.k&&/^\s*([٠-٩0-9]+)/.exec(u.t),v=m&&MHVX[`${s}:${u.v[0]}:${z}${fromAr(m[1])}`];if(v){o=u.v;n=[].concat(v,v).slice(0,2);if(Array.isArray(v))n=v}}if(n&&mhSame(u.v,o))u.v=n}}
+  return out}
 /* آية فُسّرت تحت رقم التي قبلها: تُعرف من نصها أول الفقرة، فتأخذ رقمها هي */
 function mhFixV(x,us,s){const ts=us.filter(u=>u.s==='t');if(!ts.length||x.to===x.from)return us;const L=t=>nzls(t).replace(/[0-9]/g,'');
   for(let a=x.from+1;a<=x.to;a++){const own=ts.some(u=>!u.k&&u.v[0]<=a&&a<=u.v[1]);const y=L(Q.text[s+':'+a]||'');if(!y)continue;
@@ -2004,13 +2037,13 @@ function mhFixV(x,us,s){const ts=us.filter(u=>u.s==='t');if(!ts.length||x.to===x
   ts.forEach((u,i)=>{const b=u.v[1]+1;if(u.k||b>x.to)return;const z=mhPlain(u.t).trim();if(!/^﴿[^﴾]*﴾[\s.:،]*$/.test(z))return;if(L(z)===L(Q.text[s+':'+b]||'')&&(!ts[i+1]||ts[i+1].v[0]===b)){u.k='v';u.v=[b,b]}});   // نص الآية التالية آخر التي قبلها
   return us}
 /* ما يُعرض من فقرات القسم: a الآية وحدها، أو صفر للقسم كله. ولا يُحذف شيء من النص المحفوظ */
-function mhPick(x,us,sec,a){const L=t=>nzls(mhPlain(t)).replace(/[0-9]/g,''),on=us.map(u=>!a||(u.v[0]<=a&&a<=u.v[1])),sep=new Set();
+function mhPick(x,us,sec,a){const L=t=>nzls(mhPlain(t)).replace(/[0-9]/g,''),on=us.map(u=>!a||(u.v[0]<=a&&a<=u.v[1]));
   if(a)for(let i=0;i<us.length;i++){if(us[i].u!==1)continue;let j=i+1;const sb=[];while(j<us.length&&us[j].u!==1&&!us[j].k){sb.push(j);j++}   // الفائدة ونقاطها: تظهر النقطة مع أصلها
     if(!sb.length)continue;if(sb.some(z=>on[z]))on[i]=true;else if(on[i])sb.forEach(z=>{on[z]=true})}
   us.forEach((u,i)=>{if(u.k==='h'&&L(u.t)==='تفسير')on[i]=false});   // عنوان مبتور من آخر الملف
-  if(sec==='t'){let p=-1;us.forEach((u,i)=>{if(u.k!=='v')return;if(p>=0&&us[p].v[0]===u.v[0]&&L(us[p].t)===L(u.t)){if(us[p+1].k==='h'){on[i]=false;sep.add(i)}else if(i===p+1)on[i]=false}p=i});   // الآية مرة واحدة حول «مناسبة الآية»
+  if(sec==='t'){let p=-1;us.forEach((u,i)=>{if(u.k!=='v')return;if(p>=0&&i===p+1&&us[p].v[0]===u.v[0]&&L(us[p].t)===L(u.t))on[i]=false;p=i});   // آية مكررة بعد نفسها مباشرة. وما بعد المناسبة يبقى (v179)
     if(a){const i=on.indexOf(true);if(i>=0&&us[i].k!=='h'&&!us[i].t.includes('\uE000')&&L(us[i].t)===L(Q.text[D.s+':'+a]||''))on[i]=false}}   // هي نفسها في الإطار فوقها
-  const vis=us.map((_,i)=>i).filter(i=>on[i]),cut=new Set();sep.forEach(i=>{const n=vis.find(z=>z>i);if(n!=null)cut.add(n)});return{vis,cut}}
+  return{vis:us.map((_,i)=>i).filter(i=>on[i])}}
 const mhHasA=(x,z,a)=>(z==='t'&&a===x.from&&!!x.pre)||mhPick(x,mhUnits(x,z),z,a).vis.length>0;
 const mhSecs=xs=>{const h=new Set();xs.forEach(x=>x.p.forEach(q=>h.add(q.s)));return MHS.filter(z=>h.has(z[0])).map(z=>z[0])};
 const mhQ=h=>h.replace(/(﴿[^﴾]*﴾)/g,m=>'<span class="qq">'+m.replace(/\s*۝([٠-٩]+)/g,(z,n)=>` <span class="ve" aria-label="${n}">۝${n}</span>`)+'</span>');
@@ -2022,18 +2055,21 @@ const mhPres=x=>(x.pre||[]).map((r,i)=>{const z='z'+i;MHN[z]=[z,r.h];return{from
 const mhPreH=(k,x)=>mhPres(x).map((y,i)=>{const id=`${k}|${D.s}:${x.from}#z${i}`;return `<details class="mhpre" data-z="z${i}" data-id="${id}"${mhPreOn.has(id)?' open':''}><summary>${esc(MHN['z'+i][1])}</summary><div class="mhprb">${mhSec(k,y,'z'+i)}</div></details>`}).join('');
 $('#panes').addEventListener('toggle',e=>{const d=e.target;if(d.matches?.('.mhpre')&&d.isConnected)mhPreOn[d.open?'add':'delete'](d.dataset.id)},true);
 /* قسم من مقطع: النص، ثم فهرس حواشيه المطوي */
-function mhSec(k,x,sec,a=0){const us=mhUnits(x,sec),{vis,cut}=mhPick(x,us,sec,a),loc=`${k}|${D.s}:${x.from}#${sec}`,ns=[],own=[];
+function mhSec(k,x,sec,a=0){const us=mhUnits(x,sec),{vis}=mhPick(x,us,sec,a),loc=`${k}|${D.s}:${x.from}#${sec}`,ns=[],own=[];
   if(a&&!vis.length)return sec==='t'&&x.pre?'':`<div class="empty">لا يوجد في «${MHN[sec][1]}» شيء لهذه الآية.</div>`;
   const ps=us.map((u,ui)=>mhQ(esc(toAr(mhPlain(u.t)===u.t?u.t:u.t.replace(MHR,(m,n)=>{own.push(ui);return `\uE000${String.fromCharCode(0xE100+ns.push(x.f[n]||'')-1)}\uE001`})))).replace(/\uE000([\s\S])\uE001/g,(m,c)=>{const n=c.charCodeAt(0)-0xE100;return `<span class="fnm" role="button" tabindex="0" data-fn="${n}" aria-label="الحاشية ${toAr(n+1)}">(${toAr(n+1)})</span>`}));
   const nb=ps.length;ns.forEach(t=>ps.push(mhQ(esc(toAr(t.replace(/\n+/g,' '))))));
   const hs=ovApply(hadithFmt(ps,ps.map((p,i)=>i<nb&&!!us[i].k)),loc).map(h=>h==='\u0004'?'':h),seen=new Set(vis),fs=hs.slice(nb).map((h,n)=>[n,h.replace(/^\u0003/,'')]).filter(([n])=>seen.has(own[n])),no=new Map(fs.map(([n],i)=>[n,toAr(i+1)]));
   let h='',open=false;const shut=()=>{if(open){h+=mhActs('','الفائدة')+'</div>';open=false}},tag=MHN[sec][3];
-  let rg='';const whole=a&&x.to>x.from&&vis.every(i=>us[i].v[0]===x.from&&us[i].v[1]===x.to);
+  let nr=0,rg='';const whole=a&&x.to>x.from&&vis.every(i=>us[i].v[0]===x.from&&us[i].v[1]===x.to);
   vis.forEach((i,j)=>{const u=us[i],nx=us[vis[j+1]];let p=hs[i];const c=p.charCodeAt(0)===3;if(c)p=p.slice(1);
     if(a)p=p.replace(/(data-fn="(\d+)" aria-label="الحاشية )[^"]*(">)\([^)]*\)/g,(m,b,n,e)=>b+no.get(+n)+e+'('+no.get(+n)+')');
-    const r=a&&!whole&&!u.k&&u.v[1]>u.v[0]?mhRng(u.v):'',tagR=r&&r!==rg?r:'';if(!u.k)rg=r;p=p.replace(FN_UNIT,'<span class="fnw">$&</span>');
+    const r=a&&!whole&&!u.k&&u.v[1]>u.v[0]?mhRng(u.v):'',tagR=r&&r!==rg?r:'';if(!u.k)rg=r;
+    if(a&&(tag?u.u===1:sec==='i'&&!whole))p=p.replace(/^((?:\s|<[^>]*>)*)[٠-٩]+(?=\s*[-–.)])/,(m,b)=>b+toAr(++nr));   // ترقيم «الآية» مستقل يبدأ من ١ (v179)
+    if(a&&sec==='g'&&mhQL(u.t))p=`<b class="mhno" data-no="${toAr(++nr)}"></b>`+p;
+    p=p.replace(FN_UNIT,'<span class="fnw">$&</span>');
     if(tag&&u.u){shut();if(!(nx&&nx.u===2&&u.u===1&&mhPlain(u.t).replace(/﴿[^﴾]*﴾/g,'').replace(DIAC,'').length<45)){h+='<div class="mhi">';open=true}}
-    const cl=[u.k==='v'?'mhv':u.k==='h'?'sh':'',c?'ctr':'',cut.has(i)?'mhcut':''].filter(Boolean).join(' ');
+    const cl=[u.k==='v'?'mhv':u.k==='h'?'sh':'',c?'ctr':''].filter(Boolean).join(' ');
     h+=`<p${cl?` class="${cl}"`:''} data-i="${u.i}" data-v="${u.v.join('-')}"${tagR?` data-rg="${tagR}"`:''}>${p}</p>`});shut();
   return `<div class="txt" data-src="${k}" data-loc="${loc}" data-label="${esc(LABEL[k])}" data-mh="${x.from}|${sec}">${whole?`<div class="mhwh">للمقطع كله، ${mhRng([x.from,x.to])}</div>`:''}${h}${fs.length?`<template class="fns">${fs.map(([n,z])=>`<div data-fn="${n}"><p>${z}</p></div>`).join('')}</template>`:''}</div>`+
     (fs.length?`<details class="mhfn"><summary>الحواشي (${toAr(fs.length)})</summary>${fs.map(([n,z],i)=>`<div class="mhn" data-n="${n}"><button type="button" data-mhn="${n}" title="إلى موضعها" aria-label="إلى موضع الحاشية ${toAr(i+1)}">(${toAr(i+1)})</button><div class="mhnt"><p>${z}</p></div>${mhActs('','الحاشية')}</div>`).join('')}<button type="button" class="mhall" data-mha="all">نسخ الكل</button></details>`:'')}
@@ -2068,8 +2104,10 @@ function mhSwitch(pn,sec){const up=mhBarOn(pn),a=mhNow(pn);MH.sec=sec;mhPaint(pn
   MH.rd=a;if(!mhBarOn(pn))toast(MHN[MH.sec][1])}
 /* «السورة» تُفتح عند الآية المختارة، ويُعاد الضبط حتى تستقر الخطوط */
 async function mhLand(){if(!AT.on||MH.pend||MH.back||MH.e!=='all'||!mhFull())return;const pn=$('#panes .pane'),a=st.a;if(pn&&a!==+pn.querySelector('.mhp')?.dataset.from)return mhHold(pn,mhSpot(pn,a))}
-let mhHoldN=0;async function mhHold(pn,p){if(!p)return;const my=++mhHoldN;mhTo(pn,p);let stop=false;const end=()=>{stop=true},ev=['pointerdown','touchstart','wheel','keydown'];ev.forEach(z=>window.addEventListener(z,end,{passive:true,capture:true}));
-  try{for(let i=0,calm=0;i<16&&calm<5;i++){await new Promise(r=>setTimeout(r,calm?140:50));if(stop||my!==mhHoldN||!p.isConnected)return;const d=p.getBoundingClientRect().top-mhBot(pn)-8;if(Math.abs(d)>1){mhBy(d);calm=0}else calm++}}
+let mhHoldN=0;/* موضع الفقرة داخل الصفحة نفسها، ولا يتجاوز آخرها: فلا يُعاد التحريك إلا إن تغيّر طول النص فوقها (v179) */
+function mhY(pn,p){const sc=scroller(),w=sc===window,r=w?document.documentElement:sc.firstElementChild,y=p.getBoundingClientRect().top-r.getBoundingClientRect().top+(w?0:r.offsetTop)-mhBot(pn)-8;return Math.max(0,Math.min(Math.round(y),w?r.scrollHeight-innerHeight:sc.scrollHeight-sc.clientHeight))}
+async function mhHold(pn,p){if(!p)return;const my=++mhHoldN;let at=mhY(pn,p);scroller().scrollTo({top:at,behavior:'instant'});let stop=false;const end=()=>{stop=true},ev=['pointerdown','touchstart','wheel','keydown'];ev.forEach(z=>window.addEventListener(z,end,{passive:true,capture:true}));
+  try{for(let i=0,calm=0;i<12&&calm<4;i++){await new Promise(r=>setTimeout(r,calm?140:60));if(stop||my!==mhHoldN||!p.isConnected)return;const y=mhY(pn,p);if(Math.abs(y-at)>2){at=y;scroller().scrollTo({top:y,behavior:'instant'});calm=0}else calm++}}
   finally{ev.forEach(z=>window.removeEventListener(z,end,{capture:true}))}}
 function mhPaint(pn){fnHide();const k=pn.querySelector('.mhx').dataset.k;pn.querySelector('.pbody').innerHTML=paneBody(k);upgAll(pn);decorateSources();mhTune()}
 async function mhGo(a,s=st.s){fnHide();st.s=s;st.a=a;save();await renderAyah();syncTaf()}

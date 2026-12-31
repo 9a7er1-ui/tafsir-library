@@ -118,6 +118,10 @@ C=[
 ('القرّاء: الدخول بالرمز ومخزن مستقل ودفتر مستقل',lambda:all(x in H for x in ["RP=RD?'rd.':''",'function rdGate(msg,stop)','async function rdSync()',"'tibyan-private-r'"]) and os.path.exists('manifest-r.json')),
 ('القرّاء: أيقونة الشاشة الرئيسية تفتح نسخة القارئ (v171)',lambda:'function rdAsk()' in H and "g('rd.on')" in H),
 ('القرّاء: المصدر مع كل نسخ، ولا تعديل للنص، والمخفي لا يظهر',lambda:all(x in H for x in ['function rdSrc(o)',"document.addEventListener('copy'",'if(RD)loc=null;','if(RDHID.has(k))return;'])),
+# --- v179
+('المقسّم: الآية بعد المناسبة لا تُحذف، والآية المفسَّرة مظللة، والمناسبة مع آيتها (v179)',lambda:'function mhFixA(x,us,s)' in H and 'mhcut' not in H and 'return mhFixA(x,mhFixV(x,out,s),s)' in H),
+('المقسّم: ترقيم «الآية» مستقل يبدأ من ١ (v179)',lambda:'toAr(++nr)' in H and '.mhno::before' in H),
+('السحب بلا حركة للنص، وفتح القسم بلا رجفة (v179)',lambda:'function mhY(pn,p)' in H and 'function swIn(' not in H and 'if(ax===2)ok=false' in H),
 ]
 # ما حُذف عمدًا بطلبه — يجب ألا يعود
 GONE=[
