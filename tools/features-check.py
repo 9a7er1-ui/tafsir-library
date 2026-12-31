@@ -102,7 +102,7 @@ C=[
 ('التفسير الخاص المقسّم: الأقسام بترتيبها، وملء النافذة',lambda:all(x in H for x in ['function mhBody(k,x)','#v-read.mhfull','if(x.p)return mhBody(k,x)']) and re.findall(r"^(?:const MHS=\[| )\['(\w)','",H,re.M)==list('gmtsrlbiqn')),
 ('التفسير الخاص المقسّم: الحواشي والفوائد إلى دفتري، والبحث في قسم، ومقدمات السورة، والمقارنة لغير الجوال',lambda:all(x in H for x in ['mhPop(d,m)','class="mhfn"','function mhSend(','function mhFind(k)','const mhNo2='])),
 ('التقابل: يبدأ من إطار الآية المختارة تمامًا، ولا نص فوق أسماء التفاسير (v175)',lambda:'async function mhAim(go)' in H and 'mhAim(go)}' in H and '.phd{position:sticky;top:-4px' in H),
-('التفسير المقسّم: البحث آخر شريط الأقسام، ومقدمات السورة عند الآية الأولى (v174)',lambda:'class="mhs" data-mhf data-n="البحث"' in H and '#v-read.mhfull>#atext' in H and '#v-read.mhfull>#sintro' not in H),
+('التفسير المقسّم: البحث آخر شريط الأقسام، ومقدمات السورة عند الآية الأولى (v174)',lambda:'class="mhs" data-mhf data-n="البحث"' in H and '#v-read.mhfull>#atext,' not in H and '#v-read.mhfull>#sintro' not in H),
 ('التفسير الخاص المقسّم: التظليل للعناوين وحدها، لا للشرح (v161)',lambda:'.mhx .txt p.mhv,.mhx .txt p.sh{background:' in H and 'mhcur' not in H),
 ('شريط الأقسام لا يخرج عن شاشة الآيفون (v162)',lambda:'.mhsecs:has(.mhs:nth-child(7)) .mhs{min-width:28px' in H),
 ('التفسير الخاص المقسّم: بنرات ما قبل الآيات فوق إطارها (v163)',lambda:all(x in H for x in ['const mhPreH=',"sec==='t'&&(!aya||aya===z.from)?mhPreH(k,z):''",'.mhpre>summary{'])),
@@ -124,6 +124,8 @@ C=[
 ('السحب بلا حركة للنص، وفتح القسم بلا رجفة (v179)',lambda:'function mhY(pn,p)' in H and 'function swIn(' not in H and 'if(ax===2)ok=false' in H),
 # --- v180
 ('المقسّم: الآية الموصولة بما بعدها تظهر التالية أسفلها، والتفسير بعد سبب النزول في قسمه (v180)',lambda:'mhnx' in H and H.count('mhFixS(')==4),
+# --- v181
+('إطار الآية الواحدة في الوسط، وبلونه في المقسّم، وإخفاء إطار المقطع في «السورة»، والآية الكبيرة أعلى الصفحة (v181)',lambda:'.pane .passage.one{text-align:center' in H and '.mhx .passage.one{color' in H and '!all?mhFrame(z,aya)' in H),
 ]
 # ما حُذف عمدًا بطلبه — يجب ألا يعود
 GONE=[

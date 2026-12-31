@@ -742,8 +742,12 @@ body.tilawa .stbar{padding-top:calc(6px + env(safe-area-inset-top))}
 @media(hover:hover){.mhs:not(.on):hover{color:var(--mh)}.mhx[data-b="1"] .mhs:not(.on):hover::after{content:attr(data-n);position:absolute;top:100%;left:50%;transform:translateX(-50%);z-index:3;background:var(--mh);color:light-dark(#fff,#15170d);border-radius:8px;padding:3px 10px;font-size:12.5px;white-space:nowrap;pointer-events:none}}
 .mhx .txt .fnm{color:var(--mh)}.mhx .txt .fnm.on,.mhx .txt .fnm:focus-visible{background:var(--mh2)}
 .mhx .txt p.mhv{font-size:1.14em;line-height:2;text-align:center;text-align-last:center;margin:1.1em 0 .4em}
-.mhx .txt p.sh{font:700 1.1em/1.7 var(--tf);color:light-dark(#5e1f14,#e3a892);width:fit-content;max-width:100%}
+.mhx .txt p.sh{font:700 1.1em/1.7 var(--tf);color:light-dark(#0f4d3a,#9fd0ba);width:fit-content;max-width:100%}
 .mhx .txt p.mhv,.mhx .txt p.sh{background:color-mix(in srgb,var(--mhh) 55%,var(--paper));border-radius:10px;padding:2px 14px}
+.mhx .txt p.sh{background:light-dark(#e9f1ec,#18281f)}
+/* v181: إطار الآية الواحدة: في الوسط في كل التفاسير، وبلونه الخاص في المقسّم وحده */
+.pane .passage.one{text-align:center;text-align-last:center}
+.mhx .passage.one{color:light-dark(#34506b,#a6c0d8);background:light-dark(#fff,#1a2229);border:1px solid light-dark(#c3d0dc,#2c3b49)}.mhx .passage.one .ve{color:inherit}
 .mhx .txt p.mhv{padding:0 4px 10px}
 .mhx .txt .mhno{font-weight:inherit}.mhx .txt .mhno::before{content:attr(data-no) "- "}
 .mhx .pa{cursor:pointer}
@@ -777,8 +781,7 @@ body.tilawa .stbar{padding-top:calc(6px + env(safe-area-inset-top))}
 .panes.two:has(.mhx) .passage .pa.cur{background:var(--mhh)}
 #v-read.mhfull{display:flex;flex-direction:column}#v-read.mhfull>*{flex:none}
 body.tilawa #v-read.mhfull{padding-top:0}body.tilawa #v-read.mhfull>.ayahbar:first-child{padding-top:calc(10px + env(safe-area-inset-top,0px))}body.tilawa #v-read.mhfull .mhbar{top:env(safe-area-inset-top,0px)}
-#v-read.mhfull>#atext,#v-read.mhfull>#ameaning{display:none}
-#v-read.mhfull>.ayahbar:not(:first-child){display:none}#v-read.mhfull .pane{padding-bottom:64px}
+#v-read.mhfull>#atext{margin-bottom:10px}#v-read.mhfull>.ayahbar:not(:first-child){display:none}#v-read.mhfull .pane{padding-bottom:64px}
 /* v169: في الآيباد والآيفون لا يثبت الشريط، فالصفحة كلها للتفسير؛ ولا يبقى إلا ستر ما تحت الساعة */
 body #v-read.mhfull.mhfree .mhbar{position:relative;top:0}
 body.tilawa #v-read.mhfree::before{content:"";flex:none;position:sticky;top:0;z-index:7;height:env(safe-area-inset-top,0px);margin-bottom:calc(-1*env(safe-area-inset-top,0px));pointer-events:none}body.tilawa #v-read.mhfree.mhup::before{background:var(--paper)}
@@ -1378,7 +1381,7 @@ function fmt(t,x,source,loc,dupS){
   if(!fs)return out.join('');
   for(const k of Object.keys(fs.left).map(Number).sort((a,b)=>b-a))out.splice(k,0,...fs.left[k]);return out.join('')+fs.tpl;
 }
-function passageHTML(s,x,cur,one){if(!x||(x.to<=x.from&&!one))return'';let h='';for(let a=x.from;a<=x.to;a++)h+=`<span class="pa${a===cur&&x.to>x.from?' cur':''}">${esc(Q.text[s+':'+a]||'')} <span class="ve">۝${toAr(a)}</span></span> `;return `<div class="passage">${h}</div>`}
+function passageHTML(s,x,cur,one){if(!x||(x.to<=x.from&&!one))return'';let h='';for(let a=x.from;a<=x.to;a++)h+=`<span class="pa${a===cur&&x.to>x.from?' cur':''}">${esc(Q.text[s+':'+a]||'')} <span class="ve">۝${toAr(a)}</span></span> `;return `<div class="passage${x.to<=x.from?' one':''}">${h}</div>`}
 const seg=(arr,a)=>(arr||[]).find(x=>x.from<=a&&a<=x.to);
 const rng=(x)=>x.from===x.to?`الآية ${toAr(x.from)}`:`الآيات ${toAr(x.from)}–${toAr(x.to)}`;
 
@@ -2056,7 +2059,7 @@ function mhPick(x,us,sec,a){const L=t=>nzls(mhPlain(t)).replace(/[0-9]/g,''),on=
 const mhHasA=(x,z,a)=>(z==='t'&&a===x.from&&!!x.pre)||mhPick(x,mhUnits(x,z),z,a).vis.length>0;
 const mhSecs=xs=>{const h=new Set();xs.forEach(x=>x.p.forEach(q=>h.add(q.s)));return MHS.filter(z=>h.has(z[0])).map(z=>z[0])};
 const mhQ=h=>h.replace(/(﴿[^﴾]*﴾)/g,m=>'<span class="qq">'+m.replace(/\s*۝([٠-٩]+)/g,(z,n)=>` <span class="ve" aria-label="${n}">۝${n}</span>`)+'</span>');
-function mhFrame(x,one){let h='';for(let a=one||x.from;a<=(one||x.to);a++)h+=`<span class="pa${a===st.a&&x.to>x.from&&!one?' cur':''}" data-a="${a}">${esc(Q.text[D.s+':'+a]||'')} <span class="ve">۝${toAr(a)}</span></span> `;return `<div class="passage">${h}</div>`}
+function mhFrame(x,one){let h='';for(let a=one||x.from;a<=(one||x.to);a++)h+=`<span class="pa${a===st.a&&x.to>x.from&&!one?' cur':''}" data-a="${a}">${esc(Q.text[D.s+':'+a]||'')} <span class="ve">۝${toAr(a)}</span></span> `;return `<div class="passage${one||x.to<=x.from?' one':''}">${h}</div>`}
 const mhActs=(c,n)=>`<div class="mhact${c}"><button type="button" data-mha="copy" title="نسخ" aria-label="نسخ ${n}">${icon('copy')}</button><button type="button" data-mha="nb" title="إلى دفتري" aria-label="إرسال ${n} إلى دفتري">${mhIc('<path d="M6 3h12v18l-6-4-6 4zM12 7v6M9 10h6"/>')}</button></div>`;
 /* بنرات فوق إطار الآيات في قسم «التفسير»: x.pre=[{h:العنوان,p:[فقرات],f:[حواشٍ]}]، ورمز كل بنر z0 وz1… */
 const mhPreOn=new Set();
@@ -2090,7 +2093,7 @@ function mhBody(k,x){const two=st.cmp&&innerWidth>=900&&!mhNo2()&&PSOLO==null;if
    (two?'':`<div class="mhmode"><div class="mhseg" role="group" aria-label="طريقة العرض">${[['aya','الآية'],['seg','المقطع'],['all','السورة']].filter(z=>!one||z[0]!=='seg').map(([m,l])=>`<button type="button" data-mhm="${m}" class="${md===m?'on':''}" aria-pressed="${md===m}">${l}</button>`).join('')}</div></div>`)+
    `<div class="mhbar">`+
    `<div class="mhsecs" role="group" aria-label="أقسام التفسير">${have.map(z=>`<button type="button" class="mhs${z===sec?' on':''}${aya&&!mhHasA(x,z,aya)?' no':''}" data-mhs="${z}" data-n="${MHN[z][1]}" aria-label="${MHN[z][1]}" aria-pressed="${z===sec}">${mhIc(MHN[z][2])}<span>${MHN[z][1]}</span></button>`).join('')}<button type="button" class="mhs" data-mhf data-n="البحث" aria-label="البحث في قسم من التفسير">${mhIc('<circle cx="11" cy="11" r="6.500"/><path d="m16 16 4.500 4.500"/>')}<span>البحث</span></button></div></div>`+
-   (all?arr.filter(z=>z.p.some(q=>q.s===sec)):[x]).map(z=>`<section class="mhp" data-from="${z.from}">${all?`<div class="mhph">${rng(z)}</div>`:''}${sec==='t'&&(!aya||aya===z.from)?mhPreH(k,z):''}${mhFrame(z,aya)}${mhSec(k,z,sec,aya)}</section>`).join('')+
+   (all?arr.filter(z=>z.p.some(q=>q.s===sec)):[x]).map(z=>`<section class="mhp" data-from="${z.from}">${all?`<div class="mhph">${rng(z)}</div>`:''}${sec==='t'&&(!aya||aya===z.from)?mhPreH(k,z):''}${!all?mhFrame(z,aya):sec==='t'&&z.pre?mhFrame(z,z.from):''}${mhSec(k,z,sec,aya)}</section>`).join('')+
    '</div>'}
 /* ---- المواضع والتمرير ---- */
 const mhTop=()=>{const b=document.body.classList.contains('tilawa')?$('#panes .mhbar'):null;return b?parseFloat(getComputedStyle(b).top)||0:hdH()};
